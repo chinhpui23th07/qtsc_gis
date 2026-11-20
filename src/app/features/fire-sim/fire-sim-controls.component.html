@@ -1,0 +1,81 @@
+@if (fire.status() === 'closed' || fire.status() === 'error') {
+  <button type="button" class="fire-open" (click)="toggle()">
+    <span aria-hidden="true">🔥</span> Fire simulation
+  </button>
+  @if (fire.status() === 'error') {
+    <p class="fire-error" role="alert">{{ fire.errorMessage() }}</p>
+  }
+} @else {
+  <section class="fire-panel" aria-label="Fire and smoke simulation">
+    <div class="fire-header">
+      <h2>FIRE SIMULATION · QTSC1 · FLOOR 3</h2>
+      <button type="button" class="fire-close" aria-label="Close fire simulation" (click)="toggle()">
+        ✕
+      </button>
+    </div>
+
+    @if (fire.status() === 'loading') {
+      <p class="fire-note">Loading simulation…</p>
+    } @else {
+      <div class="fire-row">
+        <button
+          type="button"
+          class="fire-play"
+          [attr.aria-label]="fire.playing() ? 'Pause' : 'Play'"
+          (click)="togglePlay()"
+        >
+          {{ fire.playing() ? '❚❚' : '▶' }}
+        </button>
+        <input
+          type="range"
+          class="fire-slider"
+          aria-label="Simulation time"
+          min="0"
+          [max]="fire.duration()"
+          [step]="fire.step()"
+          [value]="fire.time() < fire.duration() ? fire.time() : fire.duration()"
+          (input)="onSeek($event)"
+        />
+        <span class="fire-time">{{ clock(fire.time()) }}</span>
+      </div>
+
+      <div class="fire-row">
+        <span class="fire-phase" [attr.data-phase]="fire.phase()" role="status">
+          {{ phaseLabels[fire.phase()] }}
+        </span>
+        <button
+          type="button"
+          class="fire-truck"
+          [disabled]="fire.phase() === 'extinguishing' || fire.phase() === 'out'"
+          (click)="fire.extinguish()"
+        >
+          🚒 Fire truck arrived
+        </button>
+      </div>
+
+      <div class="fire-row">
+        <span class="fire-label">Speed</span>
+        <div class="fire-speeds" role="group" aria-label="Playback speed">
+          @for (speed of speeds; track speed) {
+            <button
+              type="button"
+              [class.selected]="fire.speed() === speed"
+              [attr.aria-pressed]="fire.speed() === speed"
+              (click)="fire.setSpeed(speed)"
+            >
+              {{ speed }}×
+            </button>
+          }
+        </div>
+        <button type="button" class="fire-fly" (click)="fire.flyToFire()">Fly to fire</button>
+      </div>
+
+      <p class="fire-note">Zoom in close to QTSC1 to see the fire inside floor 3.</p>
+
+      <p class="fire-note">
+        FDS simulation for the first 150 s (accelerated growth, 5 MW peak at 60 s, SW wind 3 m/s);
+        after that the last 40 s repeat until the fire truck arrives. Demo data, not a prediction.
+      </p>
+    }
+  </section>
+}

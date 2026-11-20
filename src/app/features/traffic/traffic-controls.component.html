@@ -1,0 +1,184 @@
+<section
+    id="traffic-control-panel"
+    class="tour-controls traffic-controls"
+    aria-label="QTSC traffic simulation controls"
+  >
+    <div class="tour-panel-header">
+      <h2>TRAFFIC SIMULATION</h2>
+      <button
+        type="button"
+        class="tour-close"
+        aria-label="Close Traffic Simulation"
+        (click)="closeTrafficPanel()"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="tour-status" role="status" aria-live="polite">
+      <span>{{ traffic.message() }}</span>
+      <strong>{{ traffic.status() }}</strong>
+    </div>
+    @if (traffic.errorMessage()) {
+      <p class="tour-error" role="alert">{{ traffic.errorMessage() }}</p>
+    }
+    <div class="traffic-setting">
+      <label for="traffic-count"
+        >Number of vehicles: <strong>{{ traffic.vehicleCount() }}</strong></label
+      >
+      <input
+        id="traffic-count"
+        type="range"
+        min="1"
+        max="30"
+        step="1"
+        [value]="traffic.vehicleCount()"
+        (input)="updateTrafficCount($event)"
+      />
+    </div>
+    <div class="traffic-setting">
+      <label for="traffic-speed"
+        >Speed: <strong>{{ traffic.speedKmH() }} km/h</strong></label
+      >
+      <input
+        id="traffic-speed"
+        type="range"
+        min="1"
+        max="50"
+        step="1"
+        [value]="traffic.speedKmH()"
+        (input)="updateTrafficSpeed($event)"
+      />
+    </div>
+    <!-- Distance is geographic WGS84 route length; ETA reacts to the speed slider. -->
+    <section
+      class="traffic-route-metrics"
+      aria-label="Vehicle route distance and estimated travel time"
+    >
+      <div class="traffic-metric">
+        <span class="traffic-metric-label">Route distance</span>
+        <strong class="traffic-metric-value"
+          >{{ trafficDistanceKmLabel() }} <small>km</small></strong
+        >
+        <span class="traffic-metric-detail">{{ trafficDistanceMetersLabel() }} meters</span>
+      </div>
+      <div class="traffic-metric">
+        <span class="traffic-metric-label">Estimated travel time</span>
+        <strong class="traffic-metric-value">{{ trafficEstimatedTime() }}</strong>
+        <span class="traffic-metric-detail">at {{ traffic.speedKmH() }} km/h</span>
+      </div>
+    </section>
+    @if (trafficRoute.routeCount() > 1) {
+      <div class="traffic-route-breakdown" aria-label="Distance and time for each vehicle route">
+        <strong>Per-route estimates</strong>
+        @for (route of trafficRouteEstimates(); track route.index) {
+          <span
+            >Route {{ route.index }}: {{ route.distanceKm }} km · {{ route.estimatedTime }}</span
+          >
+        }
+      </div>
+    }
+    <p class="traffic-note">
+      Estimates use WGS84 coordinates and constant speed; stops and elevation are not included. For
+      an open route, cars return along the same path (a full out-and-back takes about twice as
+      long).
+      @if (trafficRoute.routeCount() > 1) {
+        Total time above sums all routes; vehicles on separate routes run simultaneously.
+      }
+    </p>
+    <div class="tour-buttons">
+      <button
+        type="button"
+        class="tour-button start"
+        [disabled]="loading || traffic.status() === 'running' || traffic.status() === 'starting'"
+        (click)="startTraffic()"
+      >
+        {{ traffic.status() === 'paused' ? 'Resume' : 'Start' }}
+      </button>
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="traffic.status() !== 'running'"
+        (click)="pauseTraffic()"
+      >
+        Pause
+      </button>
+      <button
+        type="button"
+        class="tour-button stop"
+        [disabled]="traffic.status() === 'stopped'"
+        (click)="stopTraffic()"
+      >
+        Stop
+      </button>
+    </div>
+
+    <div class="route-editor">
+      <h2>Vehicle road route</h2>
+
+      <p class="route-message" role="status">{{ trafficRoute.message() }}</p>
+      @if (trafficRoute.errorMessage()) {
+        <p class="tour-error" role="alert">{{ trafficRoute.errorMessage() }}</p>
+      }
+      <p class="route-count">{{ trafficRoute.waypointCount() }} waypoint(s)</p>
+      <label class="traffic-check">
+        <input
+          type="checkbox"
+          [checked]="trafficRoute.showRoute()"
+          (change)="toggleTrafficRouteVisibility($event)"
+        />
+        Show road route
+      </label>
+      <div class="tour-buttons route-buttons">
+        <button
+          type="button"
+          class="tour-button"
+          [class.route-edit-active]="trafficRoute.isEditing()"
+          [attr.aria-pressed]="trafficRoute.isEditing()"
+          [disabled]="loading"
+          (click)="toggleTrafficRouteEditor()"
+        >
+          {{ trafficRoute.isEditing() ? 'Exit route edit' : 'ROAD ROUTE EDIT' }}
+        </button>
+        <button
+          type="button"
+          class="tour-button"
+          [disabled]="!trafficRoute.isEditing() || trafficRoute.waypointCount() === 0"
+          (click)="trafficRoute.undo()"
+        >
+          Undo last
+        </button>
+        <button
+          type="button"
+          class="tour-button"
+          [disabled]="!trafficRoute.isEditing() || trafficRoute.waypointCount() === 0"
+          (click)="trafficRoute.clear()"
+        >
+          Clear route
+        </button>
+      </div>
+      <div class="tour-buttons route-buttons">
+        <button
+          type="button"
+          class="tour-button"
+          [disabled]="trafficRoute.waypointCount() < 2"
+          (click)="trafficRoute.export()"
+        >
+          Export GeoJSON
+        </button>
+        <label class="tour-button import-route">
+          Import GeoJSON
+          <input
+            type="file"
+            accept=".geojson,.json,application/geo+json,application/json"
+            aria-label="Import vehicle route GeoJSON"
+            (change)="importTrafficRoute($event)"
+          />
+        </label>
+      </div>
+      <p class="traffic-note">
+        Changes auto-save in this browser. Export GeoJSON and place it in
+        <code>public/traffic/qtsc-vehicle-route.geojson</code> to deploy it for everyone.
+      </p>
+    </div>
+  </section>

@@ -1,0 +1,111 @@
+<section id="weather-control-panel" class="weather-controls" aria-label="QTSC weather controls">
+    <div class="tour-panel-header">
+      <h2>WEATHER CONTROL</h2>
+      <button
+        type="button"
+        class="tour-close"
+        aria-label="Close weather controls"
+        (click)="closeWeatherPanel()"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="weather-data-line">
+      @if (weather.snapshot(); as current) {
+        <div>
+          <strong>{{ current.temperatureC.toFixed(1) }}°C</strong>
+          <span>{{ current.condition }} · {{ current.humidityPercent.toFixed(0) }}% humidity</span>
+        </div>
+        <span class="weather-api-badge">OPEN-METEO</span>
+      } @else {
+        <span>{{
+          weather.status() === 'loading' ? 'Fetching QTSC weather…' : 'Weather data unavailable'
+        }}</span>
+      }
+    </div>
+
+    <p class="weather-label">3D visualization mode</p>
+    <div class="weather-mode-grid" role="group" aria-label="Scene weather visualization">
+      <button
+        type="button"
+        [class.selected]="weatherVisualization.mode() === 'auto'"
+        [attr.aria-pressed]="weatherVisualization.mode() === 'auto'"
+        (click)="selectWeatherMode('auto')"
+      >
+        ↻<span>Live</span>
+      </button>
+      <button
+        type="button"
+        [class.selected]="weatherVisualization.mode() === 'sunny'"
+        [attr.aria-pressed]="weatherVisualization.mode() === 'sunny'"
+        (click)="selectWeatherMode('sunny')"
+      >
+        ☀<span>Sunny</span>
+      </button>
+      <button
+        type="button"
+        [class.selected]="weatherVisualization.mode() === 'cloudy'"
+        [attr.aria-pressed]="weatherVisualization.mode() === 'cloudy'"
+        (click)="selectWeatherMode('cloudy')"
+      >
+        ☁<span>Cloudy</span>
+      </button>
+      <button
+        type="button"
+        [class.selected]="weatherVisualization.mode() === 'rainy'"
+        [attr.aria-pressed]="weatherVisualization.mode() === 'rainy'"
+        (click)="selectWeatherMode('rainy')"
+      >
+        ☂<span>Rainy</span>
+      </button>
+      <button
+        type="button"
+        [class.selected]="weatherVisualization.mode() === 'foggy'"
+        [attr.aria-pressed]="weatherVisualization.mode() === 'foggy'"
+        (click)="selectWeatherMode('foggy')"
+      >
+        ≋<span>Foggy</span>
+      </button>
+    </div>
+
+    @if (weatherVisualization.support() === 'local' && weatherVisualization.mode() === 'sunny') {
+      <p class="weather-notice" role="status">
+        Sunny mode is using ArcGIS sun lighting with shadows. In Local Scene, shadow visibility
+        depends on zoom level and 3D object support.
+      </p>
+    } @else if (weatherVisualization.support() === 'local') {
+      <p class="weather-notice" role="status">
+        Local Scene: showing a 2D weather preview (rain/cloud/fog) over the map. Native ArcGIS 3D
+        weather requires a Global Scene, but sunny lighting and shadows can still work.
+      </p>
+    } @else if (weatherVisualization.support() === 'high-altitude') {
+      <p class="weather-notice" role="status">
+        Zoom closer to ground level to see ArcGIS weather effects.
+      </p>
+    } @else if (weatherVisualization.support() === 'waiting') {
+      <p class="weather-notice" role="status">Waiting for ArcGIS SceneView…</p>
+    } @else if (weatherVisualization.mode() === 'auto' && !weather.snapshot()) {
+      <p class="weather-notice">Waiting for live data before applying scene effects.</p>
+    } @else {
+      <p class="weather-active" role="status">
+        Scene effect: {{ weatherVisualization.appliedMode() ?? 'Not applied' }} ·
+        {{ weatherVisualization.mode() === 'auto' ? 'API controlled' : 'Manual demo' }}
+      </p>
+    }
+
+    @if (weather.errorMessage()) {
+      <p class="tour-error" role="status">{{ weather.errorMessage() }}</p>
+    }
+    <div class="weather-panel-footer">
+      <span>Modeled conditions · QTSC · 15-minute refresh</span>
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="weather.status() === 'loading'"
+        (click)="refreshWeather()"
+      >
+        Refresh
+      </button>
+    </div>
+  </section>

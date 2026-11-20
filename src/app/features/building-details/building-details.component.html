@@ -1,0 +1,129 @@
+<section class="building-detail-content" aria-label="Building information">
+  <div class="building-summary">
+    <span class="building-chip building-chip--id">{{ feature.id }}</span>
+    <span class="building-chip building-chip--type">
+      {{ buildingTypeLabel }}
+    </span>
+    <span class="building-chip building-chip--quality" [title]="dataQualityHint">
+      {{ dataQuality }}
+    </span>
+  </div>
+
+  <div class="building-tab-bar" role="tablist" aria-label="Building detail sections">
+    <button
+      type="button"
+      id="building-tab-overview"
+      role="tab"
+      [class.is-active]="activeTab === 'overview'"
+      [attr.aria-selected]="activeTab === 'overview'"
+      aria-controls="building-detail-pane"
+      (click)="setTab('overview')"
+    >
+      Overview
+    </button>
+    <button
+      type="button"
+      id="building-tab-operations"
+      role="tab"
+      [class.is-active]="activeTab === 'operations'"
+      [attr.aria-selected]="activeTab === 'operations'"
+      aria-controls="building-detail-pane"
+      (click)="setTab('operations')"
+    >
+      Operations
+    </button>
+    <button
+      type="button"
+      id="building-tab-gis"
+      role="tab"
+      [class.is-active]="activeTab === 'gis'"
+      [attr.aria-selected]="activeTab === 'gis'"
+      aria-controls="building-detail-pane"
+      (click)="setTab('gis')"
+    >
+      GIS / 3D
+    </button>
+  </div>
+
+  <div
+    class="building-tab-pane"
+    id="building-detail-pane"
+    role="tabpanel"
+    [attr.aria-labelledby]="'building-tab-' + activeTab"
+  >
+    @if (activeTab === 'overview') {
+      <div class="building-section-label">BUILDING INFORMATION</div>
+      <dl class="building-attribute-list">
+        @for (row of overviewRows; track row.key) {
+          <div class="building-attribute-row">
+            <dt>{{ row.label }}</dt>
+            <dd [class.is-missing]="row.missing">{{ row.value }}</dd>
+          </div>
+        }
+      </dl>
+      @if (isEstimated) {
+        <p class="building-help-text">
+          Building height and floor count are marked as estimates based on the Data_Status field
+          from ArcGIS, not actual measurements.
+        </p>
+      }
+    } @else if (activeTab === 'operations') {
+      <div class="building-section-label">SMART BUILDING OPERATIONS</div>
+      <p class="building-info-note">
+        @if (operationFieldCount === 0) {
+          No operational data is currently available for this building. The fields below represent
+          potential future integrations.
+        } @else {
+          {{ operationFieldCount }} operational data fields are available in ArcGIS. Their data
+          sources and real-time status have not been verified.
+        }
+      </p>
+      <dl class="building-attribute-list">
+        @for (row of operationRows; track row.key) {
+          <div class="building-attribute-row">
+            <dt>{{ row.label }}</dt>
+            <dd [class.is-missing]="row.missing">{{ row.value }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="building-help-text">
+        No mock data is generated. Fire protection system status is displayed only when the
+        corresponding data field is available in ArcGIS.
+      </p>
+    } @else {
+      <div class="building-section-label">GIS & 3D MODEL DATA</div>
+      <dl class="building-attribute-list">
+        @for (row of gisRows; track row.key) {
+          <div class="building-attribute-row">
+            <dt>{{ row.label }}</dt>
+            <dd [class.is-missing]="row.missing">
+              @if (row.swatch) {
+                <span
+                  class="building-color-swatch"
+                  [style.backgroundColor]="row.swatch"
+                  aria-hidden="true"
+                ></span>
+              }
+              {{ row.value }}
+            </dd>
+          </div>
+        }
+      </dl>
+      <details class="building-raw-details">
+        <summary>All ArcGIS Attributes ({{ feature.attributesList.length }})</summary>
+        <dl class="building-attribute-list building-attribute-list--raw">
+          @for (attribute of feature.attributesList; track attribute.key) {
+            <div class="building-attribute-row">
+              <dt [title]="attribute.key">{{ attribute.label }}</dt>
+              <dd>{{ attribute.value }}</dd>
+            </div>
+          } @empty {
+            <div class="building-empty-state">
+              No detailed attributes are available from ArcGIS.
+            </div>
+          }
+        </dl>
+      </details>
+    }
+  </div>
+</section>

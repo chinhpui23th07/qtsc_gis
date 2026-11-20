@@ -1,0 +1,25 @@
+<div class="digital-twin">
+  <app-map-view></app-map-view>
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">◇</div>
+      <div>
+        <h1>QTSC DIGITAL TWIN</h1>
+        <p>3D Smart City Management System</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="online-dot"></span><span>ArcGIS Online</span>
+      <button type="button" class="panel-toggle" (click)="togglePanels()">
+        {{ panelsOpen() ? 'Hide panels' : 'Show panels' }}
+      </button>
+    </div>
+  </header>
+
+  <app-dashboard [panelsOpen]="panelsOpen()"></app-dashboard>
+  <app-feature-details [panelsOpen]="panelsOpen()"></app-feature-details>
+  <app-layer-manager></app-layer-manager>
+
+  <div class="mock-note">DEMO · Weather: Open-Meteo model · Campus operations and AQI: simulated</div>
+</div>

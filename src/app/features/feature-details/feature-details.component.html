@@ -1,0 +1,72 @@
+@if (selection.selectedFeature(); as feature) {
+  <aside
+    class="feature-info-panel"
+    [class.panels-hidden]="!panelsOpen"
+    [class.feature-info-camera]="feature.kind === 'camera'"
+    [class.feature-info-building]="feature.kind === 'building'"
+    [attr.aria-label]="feature.kind + ' attribute details'"
+  >
+    <div class="feature-panel-header">
+      <div class="feature-panel-type">{{ feature.kind.toUpperCase() }} DETAIL</div>
+      <button
+        type="button"
+        class="feature-close-button"
+        aria-label="Close attribute panel"
+        (click)="selection.clearSelection()"
+      >
+        ✕
+      </button>
+    </div>
+
+    <h3>{{ feature.title }}</h3>
+
+    <div class="feature-panel-tools">
+      <button type="button" class="feature-zoom-button" (click)="zoomTo()">⌕ Zoom to</button>
+      <span class="feature-layer-name" [title]="feature.layerName">{{ feature.layerName }}</span>
+    </div>
+
+    <div class="feature-info-body">
+      @if (selection.loadingAttributes()) {
+        <p class="feature-load-message">Loading attributes from ArcGIS Online…</p>
+      }
+
+      @if (feature.warning) {
+        <p class="feature-load-warning">{{ feature.warning }}</p>
+      }
+
+      @if (feature.kind === 'building') {
+        <!-- All building tabs use REAL ArcGIS attributes; no invented IoT values. -->
+        <app-building-details [feature]="feature" />
+      } @else {
+        <!-- Keep the existing Camera/Sensor attribute table unchanged. -->
+        <div class="feature-attributes-scroll">
+          <table class="feature-attributes-table">
+            <tbody>
+              @for (attribute of feature.attributesList; track attribute.key) {
+                <tr>
+                  <th scope="row" [title]="attribute.key">{{ attribute.label }}</th>
+                  <td>{{ attribute.value }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <th scope="row">ID</th>
+                  <td>{{ feature.id }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (feature.kind === 'camera') {
+        <!-- Only Camera shows the live stream, below the ArcGIS attributes. -->
+        <app-camera-live
+          [cameraId]="feature.id"
+          [cameraName]="feature.title"
+          [latitude]="feature.location?.latitude ?? null"
+          [longitude]="feature.location?.longitude ?? null"
+        />
+      }
+    </div>
+  </aside>
+}

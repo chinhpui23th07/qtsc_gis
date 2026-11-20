@@ -1,0 +1,102 @@
+@if (panelsOpen) {
+  <aside class="hud-panel hud-left" aria-label="Environmental metrics">
+    <div class="panel-heading">
+      <span>ENVIRONMENT MONITOR</span><span class="mock-flag weather-flag">WEATHER API</span>
+    </div>
+
+    <section class="metric-card weather-card" aria-label="Current QTSC modeled weather">
+      <div class="weather-card-heading">
+        <span class="metric-label">QTSC Weather · Open-Meteo</span>
+        <button type="button" class="weather-refresh" (click)="weather.refresh()"
+          [disabled]="weather.status() === 'loading'" title="Refresh weather"
+          aria-label="Refresh weather data">↻</button>
+      </div>
+      @if (weather.snapshot(); as current) {
+        <div class="weather-condition">{{ current.condition }}</div>
+        <div class="weather-measurements">
+          <div><span>Temperature</span><strong>{{ current.temperatureC.toFixed(1) }}<small>°C</small></strong></div>
+          <div><span>Humidity</span><strong>{{ current.humidityPercent.toFixed(0) }}<small>%</small></strong></div>
+          <div><span>Rain</span><strong>{{ current.precipitationMm.toFixed(1) }}<small>mm</small></strong></div>
+          <div><span>Wind</span><strong>{{ current.windSpeedKmh.toFixed(1) }}<small>km/h</small></strong></div>
+        </div>
+        <div class="weather-timestamp">Model time: {{ current.modelTime.slice(11, 16) }} ICT
+          @if (weather.status() === 'error') { · Last successful reading }
+          @if (weather.status() === 'loading') { · Refreshing… }
+        </div>
+      } @else {
+        <p class="weather-placeholder">
+          {{ weather.status() === 'loading' ? 'Loading current conditions…' : 'No live weather data yet.' }}
+        </p>
+      }
+      @if (weather.errorMessage()) {
+        <p class="weather-failure" role="status">{{ weather.errorMessage() }}</p>
+      }
+      <p class="weather-disclaimer">Modeled weather, not an on-site sensor reading.</p>
+    </section>
+
+    <section class="metric-card environment-card">
+      <div class="metric-label">Environment Status <span class="mock-data-inline">· SIMULATED</span></div>
+      <div class="gauge-row">
+        <div>
+          <strong>{{ dashboard.data().airQuality }}</strong>
+          <span>Air Quality Index</span>
+        </div>
+        <div>
+          <strong>{{ dashboard.data().occupancy }}%</strong>
+          <span>Occupancy</span>
+        </div>
+      </div>
+      <div class="status-line"><span class="online-dot"></span> AQI: Good</div>
+    </section>
+  </aside>
+
+  <aside class="hud-panel hud-right" aria-label="Campus operations">
+    <div class="panel-heading">
+      <span>CAMPUS OPERATIONS</span><span class="mock-flag">LIVE DEMO</span>
+    </div>
+    <section class="metric-card">
+      <div class="metric-label">Active Buildings</div>
+      <div class="operations-count">
+        {{ dashboard.data().buildingsOnline }}
+        <span>/ {{ dashboard.data().buildingsTotal }}</span>
+      </div>
+      <div class="progress-track">
+        <div [style.width.%]="(dashboard.data().buildingsOnline / dashboard.data().buildingsTotal) * 100"></div>
+      </div>
+      <div class="status-line">
+        <span class="online-dot"></span> Campus monitoring operational
+      </div>
+    </section>
+
+    <section class="metric-card">
+      <div class="metric-label">Energy Consumption</div>
+      <div class="metric-value">
+        {{ dashboard.data().energy.value }} <small>{{ dashboard.data().energy.unit }}</small>
+      </div>
+      <div class="metric-trend">{{ dashboard.data().energy.trend }}</div>
+      <div class="bar-chart" aria-label="Energy consumption trend">
+        @for (point of dashboard.data().energy.series; track point.label) {
+          <div
+            class="bar"
+            [style.height.%]="barHeight(point.value, dashboard.data().energy)"
+            [attr.title]="point.label + ': ' + point.value"
+          ></div>
+        }
+      </div>
+      <div class="chart-foot"><span>Earlier</span><span>Latest</span></div>
+    </section>
+
+    <section class="metric-card alert-card">
+      <div class="metric-label">Recent Alerts</div>
+      @for (alert of dashboard.data().alerts; track alert.title) {
+        <div class="alert-item">
+          <span class="alert-indicator" [class.warning]="alert.severity === 'warning'"></span>
+          <div>
+            <strong>{{ alert.title }}</strong>
+            <span>{{ alert.detail }}</span>
+          </div>
+        </div>
+      }
+    </section>
+  </aside>
+}

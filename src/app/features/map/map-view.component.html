@@ -1,0 +1,204 @@
+<!-- =========================================
+     QTSC DIGITAL TWIN MAP
+========================================= -->
+
+<div
+  #mapContainer
+  class="map-container"
+  [class.sunny-brighter]="isSunnySceneActive()"
+  aria-label="QTSC Digital Twin map"
+></div>
+
+<!-- Local Scene fallback: a clearly labeled 2D visual overlay (NOT native ArcGIS 3D weather). -->
+@if (weatherVisualization.support() === 'local' && weatherOverlayMode(); as overlayMode) {
+  @if (overlayMode !== 'sunny') {
+    <div
+      class="weather-2d-overlay"
+      aria-hidden="true"
+      [class.weather-2d-rain]="overlayMode === 'rainy'"
+      [class.weather-2d-cloudy]="overlayMode === 'cloudy'"
+      [class.weather-2d-fog]="overlayMode === 'foggy'"
+    ></div>
+    <div class="weather-2d-label">2D WEATHER PREVIEW · LOCAL SCENE</div>
+  }
+}
+
+@if (isSunnySceneActive()) {
+  <div class="sunny-scene-badge" aria-hidden="true">
+    <div class="sunny-scene-icon">☀</div>
+    <div class="sunny-scene-copy">
+      <strong>SUNNY MODE</strong>
+      <span>Sunlight + building shadows</span>
+    </div>
+  </div>
+}
+
+<!-- =========================================
+     FLOATING QUICK ACTIONS (CIRCULAR MENU)
+     Bottom-left launcher -> three vertical circular actions.
+========================================= -->
+<div #quickActionsHub class="quick-actions-hub">
+  <!-- MAIN ROUND BUTTON -->
+  <button
+    type="button"
+    class="quick-actions-toggle"
+    [class.is-open]="isQuickMenuOpen()"
+    [attr.aria-expanded]="isQuickMenuOpen()"
+    aria-controls="quick-actions-menu"
+    [attr.aria-label]="isQuickMenuOpen() ? 'Close quick tools' : 'Open quick tools'"
+    (click)="toggleQuickMenu()"
+  >
+    <span class="hamburger-lines" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="quick-tooltip" aria-hidden="true">
+      {{ isQuickMenuOpen() ? 'Close tools' : 'Quick tools' }}
+    </span>
+  </button>
+
+  <!-- VERTICAL FLYOUT: CAMERA / WEATHER / LAYERS -->
+  @if (isQuickMenuOpen()) {
+    <div
+      id="quick-actions-menu"
+      class="quick-actions-menu"
+      role="group"
+      aria-label="Quick map tools"
+    >
+      <div class="quick-action-item">
+        <button
+          type="button"
+          class="camera-tour-toggle"
+          [class.active]="isTourPanelOpen()"
+          [attr.aria-expanded]="isTourPanelOpen()"
+          aria-controls="camera-tour-panel"
+          aria-label="Camera tour"
+          title="Camera Tour"
+          (click)="toggleTourPanel()"
+        >
+          <svg
+            class="action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m10 8 6 4-6 4V8Z" />
+          </svg>
+        </button>
+        <span class="quick-tooltip" aria-hidden="true">Camera Tour</span>
+      </div>
+
+      <div class="quick-action-item">
+        <button
+          type="button"
+          class="traffic-toggle"
+          [class.active]="isTrafficPanelOpen()"
+          [attr.aria-expanded]="isTrafficPanelOpen()"
+          aria-controls="traffic-control-panel"
+          aria-label="Traffic simulation"
+          title="Traffic Simulation"
+          (click)="toggleTrafficPanel()"
+        >
+          <svg
+            class="action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 11 7 6h10l2 5" />
+            <rect x="3" y="10" width="18" height="8" rx="2" />
+            <path d="M7 18v2m10-2v2M3 14h18" />
+          </svg>
+        </button>
+        <span class="quick-tooltip" aria-hidden="true">Traffic Simulation</span>
+      </div>
+
+      <div class="quick-action-item">
+        <button
+          type="button"
+          class="weather-toggle"
+          [class.active]="isWeatherPanelOpen()"
+          [attr.aria-expanded]="isWeatherPanelOpen()"
+          aria-controls="weather-control-panel"
+          aria-label="Weather controls"
+          title="Weather"
+          (click)="toggleWeatherPanel()"
+        >
+          <svg
+            class="action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 17h11a3.5 3.5 0 0 0 .1-7A5.5 5.5 0 0 0 7.6 9.1 4 4 0 0 0 7 17Z" />
+            <path d="M4 6.3 2.6 4.9M7 4.5V2.7M2.5 10H1" />
+          </svg>
+        </button>
+        <span class="quick-tooltip" aria-hidden="true">Weather</span>
+      </div>
+
+      <div class="quick-action-item layer-quick-action">
+        <app-layer-manager
+          [compact]="true"
+          (layerPanelOpened)="onLayerPanelOpened()"
+        ></app-layer-manager>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- =========================================
+     WEATHER CONTROL PANEL
+========================================= -->
+@if (isWeatherPanelOpen()) {
+  <app-weather-controls (closed)="closeWeatherPanel()" />
+}
+
+@if (!loading() && !errorMessage()) {
+  <app-fire-sim-controls />
+}
+
+<!-- =========================================
+     TRAFFIC SIMULATION PANEL
+========================================= -->
+@if (isTrafficPanelOpen()) {
+  <app-traffic-controls [loading]="loading()" (closed)="closeTrafficPanel()" />
+}
+
+<!-- =========================================
+     CAMERA TOUR PANEL
+========================================= -->
+
+@if (isTourPanelOpen()) {
+  <app-camera-tour-controls [loading]="loading()" (closed)="closeTourPanel()" />
+}
+
+<!-- =========================================
+     MAP LOADING
+========================================= -->
+
+@if (loading()) {
+  <div class="loading">Loading QTSC 3D Map…</div>
+}
+
+<!-- =========================================
+     MAP ERROR
+========================================= -->
+
+@if (errorMessage()) {
+  <div class="error" role="alert">
+    {{ errorMessage() }}
+  </div>
+}

@@ -1,0 +1,318 @@
+:host {
+  display: contents;
+}
+
+.hud-panel {
+  position: absolute;
+  top: 104px;
+  // bottom: 76px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 270px;
+  max-width: calc(50vw - 24px);
+  padding: 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: rgba(5, 23, 40, 0.82);
+  border: 1px solid rgba(103, 183, 229, 0.2);
+  border-radius: 16px;
+  // backdrop-filter: blur(15px);
+  // -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 12px 32px rgba(0, 8, 20, 0.2);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 164, 211, 0.5) transparent;
+}
+
+.hud-left {
+  left: 18px;
+}
+.hud-right {
+  right: 18px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a9d9f4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.mock-flag {
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border: 1px solid rgba(78, 187, 241, 0.25);
+  border-radius: 5px;
+  background: rgba(38, 139, 195, 0.13);
+  color: #73d3ff;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+}
+
+.metric-card {
+  flex-shrink: 0;
+  padding: 13px;
+  border: 1px solid rgba(119, 182, 219, 0.12);
+  border-radius: 12px;
+  background: rgba(20, 48, 69, 0.72);
+}
+
+.metric-label {
+  margin-bottom: 10px;
+  color: #a5bfd1;
+  font-size: 11px;
+}
+
+.metric-value {
+  color: #f2f9ff;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+
+.metric-value small {
+  color: #a9c6da;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.metric-trend {
+  margin-top: 7px;
+  color: #63dca5;
+  font-size: 10px;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  overflow: visible;
+}
+
+.chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 7px;
+  color: #7798ae;
+  font-size: 9px;
+}
+
+.gauge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gauge-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gauge-row strong {
+  color: #f0f8ff;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.gauge-row span {
+  color: #8eacbf;
+  font-size: 10px;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  color: #a9c6d8;
+  font-size: 10px;
+}
+
+.online-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #49dfa2;
+  box-shadow: 0 0 10px rgba(73, 223, 162, 0.45);
+}
+
+.operations-count {
+  color: #f0f8ff;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.operations-count span {
+  color: #829fb3;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(145, 178, 198, 0.16);
+}
+
+.progress-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #238fd1, #52d8e9);
+  transition: width 200ms ease;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 94px;
+  margin-top: 14px;
+  padding: 0 2px;
+}
+
+.bar {
+  flex: 1;
+  min-width: 4px;
+  min-height: 8px;
+  border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(180deg, #54c9f3, #227fbd);
+  opacity: 0.88;
+  transition:
+    height 180ms ease,
+    opacity 180ms ease;
+}
+
+.bar:hover {
+  opacity: 1;
+}
+
+.alert-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alert-card .metric-label {
+  margin-bottom: 0;
+}
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.alert-indicator {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #54dca1;
+}
+
+.alert-indicator.warning {
+  background: #ffb45d;
+  box-shadow: 0 0 9px rgba(255, 180, 93, 0.2);
+}
+
+.alert-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.alert-item strong {
+  color: #e5f4ff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.alert-item span {
+  color: #8eacbf;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1100px) {
+  .hud-panel {
+    width: 235px;
+    padding: 11px;
+  }
+
+  .metric-value {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 780px) {
+  .hud-panel {
+    top: 80px;
+    bottom: 70px;
+    width: min(220px, calc(50vw - 12px));
+    max-width: none;
+    padding: 9px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .hud-left {
+    left: 8px;
+  }
+  .hud-right {
+    right: 8px;
+  }
+
+  .metric-card {
+    padding: 9px;
+  }
+  .metric-value {
+    font-size: 19px;
+  }
+
+  .gauge-row {
+    gap: 7px;
+  }
+  .gauge-row strong {
+    font-size: 18px;
+  }
+}
+
+
+/* Live modeled weather (other campus metrics remain simulated). */
+.weather-flag { color: #8ceac5; border-color: rgba(108, 226, 170, .35); }
+.weather-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.weather-card-heading .metric-label { margin: 0; }
+.weather-refresh {
+  width: 25px; height: 25px; border-radius: 6px; border: 1px solid rgba(84, 216, 255, .4);
+  background: rgba(36, 109, 142, .25); color: #bceeff; font-size: 18px;
+  cursor: pointer;
+}
+.weather-refresh:disabled { opacity: .45; cursor: default; }
+.weather-condition { margin: 12px 0; color: #e7f9ff; font-size: 16px; font-weight: 650; }
+.weather-measurements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 9px; }
+.weather-measurements > div { display: flex; flex-direction: column; gap: 3px; }
+.weather-measurements span { color: #9cbccd; font-size: 10px; }
+.weather-measurements strong { color: #f0faff; font-size: 22px; font-weight: 650; }
+.weather-measurements small { color: #adcbd8; font-size: 10px; margin-left: 2px; font-weight: 400; }
+.weather-timestamp, .weather-disclaimer { color: #89adc1; font-size: 9px; line-height: 1.5; margin: 12px 0 0; }
+.weather-disclaimer { margin-top: 5px; }
+.weather-placeholder { color: #b7d7e8; font-size: 11px; line-height: 1.5; }
+.weather-failure { color: #ffc6aa; font-size: 10px; line-height: 1.5; }
+.mock-data-inline { color: #e2c58c; font-size: 9px; }

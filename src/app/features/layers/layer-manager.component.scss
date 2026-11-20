@@ -1,0 +1,511 @@
+/* =========================================
+   QTSC LAYER MANAGER
+========================================= */
+
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  position: relative;
+}
+
+/* =========================================
+   LAYER WRAPPER
+========================================= */
+
+.layer-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* =========================================
+   LAYERS BUTTON
+========================================= */
+
+.layer-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 140px;
+  min-width: 140px;
+  height: 44px;
+  min-height: 44px;
+
+  box-sizing: border-box;
+  padding: 0 12px;
+
+  border: 1px solid rgba(84, 216, 255, 0.65);
+  border-radius: 10px;
+
+  background: rgba(6, 30, 49, 0.94);
+  color: #eafaff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.layer-menu-toggle:hover,
+.layer-menu-toggle.is-open {
+  background: #126a89;
+  border-color: #54d8ff;
+}
+
+.layer-menu-toggle:focus-visible {
+  outline: 2px solid #80e8ff;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   BUTTON ICONS
+========================================= */
+
+.layer-menu-icon {
+  font-size: 17px;
+  line-height: 1;
+  color: #72ddff;
+}
+
+.layer-menu-arrow {
+  font-size: 13px;
+  color: #b7d7e8;
+}
+
+/* =========================================
+   HOVER TOOLTIP
+========================================= */
+
+.layer-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 120;
+
+  transform: translateX(-50%) translateY(4px);
+
+  padding: 7px 10px;
+
+  border: 1px solid rgba(84, 216, 255, 0.35);
+  border-radius: 7px;
+
+  background: rgba(7, 23, 36, 0.97);
+  color: #eafaff;
+
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.layer-menu-wrap:hover .layer-tooltip {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================
+   LAYER DROPDOWN PANEL
+========================================= */
+
+.layer-menu-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  z-index: 130;
+
+  width: 300px;
+  max-width: calc(100vw - 24px);
+
+  box-sizing: border-box;
+  padding: 13px;
+
+  border: 1px solid rgba(84, 216, 255, 0.5);
+  border-radius: 12px;
+
+  background: rgba(6, 24, 42, 0.97);
+  color: #eafaff;
+
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* =========================================
+   PANEL HEADER
+========================================= */
+
+.layer-menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 5px;
+
+  border-bottom: 1px solid rgba(84, 216, 255, 0.2);
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+.layer-menu-close {
+  flex: 0 0 28px;
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  border: 1px solid rgba(84, 216, 255, 0.35);
+  border-radius: 7px;
+
+  background: transparent;
+  color: #aacbdc;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.layer-menu-close:hover {
+  background: rgba(84, 216, 255, 0.12);
+  color: #ffffff;
+}
+
+.layer-menu-close:focus-visible {
+  outline: 2px solid #80e8ff;
+  outline-offset: 2px;
+}
+
+/* =========================================
+   ONE-CLICK SHOW / HIDE ALL
+========================================= */
+
+.layer-toggle-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 39px;
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+
+  border: 1px solid rgba(84, 216, 255, 0.55);
+  border-radius: 8px;
+  background: rgba(12, 86, 117, 0.54);
+  color: #eafaff;
+
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.layer-toggle-all:hover {
+  background: rgba(26, 123, 158, 0.82);
+  border-color: #72ddff;
+}
+
+.layer-toggle-all:focus-visible {
+  outline: 2px solid #80e8ff;
+  outline-offset: 2px;
+}
+
+.layer-toggle-all-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.layer-toggle-all-label span {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.layer-toggle-all-count {
+  color: #a6d2e4;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================================
+   LAYER LIST
+========================================= */
+
+.layer-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  max-height: min(350px, calc(100dvh - 190px));
+  overflow-y: auto;
+
+  padding: 2px;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(80, 178, 220, 0.5) transparent;
+}
+
+.layer-menu-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.layer-menu-list::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(80, 178, 220, 0.5);
+}
+
+/* =========================================
+   LAYER CHECKBOX ITEM
+========================================= */
+
+.layer-menu-item {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 38px;
+  padding: 7px 9px;
+
+  box-sizing: border-box;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: rgba(22, 47, 66, 0.8);
+  color: #b8d3e5;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.layer-menu-item:hover {
+  background: rgba(26, 85, 120, 0.85);
+}
+
+.layer-menu-item.is-visible {
+  border-color: rgba(55, 179, 231, 0.36);
+  color: #f2fbff;
+}
+
+/* =========================================
+   NATIVE CHECKBOX
+========================================= */
+
+.layer-menu-item input {
+  position: absolute;
+
+  width: 20px;
+  height: 20px;
+  margin: 0;
+
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================
+   CUSTOM CHECKBOX
+========================================= */
+
+.layer-checkbox-ui {
+  display: grid;
+  flex: 0 0 18px;
+  place-items: center;
+
+  width: 18px;
+  height: 18px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #6091af;
+  border-radius: 4px;
+
+  background: #0c283b;
+}
+
+.layer-menu-item input:checked + .layer-checkbox-ui {
+  border-color: #53d9ff;
+  background: #0875ad;
+}
+
+.layer-menu-item input:checked + .layer-checkbox-ui::after {
+  content: '✓';
+
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.layer-menu-item:focus-within {
+  outline: 2px solid #80e8ff;
+  outline-offset: 2px;
+}
+
+/* =========================================
+   LAYER NAME
+========================================= */
+
+.layer-menu-title {
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+  .layer-menu-toggle {
+    width: 115px;
+    min-width: 115px;
+    height: 40px;
+    min-height: 40px;
+
+    gap: 5px;
+    padding: 0 8px;
+
+    font-size: 10px;
+  }
+
+  .layer-menu-panel {
+    left: auto;
+    right: 0;
+
+    width: min(290px, calc(100vw - 24px));
+  }
+}
+
+@media (max-width: 400px) {
+  .layer-menu-toggle {
+    width: 102px;
+    min-width: 102px;
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-menu-toggle,
+  .layer-menu-item,
+  .layer-toggle-all,
+  .layer-tooltip {
+    transition: none;
+  }
+}
+
+/* =========================================
+   COMPACT CIRCULAR MODE FOR QUICK ACTIONS HUB
+   This does not alter Layer Manager in non-compact contexts.
+========================================= */
+.layer-menu-wrap.is-compact .layer-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  color: #72ddff;
+}
+
+.layer-menu-wrap.is-compact .layer-menu-icon-svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+.layer-menu-wrap.is-compact .layer-menu-toggle:hover,
+.layer-menu-wrap.is-compact .layer-menu-toggle.is-open {
+  color: #fff;
+}
+
+.layer-menu-wrap.is-compact .layer-tooltip {
+  left: calc(100% + 10px);
+  top: 50%;
+  bottom: auto;
+  transform: translate(-4px, -50%);
+}
+
+.layer-menu-wrap.is-compact:hover .layer-tooltip,
+.layer-menu-wrap.is-compact:focus-within .layer-tooltip {
+  transform: translate(0, -50%);
+}
+
+.layer-menu-wrap.is-compact .layer-menu-panel {
+  left: calc(100% + 12px);
+  right: auto;
+  bottom: 0;
+  width: min(300px, calc(100vw - 115px));
+  max-height: calc(100dvh - 100px);
+}
+
+@media (max-width: 700px) {
+  .layer-menu-wrap.is-compact .layer-menu-toggle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .layer-menu-wrap.is-compact .layer-menu-panel {
+    left: calc(100% + 9px);
+    right: auto;
+    width: min(290px, calc(100vw - 85px));
+  }
+}

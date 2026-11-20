@@ -1,0 +1,146 @@
+:host {
+  display: block;
+}
+.camera-live {
+  border-top: 1px solid rgba(120, 206, 247, 0.23);
+  padding: 12px 14px 15px;
+  background: rgba(4, 19, 34, 0.47);
+}
+.camera-live__heading,
+.camera-live__title,
+.camera-live__actions {
+  display: flex;
+  align-items: center;
+}
+.camera-live__heading {
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.camera-live__title {
+  gap: 7px;
+  color: #d6f3ff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.6px;
+}
+.camera-live__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #15e6a4;
+}
+.camera-live__dot--off {
+  background: #e5b35f;
+}
+.camera-live__badge {
+  color: #a2d9f8;
+  border: 1px solid rgba(111, 201, 249, 0.24);
+  border-radius: 4px;
+  padding: 4px 5px;
+  font-size: 9px;
+  font-weight: 750;
+}
+.camera-live__notice {
+  margin: 0 0 10px;
+  color: #a7c9dd;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.camera-live__notice strong {
+  color: #ffe2a6;
+  font-weight: 700;
+}
+.camera-live__player {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 190px;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 7px;
+  border: 1px solid rgba(127, 213, 255, 0.3);
+  background: #03111e;
+}
+.camera-live__player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #03111e;
+}
+.camera-live__player:fullscreen {
+  background: #000;
+}
+.camera-live__placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 170px;
+  padding: 13px;
+  color: #aac8d8;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.camera-live__placeholder--error {
+  color: #ffd2a1;
+}
+.camera-live__actions {
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+}
+.camera-live__actions button {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(127, 213, 255, 0.27);
+  background: rgba(48, 121, 174, 0.19);
+  color: #d9f2ff;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.camera-live__source {
+  display: grid;
+  gap: 5px;
+  padding-top: 10px;
+  color: #d3e8f8;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.camera-live__source small,
+.camera-live__note {
+  color: #97bed2;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.camera-live__source a {
+  color: #82d9ff;
+  text-decoration: underline;
+}
+
+.camera-live__player {
+  min-height: 220px;
+}
+.camera-live__placeholder button {
+  padding: 7px 12px;
+  border: 1px solid rgba(127, 213, 255, 0.35);
+  border-radius: 5px;
+  background: rgba(48, 121, 174, 0.25);
+  color: #d9f2ff;
+  cursor: pointer;
+}
+.camera-live__player iframe {
+  min-width: 0;
+}
+.camera-live__actions button:hover,
+.camera-live__placeholder button:hover {
+  background: rgba(48, 121, 174, 0.43);
+}

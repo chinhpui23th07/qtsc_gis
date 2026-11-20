@@ -1,0 +1,66 @@
+<section class="camera-live" [attr.aria-label]="'YouTube demo ' + cameraId">
+  <div class="camera-live__heading">
+    <div class="camera-live__title">
+      <span class="camera-live__dot" [class.camera-live__dot--off]="!playing()"></span>
+      <span>YOUTUBE CAMERA · {{ cameraId }}</span>
+    </div>
+    <span class="camera-live__badge">{{ feed() ? 'DEMO VIDEO' : 'NOT CONFIGURED' }}</span>
+  </div>
+
+  <p class="camera-live__notice">
+    Public YouTube videos are used for <strong>UI demonstration only</strong>,
+    <strong>not actual QTSC camera feeds.</strong>
+    Every Camera ID has its own unique YouTube link.
+  </p>
+
+  <div class="camera-live__player" #playerBox>
+    @if (message()) {
+      <div class="camera-live__placeholder camera-live__placeholder--error" role="status">
+        {{ message() }}
+      </div>
+    } @else if (feed(); as source) {
+      @if (playing() && playerUrl()) {
+        <iframe
+          [src]="playerUrl()"
+          [title]="'YouTube video - ' + cameraId + ' - ' + source.title"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          (load)="onPlayerLoad()"
+        ></iframe>
+      } @else {
+        <div class="camera-live__placeholder">
+          <span>Video is paused.</span>
+          <button type="button" (click)="play()">▶ Play video</button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (feed(); as source) {
+    <div class="camera-live__actions">
+      <button type="button" (click)="togglePlayback()">
+        {{ playing() ? '■ Stop' : '▶ Play' }}
+      </button>
+      <button type="button" (click)="reload()">↻ Reload</button>
+      <button type="button" (click)="fullscreen()">⛶ Fullscreen</button>
+      <button type="button" (click)="switchDomain()">
+        {{ useStandardYoutube() ? 'Try YouTube privacy mode' : 'Try standard YouTube' }}
+      </button>
+    </div>
+
+    <div class="camera-live__source">
+      <strong>{{ source.title }}</strong>
+      <small>Source location: {{ source.location }}</small>
+      <small>Provider: {{ source.owner }}</small>
+      <small>YouTube Video ID: {{ source.videoId }}</small>
+      <small class="camera-live__note">
+        Note: YouTube may block embedding or a livestream may end. A loaded iframe does not
+        guarantee successful playback.
+      </small>
+      <a [href]="source.pageUrl" target="_blank" rel="noopener noreferrer">
+        Open original video on YouTube
+      </a>
+    </div>
+  }
+</section>
