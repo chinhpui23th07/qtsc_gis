@@ -1,0 +1,26 @@
+{
+ "units": "m",
+ "up": "+Y",
+ "forward": "-Z",
+ "origin": "between feet / main wheels, on ground",
+ "characters": [
+  {
+   "file": "child.glb",
+   "tris": 13921,
+   "size_kb": 499,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 0.83,
+   "bind_size_m": {
+    "w": 0.48,
+    "d": 0.39,
+    "h": 1.39
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.52
+  }
+ ]
+}

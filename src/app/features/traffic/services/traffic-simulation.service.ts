@@ -10,18 +10,19 @@ import type { CameraTourCoordinate as RouteCoordinate } from '@features/camera-t
 import { ArcgisMapService } from '@core/arcgis/services/arcgis-map.service';
 import { ArcgisLayerService } from '@core/arcgis/services/arcgis-layer.service';
 import { TrafficRouteService } from '@features/traffic/services/traffic-route.service';
+import {
+  QTSC_VEHICLE_MODELS, QTSC_VEHICLE_ORDER, qtscModelUrl,
+} from '@features/traffic/config/qtsc-vehicle-models';
 
 /**
- * family-suv.glb uses glTF axes: +Z = front, +Y = up.
- * Set this offset to calibrate the orientation AFTER ArcGIS imports the GLB.
- * The previous 90-degree offset still appears sideways in the latest image,
- * so try 0 first. If it becomes longitudinal but faces backwards, use 180.
- * Values may vary with the actual transformed GLB; verify in SceneView.
+ * QTSC vehicle GLBs face -Z (nose forward at ArcGIS heading 0), so no offset is needed.
+ * (The older family-suv.glb faced +Z and needed 180.)
  */
-const CAR_HEADING_OFFSET_DEGREES = 180;
+const CAR_HEADING_OFFSET_DEGREES = 0;
 
 /** Only re-create a 3D symbol when the desired heading visibly changes. */
-const HEADING_REFRESH_THRESHOLD_DEGREES = 0.25;
+const HEADING_REFRESH_THRESHOLD_DEGREES = 5;
+const VEHICLE_UPDATE_INTERVAL_MS = 100;
 
 /** Tangent sample half-width in meters; smaller keeps the nose on the road. */
 const HEADING_SAMPLE_METERS = 0.35;
@@ -51,6 +52,7 @@ export class TrafficSimulationService {
 
   readonly status = signal<TrafficStatus>('stopped');
   readonly speedKmH = signal(15);
+  readonly maxVehicles = 30;
   readonly vehicleCount = signal(10);
   readonly errorMessage = signal('');
   readonly message = signal('Create a road route and press Start Simulation.');
@@ -70,7 +72,7 @@ export class TrafficSimulationService {
 
   setCount(count: number): void {
     if (!Number.isFinite(count)) return;
-    this.vehicleCount.set(Math.max(1, Math.min(30, Math.round(count))));
+    this.vehicleCount.set(Math.max(1, Math.min(this.maxVehicles, Math.round(count))));
     if (this.status() === 'running' || this.status() === 'paused') {
       void this.buildVehicles();
     }
@@ -186,11 +188,10 @@ export class TrafficSimulationService {
       const heading = this.normalizeHeading(
         this.directionAt(route, offset, 1) + CAR_HEADING_OFFSET_DEGREES,
       );
+      const model = QTSC_VEHICLE_ORDER[i % QTSC_VEHICLE_ORDER.length];
       const symbolLayer = new ObjectSymbol3DLayerClass({
-        resource: { href: new URL('models/vehicles/family-suv.glb', document.baseURI).href },
-        width: 3.7, // Width
-        height: 3.34, // Height
-        depth: 8.96, // Length
+        resource: { href: qtscModelUrl(model) },
+        depth: QTSC_VEHICLE_MODELS[model].length, // real length; width/height follow the model
 
         anchor: 'bottom',
         heading,
@@ -215,15 +216,15 @@ export class TrafficSimulationService {
 
   private frameLoop(): void {
     if (this.status() !== 'running' || this.disposed) return;
-    // On every frame, update logical travel time, not an arbitrary frame-step.
     const animate = (now: number): void => {
       if (this.status() !== 'running' || this.disposed) return;
-      const elapsed = this.lastTime === null ? 0 : Math.min(0.1, (now - this.lastTime) / 1000);
+      this.rafId = requestAnimationFrame(animate);
+      if (this.lastTime !== null && now - this.lastTime < VEHICLE_UPDATE_INTERVAL_MS) return;
+      const elapsed = this.lastTime === null ? 0 : Math.min(0.2, (now - this.lastTime) / 1000);
       this.lastTime = now;
       this.travelledMeters += elapsed * (this.speedKmH() / 3.6);
       // Reuse Point class loaded by ArcGIS; no extra module imports per frame.
       this.updateVehiclesPositions();
-      this.rafId = requestAnimationFrame(animate);
     };
     this.rafId = requestAnimationFrame(animate);
   }

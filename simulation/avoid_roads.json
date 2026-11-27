@@ -1,0 +1,4 @@
+{
+  "reason": "Service roads inside the TMA compound are mapped wrongly; cars must not spawn, stop or drive there.",
+  "roads": ["R053", "R054", "R055", "R065", "R304"]
+}

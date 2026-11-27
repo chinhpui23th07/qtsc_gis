@@ -1,0 +1,42 @@
+[
+  {
+    "name": "east-in",
+    "entry": "R022-1-0-f",
+    "exit": null
+  },
+  {
+    "name": "east-out",
+    "entry": null,
+    "exit": "R021-1-7-f"
+  },
+  {
+    "name": "west-access",
+    "entry": "R469-1-0-f",
+    "exit": "R469-1-0-r"
+  },
+  {
+    "name": "south-access",
+    "entry": "R072-1-2-f",
+    "exit": null
+  },
+  {
+    "name": "fpt-parking",
+    "entry": "R070-1-0-r",
+    "exit": "R070-1-0-f"
+  },
+  {
+    "name": "north-parking-a",
+    "entry": "R053-1-0-f",
+    "exit": "R053-1-0-r"
+  },
+  {
+    "name": "north-parking-b",
+    "entry": "R054-1-0-f",
+    "exit": "R054-1-0-r"
+  },
+  {
+    "name": "north-parking-c",
+    "entry": "R055-1-1-f",
+    "exit": "R055-1-1-r"
+  }
+]

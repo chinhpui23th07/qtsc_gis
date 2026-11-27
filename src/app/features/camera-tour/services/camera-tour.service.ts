@@ -5,56 +5,33 @@ import { CAMERA_TOUR_CONFIG } from '@features/camera-tour/config/camera-tour.con
 import type { CameraTourRoutePaths } from '@features/camera-tour/models/camera-tour-route.model';
 import { ArcgisMapService } from '@core/arcgis/services/arcgis-map.service';
 import { CameraTourRouteService } from '@features/camera-tour/services/camera-tour-route.service';
+import { createCameraTourFlightPlan, type FlightSegment } from '@features/camera-tour/utils/camera-tour-flight-plan.util';
+import {
+  toLocal, toGeographic, roundCorners, smoothRouteElevations, pathDistances,
+  bearing,
+  type Vec3, type CoordinateOrigin,
+} from '@features/camera-tour/utils/camera-tour-geometry.util';
 
 type TourStatus = 'idle' | 'preparing' | 'running' | 'complete' | 'error';
 
-interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
-
-interface CameraPose {
-  position: Vec3;
-  focus?: Vec3;
-  heading?: number;
-  tilt: number;
-}
-
-interface FlightSegment {
-  label: string;
-  duration: number;
-  sample: (t: number) => CameraPose;
-}
-
-interface CoordinateOrigin {
-  longitude: number;
-  latitude: number;
-}
-
-const METERS_PER_DEGREE_LATITUDE = 110_540;
-const METERS_PER_DEGREE_LONGITUDE = 111_320;
 
 // Smooth path and camera controls. Adjust these values to tune the tour.
-const CORNER_RADIUS_METERS = 12;
-const LOOK_AHEAD_METERS = 16;
-const HEADING_RESPONSE_SECONDS = 0.32;
-const TILT_RESPONSE_SECONDS = 0.28;
+const HEADING_RESPONSE_SECONDS = 0.55;
+const TILT_RESPONSE_SECONDS = 0.45;
 const MAX_FRAME_DELTA_SECONDS = 0.05;
 // Stabilize camera translation without changing the existing corner geometry.
-const POSITION_RESPONSE_SECONDS = 0.16;
-// Smooth short terrain-height variations that otherwise create vertical shaking.
-const ALTITUDE_SMOOTHING_RADIUS_METERS = 12;
-const ROUTE_RESAMPLE_STEP_METERS = 3;
+
 // Smooth phase-boundary heading changes, while allowing turns to remain responsive.
-const MAX_HEADING_SPEED_DEG_PER_SEC = 130;
+const MAX_HEADING_SPEED_DEG_PER_SEC = 45;
 
 /**
  * Camera Tour uses the current SceneView.
  *
- * - With GeoJSON: fly along the route, ascend, orbit, and show the overview.
- * - Without GeoJSON: approach the map center, orbit, and show the overview.
- * - Does not depend on GLB models or building-models.config.ts.
+ * - Opening shot: show the entire QTSC campus.
+ * - Route: descend from the overview, then follow the configured GeoJSON road.
+ * - TMA: approach and smoothly orbit the building 360 degrees.
+ * - Final shot: return to the same full QTSC overview.
+ * - Uses terrain elevations for TMA and QTSC; no building registry.
  */
 @Injectable({ providedIn: 'root' })
 export class CameraTourService {
@@ -175,204 +152,142 @@ export class CameraTourService {
     const currentElevation =
       typeof cameraZ === 'number' && Number.isFinite(cameraZ) ? cameraZ : originElevation + 200;
 
-    const current = this.toLocal(cameraLongitude, cameraLatitude, currentElevation, origin);
+    const current = toLocal(cameraLongitude, cameraLatitude, currentElevation, origin);
+    const currentFocus = toLocal(centerLongitude, centerLatitude, originElevation, origin);
 
-    const focus: Vec3 = {
-      x: 0,
-      y: 0,
-      z: originElevation + CAMERA_TOUR_CONFIG.orbitFocusHeightMeters,
-    };
-
-    const radius = CAMERA_TOUR_CONFIG.orbitRadiusMeters;
-
-    const altitude = Math.max(
-      focus.z + 28,
-      originElevation + 65,
-      CAMERA_TOUR_CONFIG.ascentAltitude,
+    // Sample the ground independently of the *current view center* so the
+    // camera does not accidentally orbit an arbitrary place in the SceneView.
+    const tmaGroundZ = await this.sampleGroundElevation(
+      view,
+      CAMERA_TOUR_CONFIG.tmaOrbitCenter,
+      originElevation,
+    );
+    const qtscGroundZ = await this.sampleGroundElevation(
+      view,
+      CAMERA_TOUR_CONFIG.qtscOverviewCenter,
+      originElevation,
     );
 
-    let route: CameraTourRoutePaths = [];
+    const tmaFocus = toLocal(
+      CAMERA_TOUR_CONFIG.tmaOrbitCenter.longitude,
+      CAMERA_TOUR_CONFIG.tmaOrbitCenter.latitude,
+      tmaGroundZ + CAMERA_TOUR_CONFIG.orbitFocusHeightMeters,
+      origin,
+    );
+    const qtscFocus = toLocal(
+      CAMERA_TOUR_CONFIG.qtscOverviewCenter.longitude,
+      CAMERA_TOUR_CONFIG.qtscOverviewCenter.latitude,
+      qtscGroundZ + CAMERA_TOUR_CONFIG.overviewFocusHeightMeters,
+      origin,
+    );
 
+    // Compute one shared overview pose. Both the opening and closing shots
+    // use the EXACT same target/position to avoid framing differences.
+    const overviewZ = qtscGroundZ + CAMERA_TOUR_CONFIG.overviewHeightMeters;
+    const overviewVerticalDistance = Math.max(30, overviewZ - qtscFocus.z);
+    const overviewTilt = Math.max(10, Math.min(75, CAMERA_TOUR_CONFIG.camera.finalTilt));
+    const overviewSetback = overviewVerticalDistance * Math.tan((overviewTilt * Math.PI) / 180);
+    const overview: Vec3 = {
+      x: qtscFocus.x + overviewSetback * 0.824,
+      y: qtscFocus.y - overviewSetback * 0.567,
+      z: overviewZ,
+    };
+
+    const radius = Math.max(
+      CAMERA_TOUR_CONFIG.camera.minimumOrbitRadius,
+      CAMERA_TOUR_CONFIG.orbitRadiusMeters,
+    );
+
+    // Keep the camera at a facade-friendly angle as in the reference photos.
+    // Tilt measures from top-down (0°) to horizontal (90°), so the height
+    // above the look-at point is radius / tan(tilt). This prevents the
+    // original 230 m orbit height from producing a roof-only perspective.
+    const orbitTiltRadians =
+      (Math.max(35, Math.min(80, CAMERA_TOUR_CONFIG.camera.orbitTilt)) * Math.PI) / 180;
+    const intendedOrbitAltitude = tmaFocus.z + radius / Math.tan(orbitTiltRadians);
+    const altitude = Math.max(
+      intendedOrbitAltitude,
+      tmaFocus.z + CAMERA_TOUR_CONFIG.camera.orbitClearance,
+      tmaGroundZ + CAMERA_TOUR_CONFIG.ascentAltitude,
+    );
+
+    // Do not silently skip the GeoJSON route: it is a required tour stage.
+    let route: CameraTourRoutePaths;
     try {
       route = await this.routeService.loadRoute();
     } catch (error) {
-      console.warn('[Camera Tour] Route unavailable; use free-flight mode.', error);
+      throw new Error(
+        `Cannot load camera flight GeoJSON at ${CAMERA_TOUR_CONFIG.routeGeoJsonUrl}. ` +
+          'Place your route in public/camera-tour/qtsc-road-route.geojson.',
+        { cause: error },
+      );
     }
 
     const routePoints = await this.buildRoutePoints(view, route, origin, originElevation);
+    if (routePoints.some(p => ![p.x, p.y, p.z].every(Number.isFinite) || Math.hypot(p.x, p.y) > 20000)) {
+      throw new Error('Invalid route coordinates or route outside the QTSC camera tour area.');
+    }
+    const points = smoothRouteElevations(roundCorners(routePoints));
 
-    const points = this.smoothRouteElevations(this.roundCorners(routePoints));
+    if (points.length < 2 || pathDistances(points).at(-1)! < 1) {
+      throw new Error(
+        'The Camera Tour GeoJSON route is empty or too short. ' +
+          'Export your saved route to public/camera-tour/qtsc-road-route.geojson ' +
+          '(with a LineString of at least 2 different points), then Start again.',
+      );
+    }
 
-    const approachAngle =
-      points.length > 0
-        ? Math.atan2(points[points.length - 1].y, points[points.length - 1].x)
-        : Math.atan2(current.y, current.x);
+    // Use a fixed start angle so each replay visits the same four sides
+    // of TMA, independently of where the GeoJSON road route ends.
+    // x = east and y = north in our local-meter coordinate system.
+    const approachAngle = (CAMERA_TOUR_CONFIG.orbitStartAngleDegrees * Math.PI) / 180;
 
     const orbitStart: Vec3 = {
-      x: radius * Math.cos(approachAngle),
-      y: radius * Math.sin(approachAngle),
+      x: tmaFocus.x + radius * Math.cos(approachAngle),
+      y: tmaFocus.y + radius * Math.sin(approachAngle),
       z: altitude,
     };
 
     const orbitEnd: Vec3 = { ...orbitStart };
 
-    const duration = CAMERA_TOUR_CONFIG.phaseDurations;
-    const segments: FlightSegment[] = [];
-
-    let approachEnd: Vec3;
-
-    if (points.length >= 2) {
-      const first = points[0];
-      const pathLengths = this.pathDistances(points);
-      const totalLength = pathLengths[pathLengths.length - 1];
-      const routeDuration = duration.roadFlight * 0.78;
-      const entryDuration = duration.roadFlight - routeDuration;
-
-      segments.push({
-        label: 'Flying to the road route',
-        duration: entryDuration,
-        sample: (t) => {
-          const p = this.mix(current, first, this.ease(t));
-          // Smoothly start looking in the direction of the first road segment.
-          const lookAhead = this.pointAtDistance(
-            points,
-            pathLengths,
-            Math.min(totalLength, LOOK_AHEAD_METERS),
-          );
-          return {
-            position: p,
-            heading: this.bearing(p, lookAhead),
-            tilt: CAMERA_TOUR_CONFIG.camera.roadTilt,
-          };
-        },
-      });
-
-      segments.push({
-        label: 'Flying along the road route',
-        duration: routeDuration,
-        sample: (t) => {
-          // Constant distance-based speed even when waypoint spacing varies.
-          const distance = t * totalLength;
-          const point = this.pointAtDistance(points, pathLengths, distance);
-          const ahead = this.pointAtDistance(
-            points,
-            pathLengths,
-            Math.min(totalLength, distance + LOOK_AHEAD_METERS),
-          );
-          const behind = this.pointAtDistance(
-            points,
-            pathLengths,
-            Math.max(0, distance - LOOK_AHEAD_METERS),
-          );
-          // At the end of the path, use the direction behind the camera.
-          const directionFrom = totalLength - distance < 1 ? behind : point;
-          const directionTo = totalLength - distance < 1 ? point : ahead;
-          return {
-            position: point,
-            heading: this.bearing(directionFrom, directionTo),
-            tilt: CAMERA_TOUR_CONFIG.camera.roadTilt,
-          };
-        },
-      });
-
-      approachEnd = points[points.length - 1];
-    } else {
-      // The tour can still run without a GeoJSON route.
-      approachEnd = {
-        x: orbitStart.x * 1.7,
-        y: orbitStart.y * 1.7,
-        z: Math.max(originElevation + 45, Math.min(current.z, originElevation + 190)),
-      };
-
-      segments.push({
-        label: 'Approaching the current map center',
-        duration: duration.roadFlight,
-
-        sample: (t) => {
-          const p = this.mix(current, approachEnd, this.ease(t));
-
-          return {
-            position: p,
-            focus,
-            tilt: this.lookTilt(p, focus),
-          };
-        },
-      });
-    }
-
-    // Ascend to a higher altitude.
-    segments.push({
-      label: 'Ascending over the map',
-      duration: duration.ascent,
-
-      sample: (t) => {
-        const p = this.mix(approachEnd, orbitStart, this.ease(t));
-
-        return {
-          position: p,
-          focus,
-          tilt: this.lookTilt(p, focus),
-        };
-      },
+    const segments = createCameraTourFlightPlan({
+      current, currentFocus, currentHeading: view.camera.heading, currentTilt: view.camera.tilt, qtscFocus, tmaFocus, overview, overviewTilt,
+      points, orbitStart, orbitEnd, radius, altitude, approachAngle,
     });
-
-    // Orbit 360 degrees around the map center.
-    segments.push({
-      label: 'Orbiting 360° around the current map center',
-      duration: duration.orbit,
-
-      sample: (t) => {
-        const angle = approachAngle + (CAMERA_TOUR_CONFIG.orbitDegrees * Math.PI * t) / 180;
-
-        const p: Vec3 = {
-          x: radius * Math.cos(angle),
-          y: radius * Math.sin(angle),
-          z: altitude,
-        };
-
-        return {
-          position: p,
-          focus,
-          tilt: CAMERA_TOUR_CONFIG.camera.orbitTilt,
-        };
-      },
-    });
-
-    // Ascend to reveal a panoramic overview.
-    const overview: Vec3 = {
-      x: radius * 3.2,
-      y: -radius * 2.2,
-      z: originElevation + CAMERA_TOUR_CONFIG.overviewHeightMeters,
-    };
-
-    segments.push({
-      label: 'Revealing the QTSC campus overview',
-      duration: duration.overview,
-
-      sample: (t) => {
-        const p = this.mix(orbitEnd, overview, this.ease(t));
-
-        return {
-          position: p,
-          focus,
-          tilt: CAMERA_TOUR_CONFIG.camera.finalTilt,
-        };
-      },
-    });
-
-    const actual = segments.reduce((total, part) => total + part.duration, 0);
-
-    // The reference branch treats durationSeconds as a minimum.
-    // Phase timings total 51 seconds: 30 + 3 + 9 + 9.
-    if (actual < CAMERA_TOUR_CONFIG.durationSeconds) {
-      throw new Error(
-        `Camera tour must last at least ${CAMERA_TOUR_CONFIG.durationSeconds}s. Actual: ${actual}s.`,
-      );
-    }
-
     this.origin = origin;
 
     return segments;
+  }
+
+  /** Query the terrain height at a geographic location (building roof is not terrain). */
+  private async sampleGroundElevation(
+    view: SceneView,
+    target: CoordinateOrigin,
+    fallbackZ: number,
+  ): Promise<number> {
+    const ground = view.map?.ground;
+    if (!ground) return fallbackZ;
+
+    try {
+      const { default: Point } = await import('@arcgis/core/geometry/Point.js');
+      const point = new Point({
+        longitude: target.longitude,
+        latitude: target.latitude,
+        spatialReference: { wkid: 4326 },
+      });
+      const result = await ground.queryElevation(point);
+      if (
+        result.geometry.type === 'point' &&
+        typeof result.geometry.z === 'number' &&
+        Number.isFinite(result.geometry.z)
+      ) {
+        return result.geometry.z;
+      }
+    } catch (error) {
+      console.warn('[Camera Tour] Ground elevation unavailable, using fallback:', error);
+    }
+
+    return fallbackZ;
   }
 
   private async buildRoutePoints(
@@ -387,7 +302,7 @@ export class CameraTourService {
 
     let elevations: number[][][] | undefined;
 
-    const needsZ = paths.some((path) => path.some((coordinate) => coordinate[2] == null));
+    const needsZ = true; // Road flight follows terrain, not imported roof/relative Z.
 
     if (needsZ) {
       try {
@@ -420,10 +335,11 @@ export class CameraTourService {
 
     paths.forEach((path, pathIndex) => {
       path.forEach(([longitude, latitude, z], index) => {
-        const elevation = z ?? elevations?.[pathIndex]?.[index]?.[2] ?? groundZ;
+        const sampledZ = elevations?.[pathIndex]?.[index]?.[2];
+        const elevation = [sampledZ, z, groundZ].find((value): value is number => typeof value === 'number' && Number.isFinite(value)) ?? 0;
 
         result.push(
-          this.toLocal(
+          toLocal(
             longitude,
             latitude,
             elevation + CAMERA_TOUR_CONFIG.roadClearanceMeters,
@@ -441,7 +357,9 @@ export class CameraTourService {
     const totalMs = segments.reduce((sum, segment) => sum + segment.duration, 0) * 1000;
 
     const startedAt = performance.now();
+    const safeCamera = view.camera.clone();
 
+    let elapsed = 0;
     let lastUiUpdate = 0;
     let previousPhase = '';
     let previousFrameTime = startedAt;
@@ -460,7 +378,9 @@ export class CameraTourService {
       }
 
       try {
-        const elapsed = Math.max(0, Math.min(totalMs, now - startedAt));
+        const dt = Math.min(MAX_FRAME_DELTA_SECONDS, Math.max(0, (now - previousFrameTime) / 1000));
+        previousFrameTime = now;
+        elapsed = Math.min(totalMs, elapsed + dt * 1000);
 
         let start = 0;
         let active = segments[segments.length - 1];
@@ -481,21 +401,20 @@ export class CameraTourService {
         }
 
         const pose = active.sample(local);
+        if (![pose.position.x, pose.position.y, pose.position.z, pose.tilt, pose.heading ?? 0].every(Number.isFinite)) {
+          throw new Error('Invalid camera pose: ' + active.label);
+        }
 
         // Use actual elapsed frame time for time-independent smoothing.
         // If rendering briefly stalls, avoid a large animation catch-up step.
-        const dt = Math.min(MAX_FRAME_DELTA_SECONDS, Math.max(0, (now - previousFrameTime) / 1000));
-        previousFrameTime = now;
-
         if (!displayedPosition) {
           displayedPosition = { ...pose.position };
         } else {
-          const positionAlpha = 1 - Math.exp(-dt / POSITION_RESPONSE_SECONDS);
-          displayedPosition = this.mix(displayedPosition, pose.position, positionAlpha);
+          displayedPosition = { ...pose.position };
         }
 
         const desiredHeading = pose.focus
-          ? this.bearing(displayedPosition, pose.focus)
+          ? bearing(pose.position, pose.focus)
           : (pose.heading ?? displayedHeading);
         const headingAlpha = 1 - Math.exp(-dt / HEADING_RESPONSE_SECONDS);
         const tiltAlpha = 1 - Math.exp(-dt / TILT_RESPONSE_SECONDS);
@@ -508,12 +427,26 @@ export class CameraTourService {
         displayedHeading = (displayedHeading + limitedTurn + 360) % 360;
         displayedTilt += (pose.tilt - displayedTilt) * tiltAlpha;
 
-        const location = this.toGeographic(displayedPosition, this.origin);
+        if (elapsed >= totalMs) {
+          // The low-pass filter normally trails the target slightly. Finish
+          // the tour at the exact configured QTSC overview camera pose.
+          displayedPosition = { ...pose.position };
+          displayedHeading = pose.focus
+            ? bearing(pose.position, pose.focus)
+            : (pose.heading ?? displayedHeading);
+          displayedTilt = pose.tilt;
+        }
+
+        const location = toGeographic(displayedPosition, this.origin);
         const camera = view.camera.clone();
+        if (![location.longitude, location.latitude, displayedPosition.z, displayedHeading, displayedTilt].every(Number.isFinite)) {
+          throw new Error('Invalid smoothed camera pose');
+        }
         camera.position = {
           longitude: location.longitude,
           latitude: location.latitude,
           z: displayedPosition.z,
+          spatialReference: { wkid: 4326 },
         };
         camera.heading = displayedHeading;
         camera.tilt = displayedTilt;
@@ -542,6 +475,7 @@ export class CameraTourService {
         }
       } catch (error) {
         console.error('[Camera Tour] Animation error:', error);
+        if (!view.destroyed) view.camera = safeCamera;
 
         this.animationFrame = 0;
 
@@ -556,148 +490,6 @@ export class CameraTourService {
     });
   }
 
-  private toLocal(longitude: number, latitude: number, z: number, origin: CoordinateOrigin): Vec3 {
-    const metersLng = METERS_PER_DEGREE_LONGITUDE * Math.cos((origin.latitude * Math.PI) / 180);
-
-    return {
-      x: (longitude - origin.longitude) * metersLng,
-      y: (latitude - origin.latitude) * METERS_PER_DEGREE_LATITUDE,
-      z,
-    };
-  }
-
-  private toGeographic(p: Vec3, origin: CoordinateOrigin): CoordinateOrigin {
-    const metersLng = METERS_PER_DEGREE_LONGITUDE * Math.cos((origin.latitude * Math.PI) / 180);
-
-    return {
-      longitude: origin.longitude + p.x / metersLng,
-      latitude: origin.latitude + p.y / METERS_PER_DEGREE_LATITUDE,
-    };
-  }
-
-  /**
-   * Round each corner using a quadratic Bezier arc, so the camera does not
-   * change travel direction instantaneously at a manually clicked waypoint.
-   */
-  private roundCorners(points: Vec3[]): Vec3[] {
-    if (points.length < 3) return points;
-    const result: Vec3[] = [points[0]];
-    for (let i = 1; i < points.length - 1; i++) {
-      const prev = points[i - 1];
-      const corner = points[i];
-      const next = points[i + 1];
-      const incoming = Math.hypot(corner.x - prev.x, corner.y - prev.y);
-      const outgoing = Math.hypot(next.x - corner.x, next.y - corner.y);
-      if (incoming < 0.01 || outgoing < 0.01) continue;
-      const radius = Math.min(CORNER_RADIUS_METERS, incoming * 0.35, outgoing * 0.35);
-      const before = this.mix(corner, prev, radius / incoming);
-      const after = this.mix(corner, next, radius / outgoing);
-      result.push(before);
-      for (let step = 1; step <= 10; step++) {
-        const t = step / 10;
-        const a = this.mix(before, corner, t);
-        const b = this.mix(corner, after, t);
-        result.push(this.mix(a, b, t));
-      }
-    }
-    result.push(points[points.length - 1]);
-    return result;
-  }
-
-  /**
-   * Keep the existing rounded XY route and remove small vertical jumps.
-   * Densify the path first, so filtering works even for widely spaced clicks.
-   * The geometry of the turns is unchanged: only altitude is filtered.
-   */
-  private smoothRouteElevations(points: Vec3[]): Vec3[] {
-    if (points.length < 2) return points;
-
-    const dense: Vec3[] = [{ ...points[0] }];
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1];
-      const b = points[i];
-      const distance = Math.hypot(b.x - a.x, b.y - a.y);
-      const steps = Math.max(1, Math.ceil(distance / ROUTE_RESAMPLE_STEP_METERS));
-      for (let j = 1; j <= steps; j++) {
-        dense.push(this.mix(a, b, j / steps));
-      }
-    }
-
-    const distances = this.pathDistances(dense);
-    return dense.map((point, i) => {
-      const centerDistance = distances[i];
-      let weightedAltitude = 0;
-      let totalWeight = 0;
-      // About 4 vertices per meter group, limited by a 12-meter radius.
-      for (let j = i; j >= 0; j--) {
-        const distance = centerDistance - distances[j];
-        if (distance > ALTITUDE_SMOOTHING_RADIUS_METERS) break;
-        const weight = 1 - distance / (ALTITUDE_SMOOTHING_RADIUS_METERS + 0.001);
-        weightedAltitude += dense[j].z * weight;
-        totalWeight += weight;
-      }
-      for (let j = i + 1; j < dense.length; j++) {
-        const distance = distances[j] - centerDistance;
-        if (distance > ALTITUDE_SMOOTHING_RADIUS_METERS) break;
-        const weight = 1 - distance / (ALTITUDE_SMOOTHING_RADIUS_METERS + 0.001);
-        weightedAltitude += dense[j].z * weight;
-        totalWeight += weight;
-      }
-      return { ...point, z: totalWeight > 0 ? weightedAltitude / totalWeight : point.z };
-    });
-  }
-
-  /** Cumulative horizontal distance (meters) for uniform path sampling. */
-  private pathDistances(points: Vec3[]): number[] {
-    const distances = [0];
-    for (let i = 1; i < points.length; i++) {
-      distances.push(
-        distances[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y),
-      );
-    }
-    return distances;
-  }
-
-  private pointAtDistance(points: Vec3[], distances: number[], distance: number): Vec3 {
-    if (points.length === 1) return points[0];
-    const end = distances[distances.length - 1];
-    const target = Math.min(end, Math.max(0, distance));
-    let left = 0;
-    let right = distances.length - 1;
-    while (left < right) {
-      const mid = Math.floor((left + right) / 2);
-      if (distances[mid] < target) left = mid + 1;
-      else right = mid;
-    }
-    const i = Math.max(1, left);
-    const span = distances[i] - distances[i - 1];
-    return this.mix(points[i - 1], points[i], span > 0 ? (target - distances[i - 1]) / span : 0);
-  }
-
-  private mix(a: Vec3, b: Vec3, t: number): Vec3 {
-    return {
-      x: a.x + (b.x - a.x) * t,
-      y: a.y + (b.y - a.y) * t,
-      z: a.z + (b.z - a.z) * t,
-    };
-  }
-
-  private ease(t: number): number {
-    return t * t * (3 - 2 * t);
-  }
-
-  private bearing(a: Vec3, b: Vec3): number {
-    return ((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI + 360) % 360;
-  }
-
-  private lookTilt(position: Vec3, focus: Vec3): number {
-    const horizontal = Math.hypot(position.x - focus.x, position.y - focus.y);
-
-    return Math.max(
-      5,
-      Math.min(87, (Math.atan2(horizontal, position.z - focus.z) * 180) / Math.PI),
-    );
-  }
 
   private fail(message: string): void {
     this.status.set('error');

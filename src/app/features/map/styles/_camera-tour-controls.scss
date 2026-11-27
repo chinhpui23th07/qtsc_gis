@@ -1,0 +1,276 @@
+/** Camera Tour Controls styles, emitted in the same order as the original map stylesheet. */
+@mixin styles {
+  /* =========================================
+   CAMERA TOUR PANEL
+========================================= */
+
+  .tour-controls {
+    position: absolute;
+    left: 88px;
+    bottom: 20px;
+    z-index: 110;
+
+    display: grid;
+    gap: 12px;
+
+    box-sizing: border-box;
+    width: min(390px, calc(100% - 40px));
+    max-height: min(700px, calc(100dvh - 120px));
+
+    padding: 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    border: 1px solid rgba(84, 216, 255, 0.4);
+    border-radius: 12px;
+
+    background: rgba(6, 24, 42, 0.97);
+    color: #eaf6ff;
+
+    box-shadow:
+      0 12px 35px rgba(0, 0, 0, 0.38),
+      0 0 16px rgba(84, 216, 255, 0.08);
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 12px;
+
+    animation: cameraTourOpen 0.2s ease-out;
+  }
+
+  /* =========================================
+   PANEL HEADER
+========================================= */
+
+  .tour-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tour-panel-header h2 {
+    margin: 0;
+    color: #eafaff;
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+  }
+
+  .tour-close {
+    display: flex;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    border: 1px solid rgba(84, 216, 255, 0.25);
+    border-radius: 7px;
+
+    background: rgba(255, 255, 255, 0.04);
+    color: #b7d7e8;
+
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .tour-close:hover {
+    background: rgba(255, 85, 85, 0.2);
+    border-color: rgba(255, 125, 125, 0.5);
+    color: #ffffff;
+  }
+
+  .tour-close:focus-visible {
+    outline: 2px solid #54d8ff;
+    outline-offset: 2px;
+  }
+
+  /* =========================================
+   CAMERA STATUS
+========================================= */
+
+  .tour-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    min-height: 18px;
+
+    color: #b7d7e8;
+    font-size: 12px;
+  }
+
+  /* =========================================
+   CONTROL BUTTONS
+========================================= */
+
+  .tour-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tour-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+    padding: 0 14px;
+
+    border: 1px solid rgba(84, 216, 255, 0.55);
+    border-radius: 6px;
+
+    background: rgba(10, 72, 100, 0.82);
+    color: #eafaff;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .tour-button:hover:not(:disabled) {
+    background: rgba(16, 105, 145, 0.95);
+    border-color: #54d8ff;
+  }
+
+  .tour-button.start {
+    background: #126a89;
+  }
+
+  .tour-button.start:hover:not(:disabled) {
+    background: #1685a8;
+  }
+
+  .tour-button.stop {
+    background: rgba(84, 47, 55, 0.86);
+    border-color: rgba(255, 148, 148, 0.55);
+  }
+
+  .tour-button.stop:hover:not(:disabled) {
+    background: rgba(135, 52, 67, 0.95);
+  }
+
+  .tour-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .tour-button:focus-visible {
+    outline: 2px solid #54d8ff;
+    outline-offset: 3px;
+  }
+
+  /* =========================================
+   CAMERA ERRORS
+========================================= */
+
+  .tour-error {
+    margin: 0;
+    padding: 8px 10px;
+
+    border: 1px solid rgba(255, 125, 125, 0.3);
+    border-radius: 6px;
+
+    background: rgba(150, 35, 45, 0.12);
+    color: #ffb9b9;
+
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* =========================================
+   ROUTE EDITOR
+========================================= */
+
+  .route-editor {
+    display: grid;
+    gap: 10px;
+    padding-top: 12px;
+
+    border-top: 1px solid rgba(84, 216, 255, 0.25);
+  }
+
+  .route-editor h2 {
+    margin: 0;
+    color: #eaf6ff;
+
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .route-guidance,
+  .route-message,
+  .route-count {
+    margin: 0;
+    color: #b7d7e8;
+
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .route-count {
+    color: #72ddff;
+    font-weight: 700;
+  }
+
+  .route-buttons {
+    flex-wrap: wrap;
+  }
+
+  .route-buttons .tour-button {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .tour-button.route-edit-active {
+    background: #126a89;
+    border-color: #72ddff;
+
+    box-shadow:
+      inset 0 0 8px rgba(84, 216, 255, 0.12),
+      0 0 8px rgba(84, 216, 255, 0.12);
+  }
+
+  /* =========================================
+   GEOJSON IMPORT
+========================================= */
+
+  .import-route {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .import-route input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .import-route:focus-within {
+    outline: 2px solid #54d8ff;
+    outline-offset: 3px;
+  }
+
+
+}

@@ -1,0 +1,130 @@
+/** Scenario And Keyframes styles, emitted in the same order as the original map stylesheet. */
+@mixin styles {
+@keyframes quickMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cameraTourOpen {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes qtscRainPreview {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -110px 300px;
+  }
+}
+
+/* =========================================
+   RAIN → FLOOD SCENARIO
+========================================= */
+.flood-scenario-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.flood-scenario-controls {
+  position: absolute;
+  left: 88px;
+  bottom: 20px;
+  z-index: 110;
+  width: min(385px, calc(100% - 40px));
+  max-height: calc(100dvh - 125px);
+  overflow-y: auto;
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid rgba(84, 216, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(6, 24, 42, 0.97);
+  color: #eaf6ff;
+  font:
+    12px 'Segoe UI',
+    Arial,
+    sans-serif;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38);
+}
+.flood-timeline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.flood-step {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 8px;
+  background: rgba(15, 47, 68, 0.7);
+  border: 1px solid rgba(84, 216, 255, 0.15);
+  border-radius: 8px;
+  color: #acc8d7;
+  font-size: 11px;
+}
+.flood-step.is-active {
+  background: rgba(18, 106, 137, 0.36);
+  border-color: rgba(84, 216, 255, 0.6);
+  color: #eafaff;
+}
+.flood-step-icon {
+  font-size: 17px;
+  color: #71def6;
+}
+.flood-step-arrow {
+  color: #77abc1;
+}
+.flood-scenario-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: #b7d7e8;
+}
+.flood-status-tag {
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(84, 216, 255, 0.1);
+  color: #72ddff;
+  font-size: 10px;
+}
+.flood-status-tag[data-phase='completed'] {
+  color: #a8f1d2;
+}
+.flood-scenario-message {
+  margin: 0;
+  color: #e3f6fc;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 700px) {
+  .flood-scenario-controls {
+    left: 68px;
+    bottom: 12px;
+    width: min(385px, calc(100% - 80px));
+    padding: 12px;
+  }
+}
+
+}

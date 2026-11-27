@@ -1,0 +1,184 @@
+<section
+  id="flood-scenario-panel"
+  class="flood-scenario-controls"
+  aria-label="QTSC emergency response scenario"
+>
+  <header class="flood-panel-header">
+    <div class="flood-panel-identity">
+      <span class="flood-panel-eyebrow">QTSC · EMERGENCY RESPONSE</span>
+      <h2>{{ fireAndTruck ? 'Rain → Flood → Building Fire → Fire Truck' : 'Rain → Flood' }}</h2>
+    </div>
+    <div class="flood-panel-header-actions">
+      <span class="flood-phase-pill" [attr.data-phase]="scenario.phase()">
+        <span class="flood-live-dot"></span>{{ scenario.phase() }}
+      </span>
+      <button
+        type="button"
+        class="flood-panel-close"
+        aria-label="Close scenario panel (keep running)"
+        (click)="closed.emit()"
+      >
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <div class="flood-steps" role="list" aria-label="Scenario sequence">
+    <div class="flood-stage" role="listitem" [class.is-active]="scenario.phase() !== 'idle'">
+      <span class="flood-stage-icon">🌧️</span>
+      <span class="flood-stage-text"><small>01</small><strong>Rain</strong></span>
+    </div>
+    <div
+      class="flood-stage"
+      role="listitem"
+      [class.is-active]="scenario.risingCount() > 0 || scenario.revealedCount() > 0"
+    >
+      <span class="flood-stage-icon">💧</span>
+      <span class="flood-stage-text"><small>02</small><strong>Water rising</strong></span>
+    </div>
+    <div
+      class="flood-stage"
+      role="listitem"
+      [class.is-active]="
+        scenario.revealedCount() === scenario.totalFloodAreas && scenario.revealedCount() > 0
+      "
+    >
+      <span class="flood-stage-icon">🌊</span>
+      <span class="flood-stage-text"><small>03</small><strong>Flood GLB</strong></span>
+    </div>
+    @if (fireAndTruck) {
+    <div class="flood-stage" role="listitem" [class.is-active]="scenario.fireActive()">
+      <span class="flood-stage-icon">🔥</span>
+      <span class="flood-stage-text"><small>04</small><strong>Building fire</strong></span>
+    </div>
+    <div class="flood-stage" role="listitem" [class.is-active]="scenario.truckStatus() !== 'idle'">
+      <span class="flood-stage-icon">🚒</span>
+      <span class="flood-stage-text"><small>05</small><strong>Fire truck</strong></span>
+    </div>
+    }
+  </div>
+
+  <section class="flood-panel-section" aria-label="Scenario flood progress">
+    <div class="flood-section-title-row">
+      <div>
+        <span class="flood-section-kicker">SCENARIO STATUS</span>
+        <h3>{{ scenario.message() }}</h3>
+      </div>
+      <span class="flood-section-value">{{ scenario.floodProgressPercent() }}%</span>
+    </div>
+    <progress
+      class="flood-meter"
+      [value]="scenario.floodProgressPercent()"
+      max="100"
+      aria-label="Flood completion"
+    ></progress>
+    <div class="flood-section-meta">
+      <span>Water GLB: {{ scenario.revealedCount() }} / {{ scenario.totalFloodAreas }}</span>
+      @if (fireAndTruck) {
+      <span>Building B084: {{ scenario.fireActive() ? 'Burning' : 'Standby' }}</span>
+      }
+      <span>Assets: {{ scenario.assetStatus() }}</span>
+    </div>
+    @if (scenario.errorMessage()) {
+      <div class="flood-panel-error" role="alert">
+        <strong>Vehicle / scenario error</strong>
+        <span>{{ scenario.errorMessage() }}</span>
+      </div>
+    }
+  </section>
+
+  @if (fireAndTruck) {
+  <section class="flood-panel-section" aria-label="Fire truck metrics">
+    <div class="flood-section-title-row">
+      <div>
+        <span class="flood-section-kicker">EMERGENCY RESPONSE</span>
+        <h3>🚒 Fire truck journey</h3>
+      </div>
+      <span class="flood-truck-status" [attr.data-status]="scenario.truckStatus()">{{
+        scenario.truckStatus()
+      }}</span>
+    </div>
+    <div class="flood-stats-grid">
+      <div class="flood-stat">
+        <span class="flood-stat-label">Distance driven</span>
+        <strong class="flood-stat-value">{{ truckDistanceDriven() }} <small>m</small></strong>
+        <span class="flood-stat-detail">of {{ scenario.truckTotalDistanceMeters() }} m</span>
+      </div>
+      <div class="flood-stat">
+        <span class="flood-stat-label">Distance left</span>
+        <strong class="flood-stat-value">{{ truckDistanceLeft() }} <small>m</small></strong>
+        <span class="flood-stat-detail">to destination</span>
+      </div>
+      <div class="flood-stat">
+        <span class="flood-stat-label">Speed</span>
+        <strong class="flood-stat-value">{{ scenario.truckSpeedKmH() }} <small>km/h</small></strong>
+        <span class="flood-stat-detail">adjustable below</span>
+      </div>
+      <div class="flood-stat flood-stat-eta">
+        <span class="flood-stat-label">Estimated travel time</span>
+        <strong class="flood-stat-value">{{ truckEta() }}</strong>
+        <span class="flood-stat-detail">total route ÷ speed · not a countdown</span>
+      </div>
+    </div>
+    <div class="flood-speed-control">
+      <label for="fire-truck-speed"
+        >Vehicle speed <strong>{{ scenario.truckSpeedKmH() }} km/h</strong></label
+      >
+      <input
+        id="fire-truck-speed"
+        type="range"
+        [min]="minTruckSpeed"
+        [max]="maxTruckSpeed"
+        step="1"
+        [value]="scenario.truckSpeedKmH()"
+        (input)="onTruckSpeedInput($event)"
+      />
+    </div>
+    <div class="flood-route-progress">
+      <div class="flood-route-labels">
+        <span>Fire truck route progress</span>
+        <strong>{{ scenario.truckProgressPercent() }}%</strong>
+      </div>
+      <progress
+        class="flood-meter flood-meter-route"
+        [value]="scenario.truckProgressPercent()"
+        max="100"
+        aria-label="Fire truck route completion"
+      ></progress>
+    </div>
+  </section>
+  }
+
+  <footer class="flood-panel-footer">
+    <div class="flood-panel-actions">
+      <button
+        type="button"
+        class="flood-action flood-action-primary"
+        [disabled]="isRunning()"
+        (click)="start()"
+      >
+        {{ scenario.phase() === 'completed' ? 'Replay Scenario' : 'Start Scenario' }}
+      </button>
+      <button
+        type="button"
+        class="flood-action"
+        [disabled]="scenario.phase() === 'idle' || scenario.phase() === 'starting'"
+        (click)="focus()"
+      >
+        {{ scenario.fireActive() ? 'Focus QTSC 1 Fire' : 'Focus Flood Area' }}
+      </button>
+      <button
+        type="button"
+        class="flood-action flood-action-danger"
+        [disabled]="scenario.phase() === 'idle'"
+        (click)="reset()"
+      >
+        Stop &amp; Restore Map
+      </button>
+    </div>
+    <p class="flood-panel-hint">
+      The ✕ button only hides this panel. Stop &amp; Restore Map removes temporary water, fire,
+      smoke and truck visuals, then restores the original camera and weather.
+    </p>
+  </footer>
+</section>

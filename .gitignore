@@ -8,6 +8,8 @@
 
 # Node
 /node_modules
+/simulation/.runtime
+/simulation/__pycache__/
 npm-debug.log
 yarn-error.log
 
@@ -42,3 +44,11 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local-only (not for the shared repo)
+/dist
+/backend/node_modules
+/backend/dist
+/backend/tsconfig.build.tsbuildinfo
+/qtsc_gis_digitaltwin-main(1)/
+*.zip

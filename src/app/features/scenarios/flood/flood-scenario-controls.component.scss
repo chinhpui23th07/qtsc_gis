@@ -1,0 +1,553 @@
+/*
+ * Standalone flood panel skin. Included through styleUrl in the component.
+ * Does not alter ArcGIS layers, GLB materials, vehicle movement or scene camera.
+ */
+:host {
+  display: contents;
+}
+
+:host .flood-scenario-controls {
+  position: absolute;
+  z-index: 110;
+  left: 88px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 112px));
+  max-width: calc(100vw - 104px);
+  max-height: min(800px, calc(100dvh - 36px));
+  min-width: 0;
+  padding: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #366276 transparent;
+  border: 1px solid rgba(82, 201, 245, 0.35);
+  border-radius: 18px;
+  color: #e7f3fa;
+  background: linear-gradient(155deg, rgba(10, 37, 55, 0.985) 0%, rgba(4, 22, 38, 0.985) 100%);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.47),
+    inset 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font:
+    12px 'Plus Jakarta Sans',
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  line-height: 1.45;
+}
+
+:host .flood-scenario-controls *,
+:host .flood-scenario-controls *::before,
+:host .flood-scenario-controls *::after {
+  box-sizing: border-box;
+}
+
+.flood-panel-header,
+.flood-panel-header-actions,
+.flood-section-title-row,
+.flood-route-labels,
+.flood-speed-control label,
+.flood-speed-scale,
+.flood-section-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.flood-panel-identity {
+  min-width: 0;
+}
+.flood-panel-eyebrow,
+.flood-section-kicker {
+  display: block;
+  color: #7aacc2;
+  letter-spacing: 1.3px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.flood-panel-header h2 {
+  margin: 5px 0 0;
+  color: #f0faff;
+  font-size: 17px;
+  font-weight: 780;
+  letter-spacing: -0.25px;
+  line-height: 1.3;
+}
+.flood-panel-header h2 span {
+  color: #4ccaff;
+}
+.flood-panel-header-actions {
+  flex: 0 0 auto;
+  gap: 9px;
+}
+.flood-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 140px;
+  padding: 7px 9px;
+  border: 1px solid rgba(82, 201, 245, 0.22);
+  border-radius: 7px;
+  background: rgba(43, 143, 190, 0.12);
+  color: #84d8ff;
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.6px;
+}
+.flood-phase-pill[data-phase='driving'],
+.flood-phase-pill[data-phase='completed'] {
+  color: #8bffcd;
+  border-color: rgba(70, 222, 163, 0.3);
+  background: rgba(15, 139, 98, 0.14);
+}
+.flood-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 6px;
+}
+.flood-panel-close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: 0 0 32px;
+  color: #c5e5f3;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(112, 186, 224, 0.3);
+  border-radius: 9px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.flood-panel-close:hover {
+  border-color: #77d9ff;
+  background: rgba(30, 121, 166, 0.2);
+}
+
+.flood-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.flood-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 57px;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(116, 173, 200, 0.16);
+  background: rgba(20, 54, 74, 0.58);
+  color: #a3c0ce;
+}
+.flood-stage.is-active {
+  color: #f0fcff;
+  border-color: rgba(57, 195, 239, 0.63);
+  background: rgba(15, 108, 148, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(57, 195, 239, 0.06);
+}
+.flood-stage-icon {
+  font-size: 19px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.flood-stage-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.flood-stage-text small {
+  font-size: 9px;
+  font-weight: 750;
+  opacity: 0.72;
+}
+.flood-stage-text strong {
+  font-size: 10px;
+  font-weight: 760;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.flood-panel-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid rgba(74, 154, 190, 0.22);
+  border-radius: 12px;
+  background: rgba(2, 21, 35, 0.48);
+}
+.flood-section-title-row {
+  align-items: flex-end;
+}
+.flood-section-title-row h3 {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #eaf8ff;
+  font-weight: 780;
+}
+.flood-section-value {
+  color: #6cd6ff;
+  font-weight: 850;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.flood-meter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: #234354;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.flood-meter::-webkit-progress-bar {
+  border-radius: 99px;
+  background: #234354;
+}
+.flood-meter::-webkit-progress-value {
+  background: linear-gradient(90deg, #168cd1, #4ed3f6);
+  border-radius: 99px;
+}
+.flood-meter::-moz-progress-bar {
+  background: linear-gradient(90deg, #168cd1, #4ed3f6);
+  border-radius: 99px;
+}
+.flood-meter-route::-webkit-progress-value {
+  background: linear-gradient(90deg, #009bcd, #35dab6);
+}
+.flood-meter-route::-moz-progress-bar {
+  background: linear-gradient(90deg, #009bcd, #35dab6);
+}
+.flood-section-meta,
+.flood-panel-status,
+.flood-route-note {
+  color: #9dbdcc;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.flood-panel-status,
+.flood-route-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.flood-section-meta span {
+  min-width: 0;
+}
+
+.flood-truck-status {
+  padding: 5px 9px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 9px;
+  font-weight: 780;
+  color: #89c8e5;
+  background: rgba(48, 142, 185, 0.15);
+}
+.flood-truck-status[data-status='driving'] {
+  color: #8bffcd;
+  background: rgba(30, 180, 130, 0.17);
+}
+.flood-truck-status[data-status='completed'] {
+  color: #b2f3ce;
+  background: rgba(30, 180, 130, 0.17);
+}
+.flood-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.flood-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 98px;
+  padding: 12px 10px;
+  gap: 4px;
+  border: 1px solid rgba(89, 165, 201, 0.2);
+  border-radius: 10px;
+  background: rgba(19, 54, 74, 0.52);
+}
+.flood-stat-eta {
+  border-color: rgba(39, 192, 178, 0.34);
+  background: rgba(13, 96, 97, 0.17);
+}
+.flood-stat-label {
+  font-size: 10px;
+  font-weight: 680;
+  color: #abcbd8;
+}
+.flood-stat-value {
+  color: #f3fbff;
+  font-size: clamp(15px, 1.6vw, 21px);
+  line-height: 1.3;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.flood-stat-value small {
+  font-size: 10px;
+  font-weight: 650;
+  color: #b3d4de;
+}
+.flood-stat-eta .flood-stat-value {
+  color: #69f1d3;
+}
+.flood-stat-detail {
+  font-size: 9px;
+  color: #789eae;
+  margin-top: auto;
+}
+
+.flood-speed-control {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 2px;
+}
+.flood-speed-control label {
+  color: #accbd8;
+  font-size: 11px;
+}
+.flood-speed-control label strong {
+  color: #8ce0ff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.flood-speed-control input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #4dc8f5;
+}
+.flood-speed-scale {
+  color: #789eae;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.flood-speed-scale span:nth-child(2) {
+  color: #aacbd9;
+}
+.flood-route-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.flood-route-labels {
+  color: #a9c9d7;
+  font-size: 11px;
+}
+.flood-route-labels strong {
+  color: #8ff5dc;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flood-panel-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.flood-panel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 8px;
+}
+.flood-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(80, 184, 220, 0.52);
+  background: rgba(19, 90, 123, 0.74);
+  color: #eaf8ff;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 760;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+.flood-action:hover:not(:disabled) {
+  background: rgba(20, 130, 162, 0.9);
+  border-color: #74dcff;
+}
+.flood-action-primary {
+  background: #0c79ad;
+  border-color: #2ac4f7;
+}
+.flood-action-danger {
+  background: rgba(129, 52, 68, 0.74);
+  border-color: rgba(247, 135, 145, 0.55);
+}
+.flood-action-danger:hover:not(:disabled) {
+  background: #9e4757;
+  border-color: #ffc1c4;
+}
+.flood-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.flood-panel-hint {
+  margin: 0;
+  color: #789eae;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.flood-panel-error {
+  margin: 0;
+  padding: 10px 12px;
+  color: #ffd0d7;
+  border: 1px solid #af5362;
+  background: rgba(131, 36, 51, 0.22);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.flood-panel-close:focus-visible,
+.flood-action:focus-visible,
+.flood-speed-control input:focus-visible {
+  outline: 2px solid #8de8ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  :host .flood-scenario-controls {
+    left: 68px;
+    bottom: 12px;
+    width: calc(100vw - 84px);
+    max-height: calc(100dvh - 24px);
+    padding: 14px;
+    gap: 12px;
+  }
+  .flood-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flood-stat-value {
+    font-size: 19px;
+  }
+}
+@media (max-width: 520px) {
+  :host .flood-scenario-controls {
+    left: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+  }
+  .flood-panel-header h2 {
+    font-size: 14px;
+  }
+  .flood-phase-pill {
+    font-size: 8px;
+    padding: 5px;
+  }
+  .flood-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flood-stage {
+    min-height: 45px;
+  }
+  .flood-panel-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flood-action-danger {
+    grid-column: 1 / -1;
+  }
+  .flood-speed-scale {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flood-action {
+    transition: none;
+  }
+}
+
+/* Five-step scenario: keep cards and labels within the modal. */
+.flood-steps,
+.flood-panel-header,
+.flood-panel-footer,
+.flood-panel-section {
+  min-width: 0;
+}
+.flood-panel-header {
+  align-items: flex-start;
+}
+.flood-panel-identity h2 {
+  overflow-wrap: anywhere;
+}
+.flood-stage {
+  overflow: hidden;
+}
+.flood-stage-text strong {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.flood-section-title-row h3 {
+  overflow-wrap: anywhere;
+}
+.flood-panel-error {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.flood-panel-error strong {
+  font-size: 12px;
+}
+.flood-panel-section {
+  overflow: hidden;
+}
+.flood-section-meta {
+  display: flex;
+  flex-wrap: wrap;
+}
+.flood-stat-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .flood-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .flood-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .flood-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flood-panel-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flood-action-danger {
+    grid-column: 1 / -1;
+  }
+  .flood-panel-header h2 {
+    font-size: 13px;
+  }
+}

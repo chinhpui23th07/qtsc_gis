@@ -3,13 +3,18 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
+    "start": "node scripts/copy-ktx2-decoder.mjs && ng serve",
+    "build": "node scripts/copy-ktx2-decoder.mjs && ng build",
+    "watch": "node scripts/copy-ktx2-decoder.mjs && ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:qtsc-digital-twin": "node dist/qtsc-digital-twin/server/server.mjs",
-    "build:dev": "ng build --configuration development",
-    "typecheck": "tsc --noEmit --project tsconfig.app.json"
+    "build:dev": "node scripts/copy-ktx2-decoder.mjs && ng build --configuration development",
+    "typecheck": "tsc --noEmit --project tsconfig.app.json",
+    "audit": "node scripts/audit-project.cjs",
+    "check:syntax": "node scripts/check-typescript-syntax.cjs",
+    "test:core": "node scripts/test-core-refactor.cjs",
+    "test:render": "node scripts/test-fire-depth-startup.cjs && node scripts/test-fire-blender-occlusion.cjs",
+    "verify": "npm run check:syntax && npm run audit && npm run test:core && npm run test:render"
   },
   "prettier": {
     "printWidth": 100,
@@ -37,6 +42,7 @@
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
+    "three": "^0.187.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -45,6 +51,7 @@
     "@angular/compiler-cli": "^21.1.0",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
+    "@types/three": "^0.187.0",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"

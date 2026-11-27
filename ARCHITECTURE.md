@@ -2,7 +2,7 @@
 
 ## Goals
 
-This refactor uses a **feature-first Angular 21 structure**. The application preserves its ArcGIS Web Scene, route editors, camera tour, weather visualization, traffic simulator, live YouTube demo and GIS feature details. No backend or real IoT API is introduced.
+The application uses a **feature-first Angular 21 structure**. It combines the ArcGIS Web Scene, camera tour, weather visualization, autonomous SUMO traffic, live YouTube demo and GIS feature details. The Node server streams simulated vehicle positions from SUMO.
 
 ## Source layout
 
@@ -17,7 +17,7 @@ src/app/
 ├── features/
 │   ├── map/                          # SceneView startup and tool-panel coordination
 │   ├── camera-tour/                  # camera route, camera animation, panel
-│   ├── traffic/                      # 3D vehicles, road editor, route ETA, panel
+│   ├── traffic/                      # 3D vehicles driven by the SUMO stream
 │   ├── weather/                      # Open-Meteo, ArcGIS scene effects, panel
 │   ├── camera-live/                  # whitelisted YouTube demo source and player
 │   ├── dashboard/                    # simulated operations metrics (not sensor data)
@@ -32,7 +32,7 @@ src/app/
 - **Core ArcGIS** can be used by features, but it must not import feature modules.
 - **Feature services** handle persistence (localStorage), ArcGIS graphics, route/animation lifecycle, weather API calls and validation.
 - **Feature components** handle only the view and user actions. They inject their own feature services and emit events upward when necessary.
-- **MapViewComponent** creates one SceneView and coordinates exclusive Camera Tour / Traffic / Weather panel visibility. It does not implement their controls or route metrics.
+- **MapViewComponent** creates one SceneView and coordinates Camera Tour, Traffic Simulation, and Weather panel visibility. It starts automatic traffic after the map loads. The automatic traffic layer is hidden while editing a custom route or running its simulation.
 - **App** owns the surrounding dashboard and starts/stops weather polling on the browser side.
 - **Shared** components and pure utilities should not inject domain services.
 - Use `@core/*`, `@features/*`, `@shared/*`, and `@app/*` aliases rather than deep relative imports for application modules. Imports from a feature's own folder can remain relative.
@@ -41,7 +41,7 @@ src/app/
 
 1. `App` renders the map and informational HUD. Weather polling starts after browser rendering.
 2. `MapViewComponent` authenticates to the configured ArcGIS portal and loads the existing Web Scene.
-3. It initializes GIS selection/layers and starts route loading and optional weather visualization.
+3. It starts the low quality scene with Road and Parking. Other operational layers are attached only when selected in Layers. It starts the SUMO stream with the compact vehicle model and loads the camera route and weather visualization.
 4. Tool panels inject services; only one is visible at a time. Services retain their state across panel close/reopen.
 5. Destroying the map cancels its active integrations and SceneView. Late initialization is rejected by a generation guard.
 
@@ -50,8 +50,8 @@ src/app/
 - Set `portalUrl`, `webSceneId`, and public OAuth `clientId` in `src/app/core/arcgis/config/arcgis.config.ts`. Register the browser redirect origin with ArcGIS OAuth.
 - **Do not put ArcGIS client secrets, API keys or passwords into the frontend.** `clientId` is a public OAuth client identifier, not a secret.
 - Camera route: `public/camera-tour/qtsc-road-route.geojson`.
-- Vehicle route: `public/traffic/qtsc-vehicle-route.geojson`. Browser edits are local until exported and copied to the public asset.
-- Vehicle GLB assets: `public/models/vehicles/`. Scale/orientation remain configurable in the existing simulation service.
+- SUMO road network and vehicle classes: `simulation/`. The server runs one shared simulation for connected viewers. The browser receives positions through `/api/traffic/live`.
+- Vehicle GLB assets: `public/models/vehicles/`. The live traffic service defines scale and orientation for each model.
 - Live camera videos are explicitly demonstration content, not private campus camera feeds. Config: `features/camera-live/config/camera-live.config.ts`.
 - Open-Meteo weather is modeled data; building operations and AQI on the dashboard are simulated. UI labels must not imply live onsite sensors.
 
@@ -78,3 +78,14 @@ npm run build
 ```
 
 The zipped source does not contain `node_modules`. Tests/build require dependency installation and a valid ArcGIS portal/account. Production build budgets might still flag existing stylesheet/ArcGIS bundle sizes, independently of TypeScript correctness.
+
+## Merged from the team branch (2026-11-27)
+
+- `features/pedestrians/`: Three.js pedestrians on drawn routes (`public/pedestrians/routes/`), started with the map.
+- `features/scenarios/flood/`: Rain → Flood scenario. Its building fire and fire truck stages are kept in code but
+  switched off (`FLOOD_SCENARIO_CONFIG.includeBuildingFireAndTruck = false`); the QTSC1 fire belongs to
+  `features/fire-sim/` (FDS + heat alarm) and the planned fire-spread scenario. The Fire & Camera Editor is not mounted.
+- `features/scenarios/fire-truck/`: the team's GeoJSON fire truck, only used when the switch above is on.
+- Dashboard: incident panel (`scenario-alert.service`), building details card, reverse geocoding. Metrics stay live
+  from the NestJS backend.
+- Not taken: the team's Three.js vehicles on seven drawn routes; SUMO stays the automatic traffic.

@@ -1,0 +1,50 @@
+<section class="fire-editor" aria-label="Fire and camera editor">
+  <header><div><small>QTSC • QUICK TOOL</small><h3>🔥 Fire & Camera Editor</h3></div><button type="button" class="close" (click)="close()">✕</button></header>
+  <div class="toolbar">
+    <button [class.primary]="tab() === 'fire'" (click)="selectTab('fire')">Fire & Camera</button>
+    <button [class.primary]="tab() === 'rise'" (click)="selectTab('rise')">Water Rising</button>
+    <button [class.primary]="tab() === 'drive'" (click)="selectTab('drive')">Fire Truck Driving</button>
+  </div>
+  @if (tab() === 'fire') {
+  <p class="hint">Uses Fire_Smoke.glb in ArcGIS RenderNode with geographic positioning and metre-based sizing. Preview without starting the Flood Scenario; updates can also be applied to active fire.</p>
+  <div class="toolbar"><button (click)="pickOnMap()">{{ picking() ? 'Select on map…' : '📍 Pick location on map' }}</button><button (click)="captureCamera()">📷 Capture current camera</button></div>
+  <div class="scroll-area">
+    <div class="move-panel">
+      <h4>🕹 Move fire relative to camera</h4>
+      <p class="move-hint">Move relative to the current camera view (not fixed north). Up/down follows the viewing plane; Raise/Lower adjusts altitude separately.</p>
+      <div class="move-step"><span>Movement step</span>
+        <select [value]="moveStepMeters" (change)="setMoveStep($event)">
+          @for (step of moveSteps; track step) { <option [value]="step">{{step}} m</option> }
+        </select>
+      </div>
+      <div class="move-controls">
+        <button type="button" class="move-up" [disabled]="busy()" (click)="moveFire('up')" title="Move up on screen">↑ Up</button>
+        <button type="button" class="move-left" [disabled]="busy()" (click)="moveFire('left')" title="Move left">← Left</button>
+        <button type="button" class="move-right" [disabled]="busy()" (click)="moveFire('right')" title="Move right">Right →</button>
+        <button type="button" class="move-down" [disabled]="busy()" (click)="moveFire('down')" title="Move down on screen">↓ Down</button>
+      </div>
+      <div class="height-controls">
+        <button type="button" [disabled]="busy()" (click)="moveFire('raise')">＋ Raise</button>
+        <button type="button" [disabled]="busy()" (click)="moveFire('lower')">－ Lower</button>
+      </div>
+    </div>
+    <h4>🔥 Position · Size · Animation</h4><button type="button" [disabled]="!overlay.markerLocation()" (click)="overlay.markerDetailsOpen.set(true)">Open Building Details</button><p class="hint">Marker height is relative to the fire anchor. Preview or Apply to update the marker.</p>
+    <div class="fields">
+      @for (field of fields; track field.key) {
+        <label><span>{{ field.label }}</span><input type="number" [step]="field.step" [value]="draft[field.key]" (input)="setNumberFromInput(field.key, $event)" /></label>
+      }
+    </div>
+    <h4>📷 Camera</h4>
+    <div class="fields">
+      @for (field of cameraFields; track field.key) {
+        <label><span>{{ field.label }}</span><input type="number" [step]="field.step" [value]="draft[field.key]" (input)="setNumberFromInput(field.key, $event)" /></label>
+      }
+    </div>
+    <button class="goto" type="button" (click)="goToCamera()">↗ Go to configured camera</button>
+  </div>
+  <p class="status" role="status">{{ status() }}</p>
+  <footer><button [disabled]="busy()" (click)="applyToLiveFire()">↻ Apply to active 3D fire</button><button [disabled]="busy()" (click)="preview()">▶ Preview fire</button><button (click)="stopPreview()">■ Stop preview</button><button class="primary" (click)="save()">💾 Save</button><button (click)="copyConfig()">⧉ Copy JSON</button><button (click)="reset()">↺ Reset</button></footer>
+  } @else {
+    <app-scenario-preview [mode]="tab() === 'rise' ? 'rise' : 'drive'" />
+  }
+</section>

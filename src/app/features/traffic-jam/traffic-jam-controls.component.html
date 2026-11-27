@@ -1,0 +1,90 @@
+<section class="traffic-jam" aria-label="Traffic jam scenario">
+  <h3>Traffic jam scenario</h3>
+
+  <label for="traffic-jam-destination">Destination building</label>
+  <select id="traffic-jam-destination" [value]="jam.destinationId()" (change)="updateDestination($event)">
+    <option value="">Pick on the map</option>
+    @for (building of jam.destinations(); track building.id) {
+      <option [value]="building.id" [selected]="building.id === jam.destinationId()">{{ building.name }}</option>
+    }
+  </select>
+
+  <div class="tour-buttons">
+    @if (jam.mode() === 'idle') {
+      <button type="button" class="tour-button" (click)="jam.startRoute()">
+        {{ jam.destinationId() ? 'Pick start → route to building' : 'Suggest fastest route' }}
+      </button>
+      @if (jam.route()) {
+        <button type="button" class="tour-button" (click)="jam.clearRoute()">Clear route</button>
+      }
+      <button type="button" class="tour-button" (click)="jam.startIncident()">Add incident</button>
+      @if (jam.blockedCount() > 0) {
+        <button type="button" class="tour-button" (click)="jam.clearIncidents()">
+          Clear incidents ({{ jam.blockedCount() }})
+        </button>
+      }
+    } @else {
+      <button type="button" class="tour-button" (click)="jam.cancelPick()">Cancel</button>
+    }
+  </div>
+
+  @if (jam.message()) {
+    <p class="jam-message" role="status" aria-live="polite">{{ jam.message() }}</p>
+  }
+
+  @if (jam.route(); as route) {
+    @if (route.ok) {
+      <section class="traffic-route-metrics" aria-label="Suggested route">
+        <div class="traffic-metric jam-best">
+          <span class="traffic-metric-label">{{ route.destination ? 'To ' + route.destination : 'Suggested route' }}</span>
+          <strong class="traffic-metric-value">{{ format(route.fastestSeconds) }}</strong>
+          <span class="traffic-metric-detail">{{ (route.fastestMeters / 1000).toFixed(2) }} km · blue line</span>
+        </div>
+        <div class="traffic-metric">
+          <span class="traffic-metric-label">Usual route now</span>
+          <strong class="traffic-metric-value">{{ format(route.usualNowSeconds) }}</strong>
+          <span class="traffic-metric-detail">
+            @if (saving() > 0) {
+              {{ saving() }}% slower · grey dashes
+            } @else {
+              {{ format(route.usualFreeSeconds) }} without traffic
+            }
+          </span>
+        </div>
+      </section>
+    }
+  }
+
+  <div class="jam-legend" aria-label="Map legend">
+    <span><i class="jam-swatch jam-slow"></i>Slow</span>
+    <span><i class="jam-swatch jam-heavy"></i>Heavy</span>
+    <span><i class="jam-swatch jam-stop"></i>Standstill</span>
+    <span><i class="jam-icon" aria-hidden="true">⚠</i>Incident</span>
+    <span class="jam-count">{{ jam.congestedCount() }} congested streets</span>
+  </div>
+
+  <div class="jam-settings">
+    <label for="traffic-jam-rush">Demand</label>
+    <select id="traffic-jam-rush" [value]="jam.rush()" (change)="updateRush($event)">
+      @for (level of rushLevels; track level) {
+        <option [value]="level" [selected]="level === jam.rush()">
+          {{ level === 1 ? 'Normal' : 'Rush hour ' + level + '×' }}
+        </option>
+      }
+    </select>
+    <label class="jam-toggle">
+      <input type="checkbox" [checked]="jam.smart()" (change)="updateSmart($event)" />
+      Smart rerouting
+    </label>
+  </div>
+
+  @if (jam.trips(); as trips) {
+    <p class="traffic-note">
+      {{ trips.arrived }} trips reached {{ trips.buildings }} buildings, {{ trips.enRoute }} en route,
+      average {{ trips.meanSeconds === null ? '--' : format(trips.meanSeconds) }}@if (jam.smart()) {, {{ jam.reroutes() }} reroutes}.
+    </p>
+  }
+  <p class="traffic-note">
+    Routes re-plan every 15 s. Times are SUMO estimates from current speeds (junction waits excluded), not live road data.
+  </p>
+</section>

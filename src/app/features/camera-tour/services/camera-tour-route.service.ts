@@ -49,6 +49,7 @@ export class CameraTourRouteService {
       return this.clonePaths(this.paths);
     }
 
+    const generation = this.importGeneration;
     const routeUrl = CAMERA_TOUR_CONFIG.routeGeoJsonUrl;
     const response = await fetch(routeUrl);
 
@@ -66,6 +67,9 @@ export class CameraTourRouteService {
       throw new Error('The configured camera route is not valid JSON.', { cause: error });
     }
 
+    if (this.routeLoaded || generation !== this.importGeneration) {
+      return this.clonePaths(this.paths);
+    }
     this.paths = parseCameraTourRoute(content);
     this.routeLoaded = true;
 
@@ -176,6 +180,7 @@ export class CameraTourRouteService {
   // ============================================
 
   clearRoute(): void {
+    this.importGeneration++;
     this.paths = [];
     this.routeLoaded = true;
 
@@ -203,7 +208,9 @@ export class CameraTourRouteService {
         return;
       }
 
-      this.paths = parseCameraTourRoute(JSON.parse(content) as unknown);
+      const imported = parseCameraTourRoute(JSON.parse(content) as unknown);
+      if (!imported.length) throw new Error('Imported route is empty.');
+      this.paths = imported;
 
       this.routeLoaded = true;
 

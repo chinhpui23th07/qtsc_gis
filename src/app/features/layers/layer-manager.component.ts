@@ -30,11 +30,16 @@ export class LayerManagerComponent {
 
   readonly isLayerMenuOpen = signal(false);
 
-  // Whether every managed layer is currently visible.
+  // The bulk action can restore basic layers without loading on-demand assets.
   readonly allLayersVisible = computed(() => {
     const layers = this.layerService.layers();
-    return layers.length > 0 && layers.every((layer) => layer.visible);
+    const basic = layers.filter((layer) => !layer.onDemand);
+    return basic.length ? basic.every((layer) => layer.visible) : layers.some((layer) => layer.visible);
   });
+
+  readonly canToggleAll = computed(() =>
+    this.layerService.layers().some((layer) => !layer.onDemand || layer.visible),
+  );
 
   readonly visibleLayerCount = computed(
     () => this.layerService.layers().filter((layer) => layer.visible).length,
@@ -64,7 +69,7 @@ export class LayerManagerComponent {
     this.layerService.toggle(id);
   }
 
-  /** One button: hide all when all are visible, otherwise show all. */
+  /** Hide all visible layers or restore basic layers. */
   toggleAllLayers(): void {
     this.layerService.setAllLayers(!this.allLayersVisible());
   }

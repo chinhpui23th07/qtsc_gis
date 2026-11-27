@@ -21,6 +21,12 @@ import {
 const DATA_URL = '/fire-sim/qtsc1-f03.json';
 const WGS84 = 4326; // SceneView only draws WGS84 / Web Mercator graphics
 const LAYER_ID = 'fire-sim-plume';
+/**
+ * Absolute elevation (m) of QTSC1's model z = 0 in layer Buildings_Blender (CityEngine put it on its own
+ * terrain, ~13 m above the scene ground) = layer 3D extent zmin of B035 (18.0) minus the model min z (-2.88), 2026-11-27.
+ * shortcut: fixed value, re-measure if the team moves the QTSC1 model.
+ */
+export const QTSC1_BASE_Z = 20.88;
 const SMOKE_LEVELS = 8;
 const FLAME_LEVELS = 3;
 /**
@@ -69,6 +75,8 @@ export class FireSimService {
   readonly time = signal(0);
   /** Length of the simulated data (150 s). */
   readonly duration = signal(0);
+  /** End of a loaded pre-built scenario (fire-scenario feature); lets seek() and the slider go past `duration`. */
+  readonly scenarioEnd = signal<number | null>(null);
   readonly step = signal(1);
   readonly smokeCount = signal(0);
   /** Scenario time when extinguishing started (fire truck arrived), or null. */
@@ -128,8 +136,8 @@ export class FireSimService {
         id: LAYER_ID,
         title: 'Fire simulation (FDS)',
         listMode: 'hide',
-        // Blob heights are metres above the local ground, not absolute elevations.
-        elevationInfo: { mode: 'relative-to-ground' },
+        // Blob heights are in the QTSC1 model frame (z = 0 at the model's ground floor).
+        elevationInfo: { mode: 'absolute-height', offset: QTSC1_BASE_Z },
       });
       scene.add(this.layer);
 
@@ -165,6 +173,7 @@ export class FireSimService {
     this.smokeCount.set(0);
     this.time.set(0);
     this.extinguishedAt.set(null);
+    this.scenarioEnd.set(null);
     this.status.set('closed');
   }
 
@@ -185,7 +194,7 @@ export class FireSimService {
   seek(seconds: number): void {
     if (!Number.isFinite(seconds)) return;
     this.extinguishedAt.set(null);
-    this.time.set(Math.max(0, Math.min(this.duration(), seconds)));
+    this.time.set(Math.max(0, Math.min(this.scenarioEnd() ?? this.duration(), seconds)));
     this.render();
   }
 
@@ -193,10 +202,11 @@ export class FireSimService {
    * Fire truck arrived: flames die out over FLAME_OUT_S, smoke clears over SMOKE_OUT_S.
    * Call this from the future fire-rescue scenario (e.g. when the SUMO fire truck reaches QTSC1).
    */
-  extinguish(): void {
+  extinguish(at?: number): void {
     if (this.status() !== 'ready' || this.extinguishedAt() !== null) return;
-    this.extinguishedAt.set(this.time());
-    this.play();
+    this.extinguishedAt.set(at ?? this.time());
+    // A scenario sets the moment from its timeline; it must not restart playback after a user seek.
+    if (at === undefined) this.play();
   }
 
   setSpeed(speed: number): void {
@@ -210,7 +220,7 @@ export class FireSimService {
     if (!view || !data || !this.PointClass) return;
     const [x0, y0, z0, x1, y1] = data.meta.burner_local_m;
     const [x, y] = applyAffine(data.meta.local_to_lonlat_affine, (x0 + x1) / 2, (y0 + y1) / 2);
-    const target = new this.PointClass({ x, y, z: z0, spatialReference: { wkid: WGS84 } });
+    const target = new this.PointClass({ x, y, z: QTSC1_BASE_Z + z0, spatialReference: { wkid: WGS84 } });
     // Wind blows towards from+180; view along that direction.
     const heading = (data.meta.wind.from_true_deg + 180) % 360;
     await view.goTo({ target, heading, tilt: 65, scale: 1200 }, { duration: 2000 }).catch(() => undefined);
@@ -229,7 +239,7 @@ export class FireSimService {
     const generation = this.generation;
     const [x0, y0, z0, x1, y1] = data.meta.burner_local_m;
     const [lon, lat] = applyAffine(data.meta.local_to_lonlat_affine, (x0 + x1) / 2, (y0 + y1) / 2);
-    const fire = { lon, lat, z: z0 };
+    const fire = { lon, lat, z: QTSC1_BASE_Z + z0 };
     this.fireFilter = {
       geometry: new this.PointClass!({ x: lon, y: lat, spatialReference: { wkid: WGS84 } }),
       spatialRelationship: 'disjoint',

@@ -1,0 +1,36 @@
+@if (scenario.scenario(); as data) {
+  <section class="scenario" aria-label="Fire scenario timeline">
+    <p class="scenario-truck" role="status">
+      @if (scenario.countdown(); as left) {
+        🚒 Fire truck arrives in <strong>{{ clock(left) }}</strong>
+      } @else {
+        🚒 Fire truck on scene
+      }
+    </p>
+    @if (data.truck.detour) {
+      <p class="scenario-note">
+        Detour saves {{ clock(data.truck.usualRouteS - data.truck.truckRouteS) }} versus the usual route through the jam
+      </p>
+    }
+    @if (scenario.trafficHint()) {
+      <p class="scenario-hint">Turn on SUMO vehicles to see the fire truck</p>
+    }
+    <ol class="scenario-events">
+      @for (event of scenario.events(); track $index) {
+        <li [class.past]="event.past">
+          <span class="scenario-tick" aria-hidden="true">{{ event.past ? '✓' : '·' }}</span>
+          <span class="scenario-time">{{ clock(event.t) }}</span>
+          <span>{{ event.text }}</span>
+        </li>
+      }
+    </ol>
+    <details class="scenario-assumed">
+      <summary>Assumed values</summary>
+      <ul>
+        @for (item of data.meta.assumptions; track item.key) {
+          <li><strong>{{ item.key }}</strong> {{ item.value }} {{ item.unit }} — {{ item.note }}</li>
+        }
+      </ul>
+    </details>
+  </section>
+}

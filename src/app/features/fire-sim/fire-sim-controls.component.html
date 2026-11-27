@@ -31,9 +31,9 @@
           class="fire-slider"
           aria-label="Simulation time"
           min="0"
-          [max]="fire.duration()"
+          [max]="fire.scenarioEnd() ?? fire.duration()"
           [step]="fire.step()"
-          [value]="fire.time() < fire.duration() ? fire.time() : fire.duration()"
+          [value]="fire.time() < (fire.scenarioEnd() ?? fire.duration()) ? fire.time() : (fire.scenarioEnd() ?? fire.duration())"
           (input)="onSeek($event)"
         />
         <span class="fire-time">{{ clock(fire.time()) }}</span>
@@ -43,14 +43,16 @@
         <span class="fire-phase" [attr.data-phase]="fire.phase()" role="status">
           {{ phaseLabels[fire.phase()] }}
         </span>
-        <button
-          type="button"
-          class="fire-truck"
-          [disabled]="fire.phase() === 'extinguishing' || fire.phase() === 'out'"
-          (click)="fire.extinguish()"
-        >
-          🚒 Fire truck arrived
-        </button>
+        @if (!scenario.loaded()) {
+          <button
+            type="button"
+            class="fire-truck"
+            [disabled]="fire.phase() === 'extinguishing' || fire.phase() === 'out'"
+            (click)="fire.extinguish()"
+          >
+            🚒 Fire truck arrived
+          </button>
+        }
       </div>
 
       <div class="fire-row">
@@ -70,12 +72,21 @@
         <button type="button" class="fire-fly" (click)="fire.flyToFire()">Fly to fire</button>
       </div>
 
+      <app-fire-scenario-panel />
+
       <p class="fire-note">Zoom in close to QTSC1 to see the fire inside floor 3.</p>
 
-      <p class="fire-note">
-        FDS simulation for the first 150 s (accelerated growth, 5 MW peak at 60 s, SW wind 3 m/s);
-        after that the last 40 s repeat until the fire truck arrives. Demo data, not a prediction.
-      </p>
+      @if (scenario.loaded()) {
+        <p class="fire-note">
+          Pre-built scenario: smoke from FDS for the first 150 s, floor spread and truck from a rule-based model
+          and a recorded SUMO run. Demo data, not a prediction.
+        </p>
+      } @else {
+        <p class="fire-note">
+          FDS simulation for the first 150 s (accelerated growth, 5 MW peak at 60 s, SW wind 3 m/s);
+          after that the last 40 s repeat until the fire truck arrives. Demo data, not a prediction.
+        </p>
+      }
     }
   </section>
 }

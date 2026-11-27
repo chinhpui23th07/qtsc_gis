@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="compact" vClass="passenger" length="4.1" width="1.75" height="1.48"
+           accel="2.4" decel="4.4" tau="1.0" minGap="1.8" sigma="0.55" speedFactor="normc(0.97,0.12,0.72,1.28)"/>
+    <vType id="sedan" vClass="passenger" length="4.55" width="1.83" height="1.48"
+           accel="2.1" decel="4.4" tau="1.15" minGap="2.0" sigma="0.5" speedFactor="normc(1,0.12,0.72,1.30)"/>
+    <vType id="suv" vClass="passenger" length="4.75" width="1.92" height="1.73"
+           accel="1.9" decel="4.5" tau="1.2" minGap="2.2" sigma="0.48" speedFactor="normc(0.96,0.11,0.72,1.25)"/>
+</routes>

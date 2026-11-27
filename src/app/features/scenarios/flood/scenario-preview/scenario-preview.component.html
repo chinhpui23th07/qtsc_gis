@@ -1,0 +1,40 @@
+<div class="scroll-area">
+  @if (mode() === 'rise') {
+    <h4>Water Rising</h4>
+    <label>Flood area <select [value]="selected()" (change)="choose($event)">@for (area of scenario.floodLocations(); track area.id; let i = $index) {<option [value]="i">{{area.label}}</option>}</select></label>
+    <div class="fields">
+    @for (field of fields; track field.key) {
+      <label>{{field.label}} <input type="number" step="any" [disabled]="blocked()" [value]="scenario.floodLocations()[selected()][field.key]" (change)="changeArea(field.key,$event)"></label>
+    }
+    </div>
+    <label>Rise duration (s) <input type="number" min="0.1" max="60" step="0.1" [disabled]="blocked()" [value]="scenario.riseDurationMs()/1000" (change)="changeRise($event)"></label>
+  } @else {
+    <h4>Fire Truck Driving</h4>
+    <div class="route-stats"><div><strong>{{points().length}}</strong><span>Route points</span></div><div><strong>{{length()}} m</strong><span>Distance</span></div></div>
+    <section class="route-card">
+      <h5>1. Draw your route</h5>
+      <p>Start a new route, then click along the road from start to destination.</p>
+      <div class="fields">
+        <button class="draw-main" [disabled]="blocked() || (drawing() && length() === 0)" (click)="toggleDrawing()">{{drawing() ? 'Finish drawing' : 'Road route edit'}}</button>
+        <button [disabled]="blocked()" (click)="clearRoute()">Clear route</button>
+      </div>
+      @if (drawing()) {<p class="drawing-hint">Drawing active · Click any visible map surface to add points. Minimum 2 distinct points.</p>}
+      <div class="fields">
+        <button [disabled]="blocked() || !points().length" (click)="undoPoint()">Undo last point</button>
+        <button [disabled]="blocked()" (click)="resetRoute()">Restore original</button>
+        <button [disabled]="blocked() || drawing() || points().length < 2" (click)="toggleEdit()">{{editing() && !drawing() ? 'Finish editing' : 'Move points'}}</button>
+        
+      </div>
+    </section>
+    <section class="route-card">
+      <h5>2. Test your route</h5>
+      <label>Speed (km/h) <input type="number" min="5" max="70" [disabled]="blocked()" [value]="scenario.truckSpeedKmH()" (change)="changeSpeed($event)"></label>
+      <button [disabled]="blocked() || length() === 0 || drawing()" (click)="exportRoute()">Export GeoJSON</button>
+    </section>
+  }
+  @if (mode() === 'rise') {
+    <button [disabled]="blocked()" (click)="toggleEdit()">{{editing() ? 'Finish editing' : 'Edit on map (drag markers)'}}</button>
+  }
+  <p>{{status()}}</p><p>{{scenario.message()}}</p><p>{{scenario.errorMessage()}}</p>
+</div>
+<footer><button class="primary" [disabled]="blocked() || (mode() === 'drive' && (length() === 0 || drawing()))" (click)="start()">Preview</button><button (click)="stop()">Stop</button><button [disabled]="blocked()" (click)="reset()">Reset</button><button (click)="copy()">Copy JSON</button></footer>

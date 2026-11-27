@@ -15,6 +15,61 @@
       </button>
     </div>
 
+    <div class="tour-buttons">
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="loading"
+        [attr.aria-pressed]="automaticVehiclesEnabled"
+        (click)="automaticVehiclesToggled.emit()"
+      >
+        {{ automaticVehiclesEnabled ? 'Turn off SUMO vehicles' : 'Turn on SUMO vehicles' }}
+      </button>
+      @if (automaticVehiclesEnabled && !usingCustomRoute()) {
+        <button
+          type="button"
+          class="tour-button"
+          [disabled]="liveTraffic.vehicleCount() === 0"
+          (click)="locateAutomaticVehicle()"
+        >
+          Locate a SUMO vehicle
+        </button>
+        <button
+          type="button"
+          class="tour-button"
+          [attr.aria-pressed]="liveTraffic.detailedVehicles()"
+          (click)="liveTraffic.toggleVehicleDetail()"
+        >
+          {{ liveTraffic.detailedVehicles() ? 'Use lightweight vehicles' : 'Use detailed vehicles' }}
+        </button>
+      }
+      @if (automaticVehiclesEnabled && !usingCustomRoute()) {
+        <button
+          type="button"
+          class="tour-button"
+          [disabled]="!liveTraffic.hasCrossings()"
+          (click)="locateCrossing()"
+        >
+          Locate next signalized crossing
+        </button>
+      }
+    </div>
+    @if (automaticVehiclesEnabled && !usingCustomRoute()) {
+      <app-traffic-jam-controls />
+    }
+    @if (automaticVehiclesEnabled && usingCustomRoute()) {
+      <p class="traffic-note">SUMO vehicles are hidden while using a custom route.</p>
+    }
+    @if (automaticVehiclesEnabled && !usingCustomRoute()) {
+      <p class="traffic-note">
+        @if (liveTraffic.hasCrossings() || liveTraffic.vehicleCount() > 0) {
+          {{ liveTraffic.vehicleCount() }} SUMO vehicles.
+        } @else {
+          Waiting for SUMO traffic…
+        }
+      </p>
+    }
+
     <div class="tour-status" role="status" aria-live="polite">
       <span>{{ traffic.message() }}</span>
       <strong>{{ traffic.status() }}</strong>
@@ -30,10 +85,10 @@
         id="traffic-count"
         type="range"
         min="1"
-        max="30"
+        [max]="traffic.maxVehicles"
         step="1"
         [value]="traffic.vehicleCount()"
-        (input)="updateTrafficCount($event)"
+        (change)="updateTrafficCount($event)"
       />
     </div>
     <div class="traffic-setting">
@@ -181,4 +236,5 @@
         <code>public/traffic/qtsc-vehicle-route.geojson</code> to deploy it for everyone.
       </p>
     </div>
+
   </section>

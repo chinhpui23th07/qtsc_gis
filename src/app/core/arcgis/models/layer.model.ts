@@ -1,7 +1,16 @@
+import type Layer from '@arcgis/core/layers/Layer.js';
+
 export interface LayerItem {
   id: string;
   title: string;
   visible: boolean;
+  onDemand?: boolean;
+}
+
+export interface DeferredSceneLayer {
+  layer: Layer;
+  attach(): void;
+  detach(): void;
 }
 
 export const layerDisplayNames: Record<string, string> = {

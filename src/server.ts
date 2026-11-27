@@ -6,23 +6,17 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { liveTrafficFeed } from './live-traffic.server';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+app.get('/api/traffic/live', (_request, response) => liveTrafficFeed.subscribe(response));
+app.post('/api/traffic/command', express.json({ limit: '2kb' }), (request, response) => {
+  response.sendStatus(liveTrafficFeed.command(request.body) ? 204 : 409);
+});
 
 /**
  * Serve static files from /browser

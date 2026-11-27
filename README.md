@@ -13,6 +13,8 @@ npm start
 
 Open <http://localhost:4200>. Before starting, inspect `src/app/core/arcgis/config/arcgis.config.ts` and configure the ArcGIS portal URL, Web Scene item ID, and OAuth client ID for your account. Register the correct redirect URI in your ArcGIS OAuth settings.
 
+To enable autonomous traffic, install the SUMO runtime once as described in [the simulation guide](./simulation/README.md).
+
 ## Quality checks
 
 ```bash
@@ -27,7 +29,7 @@ npm run build          # optimized production build
 - Interactive ArcGIS 3D Web Scene and layer visibility controls.
 - GIS feature selection with building, camera, and sensor details.
 - Camera Tour and editable GeoJSON waypoints.
-- Traffic simulation using GLB vehicle models, route editor, speed/count controls, route distance, and travel-time estimates.
+- Autonomous SUMO traffic on the QTSC Road network with randomized trips and 3D vehicles.
 - Live modeled weather (Open-Meteo) and weather scene effects or supported 2D fallback.
 - Simulated operations dashboard, clearly labeled as demo data.
 - Whitelisted public YouTube videos as **demo camera sources**, not real QTSC security feeds.

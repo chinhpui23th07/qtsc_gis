@@ -1,134 +1,134 @@
 <section id="camera-tour-panel" class="tour-controls" aria-label="Cinematic camera tour controls">
-    <!-- PANEL HEADER -->
-    <div class="tour-panel-header">
-      <h2>CINEMATIC CAMERA TOUR</h2>
+  <!-- PANEL HEADER -->
+  <div class="tour-panel-header">
+    <h2>CINEMATIC CAMERA TOUR</h2>
 
-      <button
-        type="button"
-        class="tour-close"
-        aria-label="Close camera tour panel"
-        (click)="closeTourPanel()"
-      >
-        ✕
-      </button>
-    </div>
+    <button
+      type="button"
+      class="tour-close"
+      aria-label="Close camera tour panel"
+      (click)="closeTourPanel()"
+    >
+      ✕
+    </button>
+  </div>
 
-    <!-- CAMERA STATUS -->
-    <div class="tour-status" role="status" aria-live="polite">
-      <span>{{ tourPhase() }}</span>
+  <!-- CAMERA STATUS -->
+  <div class="tour-status" role="status" aria-live="polite">
+    <span>{{ tourPhase() }}</span>
 
-      @if (tourStatus() === 'running') {
-        <span> {{ (tourProgress() * 100).toFixed(0) }}% </span>
-      }
-    </div>
+    @if (tourStatus() === 'running') {
+      <span> {{ (tourProgress() * 100).toFixed(0) }}% </span>
+    }
+  </div>
 
-    <!-- START / STOP CAMERA TOUR -->
-    <div class="tour-buttons">
-      <button
-        type="button"
-        class="tour-button start"
-        [disabled]="loading || tourStatus() === 'preparing' || tourStatus() === 'running'"
-        (click)="startTour()"
-      >
-        Start tour
-      </button>
+  <!-- START / STOP CAMERA TOUR -->
+  <div class="tour-buttons">
+    <button
+      type="button"
+      class="tour-button start"
+      [disabled]="loading || tourStatus() === 'preparing' || tourStatus() === 'running'"
+      (click)="startTour()"
+    >
+      Start tour
+    </button>
 
-      <button
-        type="button"
-        class="tour-button stop"
-        [disabled]="tourStatus() !== 'preparing' && tourStatus() !== 'running'"
-        (click)="stopTour()"
-      >
-        Stop
-      </button>
-    </div>
+    <button
+      type="button"
+      class="tour-button stop"
+      [disabled]="tourStatus() !== 'preparing' && tourStatus() !== 'running'"
+      (click)="stopTour()"
+    >
+      Stop
+    </button>
+  </div>
 
-    <!-- TOUR ERROR -->
-    @if (tourError()) {
+  <!-- TOUR ERROR -->
+  @if (tourError()) {
+    <p class="tour-error" role="alert">
+      {{ tourError() }}
+    </p>
+  }
+
+  <!-- =====================================
+         ROUTE EDITOR
+    ===================================== -->
+  <div class="route-editor">
+    <h2>Camera route</h2>
+
+    <p class="route-guidance">
+      Camera Tour: QTSC overview → GeoJSON road flight → smooth 360° TMA orbit → final QTSC
+      overview. Use Route Editor to add waypoints or import GeoJSON, then export the route to
+      public/camera-tour/qtsc-road-route.geojson. A valid road route is required.
+    </p>
+
+    <p class="route-message" role="status" aria-live="polite">
+      {{ routeMessage() }}
+    </p>
+
+    @if (routeError()) {
       <p class="tour-error" role="alert">
-        {{ tourError() }}
+        {{ routeError() }}
       </p>
     }
 
-    <!-- =====================================
-         ROUTE EDITOR
-    ===================================== -->
-    <div class="route-editor">
-      <h2>Camera route</h2>
+    @if (routeEditing()) {
+      <p class="route-count">{{ waypointCount() }} waypoint(s)</p>
+    }
 
-      <p class="route-guidance">
-        Click a visible road to add waypoints. If no Streets layer is available, clicks use ground
-        coordinates. Check the route before exporting. Without a route, the tour approaches the
-        current map center.
-      </p>
+    <!-- ROUTE EDIT / UNDO -->
+    <div class="tour-buttons route-buttons">
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="loading"
+        [class.route-edit-active]="routeEditing()"
+        [attr.aria-pressed]="routeEditing()"
+        (click)="toggleRouteEditor()"
+      >
+        {{ routeEditing() ? 'Exit route edit' : 'ROAD ROUTE EDIT' }}
+      </button>
 
-      <p class="route-message" role="status" aria-live="polite">
-        {{ routeMessage() }}
-      </p>
-
-      @if (routeError()) {
-        <p class="tour-error" role="alert">
-          {{ routeError() }}
-        </p>
-      }
-
-      @if (routeEditing()) {
-        <p class="route-count">{{ waypointCount() }} waypoint(s)</p>
-      }
-
-      <!-- ROUTE EDIT / UNDO -->
-      <div class="tour-buttons route-buttons">
-        <button
-          type="button"
-          class="tour-button"
-          [disabled]="loading"
-          [class.route-edit-active]="routeEditing()"
-          [attr.aria-pressed]="routeEditing()"
-          (click)="toggleRouteEditor()"
-        >
-          {{ routeEditing() ? 'Exit route edit' : 'ROAD ROUTE EDIT' }}
-        </button>
-
-        <button
-          type="button"
-          class="tour-button"
-          [disabled]="!routeEditing() || waypointCount() === 0"
-          (click)="undoLastRoutePoint()"
-        >
-          Undo last
-        </button>
-      </div>
-
-      <!-- CLEAR / EXPORT / IMPORT -->
-      <div class="tour-buttons route-buttons">
-        <button
-          type="button"
-          class="tour-button"
-          [disabled]="!routeEditing() || waypointCount() === 0"
-          (click)="clearCameraRoute()"
-        >
-          Clear route
-        </button>
-
-        <button
-          type="button"
-          class="tour-button"
-          [disabled]="waypointCount() < 2"
-          (click)="exportCameraRoute()"
-        >
-          Export GeoJSON
-        </button>
-
-        <label class="tour-button import-route">
-          Import GeoJSON
-
-          <input
-            type="file"
-            accept=".geojson,.json,application/geo+json,application/json"
-            aria-label="Import camera route GeoJSON"
-            (change)="importRoute($event)"
-          />
-        </label>
-      </div>
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="!routeEditing() || waypointCount() === 0"
+        (click)="undoLastRoutePoint()"
+      >
+        Undo last
+      </button>
     </div>
-  </section>
+
+    <!-- CLEAR / EXPORT / IMPORT -->
+    <div class="tour-buttons route-buttons">
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="!routeEditing() || waypointCount() === 0"
+        (click)="clearCameraRoute()"
+      >
+        Clear route
+      </button>
+
+      <button
+        type="button"
+        class="tour-button"
+        [disabled]="waypointCount() < 2"
+        (click)="exportCameraRoute()"
+      >
+        Export GeoJSON
+      </button>
+
+      <label class="tour-button import-route">
+        Import GeoJSON
+
+        <input
+          type="file"
+          accept=".geojson,.json,application/geo+json,application/json"
+          aria-label="Import camera route GeoJSON"
+          (change)="importRoute($event)"
+        />
+      </label>
+    </div>
+  </div>
+</section>

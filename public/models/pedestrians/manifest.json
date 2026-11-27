@@ -1,0 +1,93 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "forward": "-Z",
+  "origin": "ground between feet",
+  "fps": 72,
+  "animations": [
+    "Idle",
+    "Walk"
+  ],
+  "characters": [
+    {
+      "file": "office-casual.glb",
+      "tris": 6522,
+      "bytes": 345712,
+      "height_m": 1.68,
+      "cycle_seconds": 1.125,
+      "nominal_speed_mps": 0.83
+    },
+    {
+      "file": "office-woman.glb",
+      "tris": 7156,
+      "bytes": 384864,
+      "height_m": 1.64,
+      "cycle_seconds": 1.125,
+      "nominal_speed_mps": 0.79
+    },
+    {
+      "file": "student-backpack.glb",
+      "tris": 7038,
+      "bytes": 384772,
+      "height_m": 1.7,
+      "cycle_seconds": 1.0,
+      "nominal_speed_mps": 1.03
+    },
+    {
+      "file": "student-hoodie.glb",
+      "tris": 6962,
+      "bytes": 374260,
+      "height_m": 1.58,
+      "cycle_seconds": 1.0833333333333333,
+      "nominal_speed_mps": 0.81
+    },
+    {
+      "file": "technician.glb",
+      "tris": 6542,
+      "bytes": 351864,
+      "height_m": 1.721,
+      "cycle_seconds": 1.125,
+      "nominal_speed_mps": 0.86
+    },
+    {
+      "file": "delivery-worker.glb",
+      "tris": 6984,
+      "bytes": 376972,
+      "height_m": 1.66,
+      "cycle_seconds": 1.0,
+      "nominal_speed_mps": 0.93
+    },
+    {
+      "file": "security-staff.glb",
+      "tris": 6626,
+      "bytes": 359368,
+      "height_m": 1.78,
+      "cycle_seconds": 1.125,
+      "nominal_speed_mps": 0.87
+    },
+    {
+      "file": "casual-visitor.glb",
+      "tris": 6660,
+      "bytes": 353600,
+      "height_m": 1.68,
+      "cycle_seconds": 1.125,
+      "nominal_speed_mps": 0.81
+    },
+    {
+      "file": "elderly-woman.glb",
+      "tris": 6974,
+      "bytes": 378452,
+      "height_m": 1.519,
+      "cycle_seconds": 1.3333333333333333,
+      "nominal_speed_mps": 0.48
+    },
+    {
+      "file": "child.glb",
+      "tris": 7074,
+      "bytes": 380452,
+      "height_m": 1.349,
+      "cycle_seconds": 0.9166666666666666,
+      "nominal_speed_mps": 0.75
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-@if (panelsOpen) {
+@if (panelsOpen && !scenarioActive) {
   <aside class="hud-panel hud-left" aria-label="Environmental metrics">
     <div class="panel-heading">
       <span>ENVIRONMENT MONITOR</span><span class="mock-flag weather-flag">WEATHER API</span>
@@ -7,25 +7,53 @@
     <section class="metric-card weather-card" aria-label="Current QTSC modeled weather">
       <div class="weather-card-heading">
         <span class="metric-label">QTSC Weather · Open-Meteo</span>
-        <button type="button" class="weather-refresh" (click)="weather.refresh()"
-          [disabled]="weather.status() === 'loading'" title="Refresh weather"
-          aria-label="Refresh weather data">↻</button>
+        <button
+          type="button"
+          class="weather-refresh"
+          (click)="weather.refresh()"
+          [disabled]="weather.status() === 'loading'"
+          title="Refresh weather"
+          aria-label="Refresh weather data"
+        >
+          ↻
+        </button>
       </div>
       @if (weather.snapshot(); as current) {
         <div class="weather-condition">{{ current.condition }}</div>
         <div class="weather-measurements">
-          <div><span>Temperature</span><strong>{{ current.temperatureC.toFixed(1) }}<small>°C</small></strong></div>
-          <div><span>Humidity</span><strong>{{ current.humidityPercent.toFixed(0) }}<small>%</small></strong></div>
-          <div><span>Rain</span><strong>{{ current.precipitationMm.toFixed(1) }}<small>mm</small></strong></div>
-          <div><span>Wind</span><strong>{{ current.windSpeedKmh.toFixed(1) }}<small>km/h</small></strong></div>
+          <div>
+            <span>Temperature</span
+            ><strong>{{ current.temperatureC.toFixed(1) }}<small>°C</small></strong>
+          </div>
+          <div>
+            <span>Humidity</span
+            ><strong>{{ current.humidityPercent.toFixed(0) }}<small>%</small></strong>
+          </div>
+          <div>
+            <span>Rain</span
+            ><strong>{{ current.precipitationMm.toFixed(1) }}<small>mm</small></strong>
+          </div>
+          <div>
+            <span>Wind</span
+            ><strong>{{ current.windSpeedKmh.toFixed(1) }}<small>km/h</small></strong>
+          </div>
         </div>
-        <div class="weather-timestamp">Model time: {{ current.modelTime.slice(11, 16) }} ICT
-          @if (weather.status() === 'error') { · Last successful reading }
-          @if (weather.status() === 'loading') { · Refreshing… }
+        <div class="weather-timestamp">
+          Model time: {{ current.modelTime.slice(11, 16) }} ICT
+          @if (weather.status() === 'error') {
+            · Last successful reading
+          }
+          @if (weather.status() === 'loading') {
+            · Refreshing…
+          }
         </div>
       } @else {
         <p class="weather-placeholder">
-          {{ weather.status() === 'loading' ? 'Loading current conditions…' : 'No live weather data yet.' }}
+          {{
+            weather.status() === 'loading'
+              ? 'Loading current conditions…'
+              : 'No live weather data yet.'
+          }}
         </p>
       }
       @if (weather.errorMessage()) {
@@ -35,7 +63,9 @@
     </section>
 
     <section class="metric-card environment-card">
-      <div class="metric-label">Environment Status <span class="mock-data-inline">· SIMULATED</span></div>
+      <div class="metric-label">
+        Environment Status <span class="mock-data-inline">· SIMULATED</span>
+      </div>
       <div class="gauge-row">
         <div>
           <strong>{{ dashboard.data().airQuality }}</strong>
@@ -46,57 +76,450 @@
           <span>Occupancy</span>
         </div>
       </div>
-      <div class="status-line"><span class="online-dot"></span> AQI: Good</div>
+      <div class="status-line"><span class="online-dot"></span> AQI: {{ dashboard.data().airQualityLabel }}</div>
     </section>
   </aside>
+}
+@if (scenarioActive && incidentPanelMinimized()) {
+  <button
+    type="button"
+    class="incident-restore-toggle"
+    aria-label="Restore Campus Operations"
+    title="Open Campus Operations"
+    (click)="restoreIncidentPanel()"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M3 21V8l6-4 6 4v13M15 11l6-3v13M7 21v-5h4v5M7 10v2M11 10v2M18 13v2M18 18v3M2 21h20"
+      />
+    </svg>
+    @if (incidents.incidents().length > 0) {
+      <span class="incident-restore-count" [class.has-critical]="incidents.criticalCount() > 0">{{
+        incidents.incidents().length
+      }}</span>
+    }
+  </button>
+}
 
-  <aside class="hud-panel hud-right" aria-label="Campus operations">
-    <div class="panel-heading">
-      <span>CAMPUS OPERATIONS</span><span class="mock-flag">LIVE DEMO</span>
-    </div>
-    <section class="metric-card">
-      <div class="metric-label">Active Buildings</div>
-      <div class="operations-count">
-        {{ dashboard.data().buildingsOnline }}
-        <span>/ {{ dashboard.data().buildingsTotal }}</span>
-      </div>
-      <div class="progress-track">
-        <div [style.width.%]="(dashboard.data().buildingsOnline / dashboard.data().buildingsTotal) * 100"></div>
-      </div>
-      <div class="status-line">
-        <span class="online-dot"></span> Campus monitoring operational
-      </div>
-    </section>
-
-    <section class="metric-card">
-      <div class="metric-label">Energy Consumption</div>
-      <div class="metric-value">
-        {{ dashboard.data().energy.value }} <small>{{ dashboard.data().energy.unit }}</small>
-      </div>
-      <div class="metric-trend">{{ dashboard.data().energy.trend }}</div>
-      <div class="bar-chart" aria-label="Energy consumption trend">
-        @for (point of dashboard.data().energy.series; track point.label) {
-          <div
-            class="bar"
-            [style.height.%]="barHeight(point.value, dashboard.data().energy)"
-            [attr.title]="point.label + ': ' + point.value"
-          ></div>
-        }
-      </div>
-      <div class="chart-foot"><span>Earlier</span><span>Latest</span></div>
-    </section>
-
-    <section class="metric-card alert-card">
-      <div class="metric-label">Recent Alerts</div>
-      @for (alert of dashboard.data().alerts; track alert.title) {
-        <div class="alert-item">
-          <span class="alert-indicator" [class.warning]="alert.severity === 'warning'"></span>
-          <div>
-            <strong>{{ alert.title }}</strong>
-            <span>{{ alert.detail }}</span>
-          </div>
+@if ((panelsOpen && !scenarioActive) || (scenarioActive && !incidentPanelMinimized())) {
+  <aside
+    class="hud-panel hud-right"
+    [class.incident-panel]="scenarioActive"
+    aria-label="Campus operations"
+  >
+    @if (scenarioActive) {
+      <header class="command-header">
+        <div class="command-brand-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 21V8l6-4 6 4v13M15 11l6-3v13M7 21v-5h4v5M7 10v2M11 10v2M18 13v2M18 18v3M2 21h20"
+            />
+          </svg>
         </div>
+        <div class="command-brand-copy">
+          <h2>Campus Operations</h2>
+          <p>QTSC Smart Campus <span aria-hidden="true">•</span> Incident Monitoring</p>
+        </div>
+        <div class="command-live-pill"><i></i> LIVE</div>
+        <span class="command-mode-pill">SIMULATION</span>
+        <button
+          type="button"
+          class="incident-minimize-toggle"
+          aria-label="Minimize Campus Operations"
+          title="Minimize Campus Operations"
+          (click)="minimizeIncidentPanel()"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+      </header>
+
+      <section class="command-stats" aria-label="Incident overview">
+        <div class="command-stat stat-active">
+          <span class="command-stat-icon" aria-hidden="true">◈</span>
+          <strong>{{ incidents.activeCount() }}</strong>
+          <small>In Progress</small>
+        </div>
+        <div class="command-stat stat-critical">
+          <span class="command-stat-icon" aria-hidden="true">△</span>
+          <strong>{{ incidents.criticalCount() }}</strong>
+          <small>Critical</small>
+        </div>
+        <div class="command-stat stat-total">
+          <span class="command-stat-icon" aria-hidden="true">♧</span>
+          <strong>{{ incidents.incidents().length }}</strong>
+          <small>Total Alerts</small>
+        </div>
+      </section>
+
+      @if (focusMessage()) {
+        <p class="incident-focus-error" role="status">{{ focusMessage() }}</p>
       }
-    </section>
+      <section
+        class="command-feed"
+        aria-label="Live incident feed"
+        aria-live="polite"
+        aria-relevant="additions text"
+      >
+        <div class="command-feed-heading">
+          <h3><span class="command-radar" aria-hidden="true">◉</span> Live Incident Feed</h3>
+          <span>{{ incidents.incidents().length }} events</span>
+        </div>
+        @if (incidents.incidents().length === 0) {
+          <div class="command-empty">
+            <span aria-hidden="true">◎</span>
+            <strong>Monitoring incidents</strong>
+            <p>Alerts will appear here when the scenario starts.</p>
+          </div>
+        } @else {
+          <div class="command-event-list">
+            @for (incident of incidents.incidents(); track incident.id) {
+              <article
+                class="command-event"
+                [class]="
+                  'event-' + (incident.status === 'resolved' ? 'resolved' : incident.severity)
+                "
+              >
+                <div class="event-topline">
+                  <span class="event-icon" aria-hidden="true">
+                    @if (incident.category === 'fire') {
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="M12 22c4.5 0 7.5-3.1 7.5-7.1 0-3.7-2.1-5.5-3.6-6.6.2 3-1.7 4.1-2.7 4.2.6-3.7-.6-6.1-3.6-9.2.1 4.6-3.9 6.3-4.4 11.4C4.8 18.4 8 22 12 22Z"
+                        />
+                        <path
+                          d="M12.2 22c2.2 0 3.5-1.4 3.5-3.3 0-1.4-.9-2.5-2.2-3.5-.1 1.7-2.2 2.2-2.9 3.2-.8 1.4-.2 3.6 1.6 3.6Z"
+                        />
+                      </svg>
+                    } @else if (incident.category === 'truck') {
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="M2 6h12v12H2zM14 10h4l4 4v4h-8M4 18v-2M10 18v-2M16 18v-2M20 18v-2"
+                        />
+                        <circle cx="6" cy="18" r="2" />
+                        <circle cx="18" cy="18" r="2" />
+                        <path d="M5 10h6M8 7v6" />
+                      </svg>
+                    } @else {
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="M2 16c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 20c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M12 3c-1.5 3-4 5.4-4 7.5a4 4 0 1 0 8 0C16 8.4 13.5 6 12 3Z"
+                        />
+                      </svg>
+                    }
+                  </span>
+                  <div class="event-identification">
+                    <span class="event-status">
+                      {{
+                        incident.status === 'resolved'
+                          ? '✓ RESOLVED'
+                          : incident.severity === 'critical'
+                            ? '⚠ CRITICAL'
+                            : incident.severity === 'warning'
+                              ? '⚠ WARNING'
+                              : '◉ RESPONDING'
+                      }}
+                    </span>
+                    <h4>{{ incident.title }}</h4>
+                    <p><span aria-hidden="true">⌖</span> {{ incident.location }}</p>
+                  </div>
+                  <time class="event-time">{{ incident.occurredAt }}</time>
+                </div>
+
+                @if (incident.category === 'flood') {
+                  <div class="event-feature-row">
+                    <div class="event-feature-name">Water Level <small>(simulated)</small></div>
+                    <strong class="event-water-depth"
+                      >{{ ((incident.simulatedWaterDepthMeters ?? 0) * 100).toFixed(0) }} cm</strong
+                    >
+                  </div>
+                  <div
+                    class="event-water-track"
+                    role="progressbar"
+                    [attr.aria-valuenow]="(incident.simulatedWaterDepthMeters ?? 0) * 100"
+                    [attr.aria-valuemax]="(incident.targetWaterDepthMeters ?? 0) * 100"
+                    aria-valuemin="0"
+                    aria-label="Simulated water level"
+                  >
+                    <div
+                      [style.width.%]="
+                        incident.targetWaterDepthMeters
+                          ? ((incident.simulatedWaterDepthMeters ?? 0) /
+                              incident.targetWaterDepthMeters) *
+                            100
+                          : 0
+                      "
+                    ></div>
+                  </div>
+                }
+
+                @if (
+                  incident.coordinates &&
+                  (incident.category === 'flood' || incident.category === 'fire')
+                ) {
+                  <div class="event-details">
+                    <div class="event-data-row">
+                      <span>Street</span
+                      ><strong>{{
+                        incident.geocodedAddress?.road ||
+                          (incident.addressLookupStatus === 'loading'
+                            ? 'Looking up…'
+                            : 'Not available')
+                      }}</strong>
+                    </div>
+                    <div class="event-data-row">
+                      <span>House Number</span
+                      ><strong>{{ incident.geocodedAddress?.houseNumber || 'Unknown' }}</strong>
+                    </div>
+                    <div class="event-data-row">
+                      <span>Area</span
+                      ><strong>{{
+                        incident.geocodedAddress?.neighborhood ||
+                          incident.geocodedAddress?.district ||
+                          'Not available'
+                      }}</strong>
+                    </div>
+                    @if (incident.category === 'fire') {
+                      <div class="event-data-row">
+                        <span>Building</span><strong>B084 · QTSC 1</strong>
+                      </div>
+                      <div class="event-data-row">
+                        <span>Incident Type</span><strong>Fire / smoke (simulated)</strong>
+                      </div>
+                    }
+                    @if (incident.category === 'flood') {
+                      @if (incident.footprint; as footprint) {
+                        <div class="event-data-row">
+                          <span>Simulated Area</span
+                          ><strong
+                            >{{ footprint.widthMeters }} × {{ footprint.lengthMeters }} m</strong
+                          >
+                        </div>
+                      }
+                    }
+                  </div>
+                  @if (incident.geocodedAddress; as address) {
+                    <p class="event-full-address" [title]="address.fullAddress">
+                      {{ address.fullAddress }}
+                    </p>
+                    <p class="event-source">
+                      Nearest map address · {{ address.provider
+                      }}{{
+                        address.provider === 'OpenStreetMap' ? ' © OpenStreetMap contributors' : ''
+                      }}
+                      · Not verified on site
+                    </p>
+                  } @else if (incident.addressLookupStatus === 'unavailable') {
+                    <div class="event-lookup-failure">
+                      Address not found.
+                      <button type="button" (click)="incidents.retryAddress(incident.id)">
+                        Retry
+                      </button>
+                    </div>
+                  }
+                }
+                @if (incident.category === 'truck') {
+                  <div class="event-details">
+                    <div class="event-data-row">
+                      <span>Distance</span
+                      ><strong
+                        >{{ scenario.truckDistanceMeters().toFixed(0) }} /
+                        {{ scenario.truckTotalDistanceMeters().toFixed(0) }} m</strong
+                      >
+                    </div>
+                    @if (incident.status === 'responding') {
+                      <div class="event-water-track truck-track">
+                        <div [style.width.%]="scenario.truckProgressPercent()"></div>
+                      </div>
+                      <div class="event-progress-meta">
+                        <span>{{ scenario.truckProgressPercent() }}% of route</span
+                        ><span>{{ scenario.truckSpeedKmH() }} km/h</span>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (incidentCoordinates(incident); as coordinates) {
+                  <div class="event-coordinate-row">
+                    <span>⌖ &nbsp; WGS84</span>
+                    <code
+                      >{{ coordinates.latitude.toFixed(6) }},
+                      {{ coordinates.longitude.toFixed(6) }}</code
+                    >
+                    <button
+                      type="button"
+                      class="coordinate-copy"
+                      title="Copy coordinates"
+                      aria-label="Copy coordinates"
+                      (click)="copyCoordinates(coordinates.latitude, coordinates.longitude)"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="8" y="8" width="12" height="12" rx="2" />
+                        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="coordinate-focus"
+                      [disabled]="focusingIncidentId() === incident.id"
+                      [attr.aria-label]="'Focus camera on ' + incident.location"
+                      [title]="
+                        incident.category === 'truck'
+                          ? 'Go to current fire truck position'
+                          : 'Go to incident location'
+                      "
+                      (click)="focusIncident(incident)"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="3" />
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+                      </svg>
+                      {{
+                        focusingIncidentId() === incident.id ? 'Moving camera' : 'Go to location'
+                      }}
+                    </button>
+                  </div>
+                }
+                @if (incident.category === 'fire' && incident.id === 'FIRE-B084') {
+                  <button type="button" class="building-detail-button" (click)="overlay.markerDetailsOpen.set(false); selectedBuildingIncidentId.set(incident.id)">Building Details · Floor Plans →</button>
+                }
+                @if (incident.detail) {
+                  <p class="event-description">{{ incident.detail }}</p>
+                }
+              </article>
+            }
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="panel-heading">
+        <span>CAMPUS OPERATIONS</span><span class="mock-flag">{{ dashboard.status() === 'live' ? 'LIVE · SIMULATED' : dashboard.status() === 'offline' ? 'BACKEND OFFLINE' : 'CONNECTING' }}</span>
+      </div>
+      <section class="metric-card">
+        <div class="metric-label">Active Buildings</div>
+        <div class="operations-count">
+          {{ dashboard.data().buildingsOnline }}
+          <span>/ {{ dashboard.data().buildingsTotal }}</span>
+        </div>
+        <div class="progress-track">
+          <div
+            [style.width.%]="
+              dashboard.data().buildingsTotal
+                ? (dashboard.data().buildingsOnline / dashboard.data().buildingsTotal) * 100
+                : 0
+            "
+          ></div>
+        </div>
+        <div class="status-line">
+          <span class="online-dot"></span> Campus monitoring operational
+        </div>
+      </section>
+
+      <section class="metric-card">
+        <div class="metric-label">{{ dashboard.data().energy.label }}</div>
+        <div class="metric-value">
+          {{ dashboard.data().energy.value }} <small>{{ dashboard.data().energy.unit }}</small>
+        </div>
+        <div class="metric-trend">{{ dashboard.data().energy.trend }}</div>
+        <div class="bar-chart" aria-label="Energy consumption trend">
+          @for (point of dashboard.data().energy.series; track point.label) {
+            <div
+              class="bar"
+              [style.height.%]="barHeight(point.value, dashboard.data().energy)"
+              [attr.title]="point.label + ': ' + point.value"
+            ></div>
+          }
+        </div>
+        <div class="chart-foot"><span>Earlier</span><span>Latest</span></div>
+      </section>
+
+      <section class="metric-card alert-card">
+        <div class="metric-label">Recent Alerts</div>
+        @for (alert of dashboard.data().alerts.slice(0, 5); track alert.id) {
+          <div class="alert-item">
+            <span
+              class="alert-indicator"
+              [class.warning]="alert.severity === 'warning'"
+              [class.critical]="alert.severity === 'critical'"
+              [class.resolved]="!alert.active"
+            ></span>
+            <div>
+              <strong>{{ alert.title }}</strong>
+              <span>{{ alert.detail }}</span>
+            </div>
+          </div>
+        } @empty {
+          <div class="alert-item"><span class="alert-indicator"></span><div><span>No alerts</span></div></div>
+        }
+      </section>
+    }
   </aside>
+}
+
+@if (markerIncident(); as marker) {
+  <app-building-details [incident]="marker" (closed)="overlay.markerDetailsOpen.set(false); selectedBuildingIncidentId.set(null)" />
+} @else if (scenarioActive && selectedBuildingIncidentId()) {
+  @for (incident of incidents.incidents(); track incident.id) {
+    @if (incident.id === selectedBuildingIncidentId()) {
+      <app-building-details [incident]="incident" (closed)="selectedBuildingIncidentId.set(null)" />
+    }
+  }
 }

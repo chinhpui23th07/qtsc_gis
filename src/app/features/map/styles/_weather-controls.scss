@@ -1,0 +1,247 @@
+/** Weather Controls styles, emitted in the same order as the original map stylesheet. */
+@mixin styles {
+  .weather-controls {
+    position: absolute;
+    left: 88px;
+    bottom: 20px;
+    z-index: 110;
+    width: min(370px, calc(100% - 40px));
+    box-sizing: border-box;
+    max-height: min(550px, calc(100dvh - 120px));
+    overflow-y: auto;
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid rgba(84, 216, 255, 0.4);
+    border-radius: 12px;
+    background: rgba(6, 24, 42, 0.97);
+    color: #eaf6ff;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38);
+    font:
+      12px 'Segoe UI',
+      Arial,
+      sans-serif;
+    animation: cameraTourOpen 0.2s ease-out;
+  }
+  .weather-data-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .weather-data-line > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .weather-data-line strong {
+    font-size: 24px;
+  }
+  .weather-data-line span {
+    color: #a7c8d9;
+    font-size: 11px;
+  }
+  .weather-api-badge {
+    border: 1px solid #277c71;
+    border-radius: 6px;
+    color: #a0edd1 !important;
+    padding: 5px;
+    font-size: 9px !important;
+  }
+  .weather-label {
+    margin: 0;
+    color: #aecada;
+    font-size: 11px;
+  }
+  .weather-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .weather-mode-grid button {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(84, 216, 255, 0.24);
+    border-radius: 8px;
+    padding: 9px 1px;
+    background: #0b293c;
+    color: #d0e8f2;
+    font: inherit;
+    font-size: 21px;
+    cursor: pointer;
+  }
+  .weather-mode-grid button span {
+    font-size: 10px;
+  }
+  .weather-mode-grid button:hover,
+  .weather-mode-grid button.selected {
+    border-color: #52d9ff;
+    background: #135d80;
+  }
+  .weather-mode-grid button:focus-visible {
+    outline: 2px solid #80e8ff;
+    outline-offset: 2px;
+  }
+  .weather-notice,
+  .weather-active {
+    margin: 0;
+    padding: 10px;
+    line-height: 1.6;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+  .weather-notice {
+    color: #f8d5a4;
+    background: rgba(157, 107, 32, 0.12);
+    border: 1px solid rgba(229, 161, 64, 0.24);
+  }
+  .weather-active {
+    color: #a8f1d2;
+    background: rgba(23, 152, 105, 0.11);
+    border: 1px solid rgba(49, 210, 144, 0.2);
+  }
+  .weather-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid rgba(84, 216, 255, 0.2);
+    padding-top: 10px;
+  }
+  .weather-panel-footer span {
+    font-size: 9px;
+    color: #8dacbc;
+    line-height: 1.5;
+  }
+  .weather-panel-footer .tour-button {
+    flex-shrink: 0;
+  }
+  @media (max-width: 700px) {
+    .weather-controls {
+      left: 68px;
+      bottom: 12px;
+      width: min(370px, calc(100% - 80px));
+      padding: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .weather-controls {
+      animation: none;
+    }
+  }
+
+  /* Explicitly labeled 2D preview for existing ArcGIS Local Scene. */
+  .weather-2d-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .weather-2d-rain {
+    background-image: repeating-linear-gradient(
+      104deg,
+      rgba(190, 225, 255, 0) 0,
+      rgba(190, 225, 255, 0) 18px,
+      rgba(190, 225, 255, 0.22) 19px,
+      rgba(190, 225, 255, 0) 21px,
+      rgba(190, 225, 255, 0) 38px
+    );
+    background-size: 220px 300px;
+    animation: qtscRainPreview 0.55s linear infinite;
+    box-shadow: inset 0 0 140px rgba(19, 45, 67, 0.3);
+  }
+  .weather-2d-cloudy {
+    background: rgba(40, 64, 85, 0.16);
+  }
+  .weather-2d-fog {
+    background: linear-gradient(
+      180deg,
+      rgba(216, 235, 242, 0.15),
+      rgba(216, 235, 242, 0.45),
+      rgba(216, 235, 242, 0.22)
+    );
+  }
+  .weather-2d-label {
+    position: absolute;
+    z-index: 2;
+    right: 18px;
+    bottom: 24px;
+    pointer-events: none;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: rgba(5, 23, 40, 0.82);
+    color: #d0ebfa;
+    font:
+      9px 'Segoe UI',
+      Arial,
+      sans-serif;
+    letter-spacing: 0.4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .weather-2d-rain {
+      animation: none;
+    }
+  }
+
+  /* =========================================
+   SUNNY SCENE BADGE
+========================================= */
+  .sunny-scene-badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 92;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 214, 92, 0.55);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(20, 33, 51, 0.92), rgba(10, 22, 37, 0.96));
+    color: #fff4c2;
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.25),
+      0 0 20px rgba(255, 208, 72, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    pointer-events: none;
+  }
+
+  .sunny-scene-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 226, 112, 1),
+      rgba(255, 183, 0, 0.88) 60%,
+      rgba(255, 145, 0, 0.72) 100%
+    );
+    color: #523300;
+    font-size: 19px;
+    box-shadow: 0 0 18px rgba(255, 200, 63, 0.5);
+  }
+
+  .sunny-scene-copy {
+    display: grid;
+    gap: 2px;
+  }
+
+  .sunny-scene-copy strong {
+    font-size: 11px;
+    letter-spacing: 0.7px;
+  }
+
+  .sunny-scene-copy span {
+    color: rgba(255, 244, 194, 0.86);
+    font-size: 11px;
+  }
+
+
+}

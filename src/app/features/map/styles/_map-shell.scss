@@ -1,0 +1,205 @@
+/** Map Shell styles, emitted in the same order as the original map stylesheet. */
+@mixin styles {
+  .map-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    background: #10283b;
+    will-change: transform;
+  }
+
+  .map-container,
+  .map-container * {
+    box-sizing: border-box;
+  }
+
+  /*
+ * Sunny brightness adjustment is purely visual (Canvas color grading).
+ * SunLighting still computes real shadows beneath this filter.
+ * Increase/decrease 1.16 as needed, e.g. 1.10 or 1.22.
+ */
+  .map-container.sunny-brighter {
+    filter: brightness(1.16) saturate(1.06);
+  }
+
+  /* =========================================
+   CIRCULAR FLOATING QUICK ACTIONS
+   A single launcher with 3 circular icons stacked above it.
+========================================= */
+  .quick-actions-hub {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    overflow: visible;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  .quick-actions-toggle,
+  .camera-tour-toggle,
+  .weather-toggle,
+  .traffic-toggle,
+  .flood-scenario-toggle,
+  .fire-camera-toggle {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid rgba(84, 216, 255, 0.68);
+    border-radius: 50%;
+    background: rgba(6, 30, 49, 0.96);
+    color: #72ddff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    cursor: pointer;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .quick-actions-toggle {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    z-index: 2;
+  }
+
+  .camera-tour-toggle,
+  .weather-toggle,
+  .traffic-toggle,
+  .flood-scenario-toggle,
+  .fire-camera-toggle {
+    width: 46px;
+    height: 46px;
+  }
+
+  .quick-actions-toggle:hover,
+  .quick-actions-toggle.is-open,
+  .camera-tour-toggle:hover,
+  .weather-toggle:hover,
+  .traffic-toggle:hover,
+  .camera-tour-toggle.active,
+  .weather-toggle.active,
+  .traffic-toggle.active,
+  .fire-camera-toggle:hover,
+  .fire-camera-toggle.active,
+  .flood-scenario-toggle:hover,
+  .flood-scenario-toggle.active {
+    background: rgba(18, 106, 137, 0.98);
+    border-color: #54d8ff;
+    color: #fff;
+  }
+
+  .quick-actions-toggle:focus-visible,
+  .camera-tour-toggle:focus-visible,
+  .weather-toggle:focus-visible,
+  .traffic-toggle:focus-visible,
+  .flood-scenario-toggle:focus-visible,
+  .fire-camera-toggle:focus-visible {
+    outline: 2px solid #80e8ff;
+    outline-offset: 3px;
+  }
+
+  .action-icon {
+    display: block;
+    width: 23px;
+    height: 23px;
+  }
+
+  .hamburger-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hamburger-lines span {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 3px;
+    background: #eafaff;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .quick-actions-toggle.is-open .hamburger-lines span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .quick-actions-toggle.is-open .hamburger-lines span:nth-child(2) {
+    opacity: 0;
+  }
+  .quick-actions-toggle.is-open .hamburger-lines span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .quick-actions-menu {
+    position: absolute;
+    left: 3px;
+    bottom: calc(100% + 10px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 46px;
+    overflow: visible;
+    animation: quickMenuOpen 0.2s ease-out;
+  }
+
+  .quick-action-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+  }
+
+  /* Tooltips appear to the right (as in compact GIS map controls). */
+  .quick-tooltip {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    z-index: 120;
+    transform: translate(-4px, -50%);
+    padding: 7px 10px;
+    border: 1px solid rgba(84, 216, 255, 0.35);
+    border-radius: 7px;
+    background: rgba(7, 23, 36, 0.97);
+    color: #eafaff;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0.18s ease;
+  }
+
+  .quick-actions-toggle:hover .quick-tooltip,
+  .quick-actions-toggle:focus-visible .quick-tooltip,
+  .quick-action-item:hover > .quick-tooltip,
+  .quick-action-item:focus-within > .quick-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+
+
+}

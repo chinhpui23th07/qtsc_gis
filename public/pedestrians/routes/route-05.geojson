@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "qtsc-traffic-route",
+        "units": "WGS84"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.628856751084,
+            10.853902479726138
+          ],
+          [
+            106.62858155655265,
+            10.85377931362435
+          ]
+        ]
+      }
+    }
+  ]
+}

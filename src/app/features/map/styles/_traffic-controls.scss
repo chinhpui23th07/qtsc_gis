@@ -1,0 +1,102 @@
+/** Traffic Controls styles, emitted in the same order as the original map stylesheet. */
+@mixin styles {
+  /* Traffic shares the Camera Tour panel and circular menu design. */
+  .traffic-controls {
+    gap: 12px;
+  }
+  .traffic-controls .tour-status {
+    line-height: 1.5;
+  }
+  .traffic-controls .tour-status span {
+    flex: 1;
+  }
+  .traffic-controls .tour-status strong {
+    text-transform: uppercase;
+    color: #70dcff;
+    font-size: 10px;
+  }
+  .traffic-setting {
+    display: grid;
+    gap: 7px;
+  }
+  .traffic-setting label {
+    display: flex;
+    justify-content: space-between;
+    color: #c2e3f1;
+  }
+  .traffic-setting label strong {
+    color: #77e0ff;
+  }
+  .traffic-setting input[type='range'] {
+    display: block;
+    width: 100%;
+    accent-color: #50d7fa;
+    cursor: pointer;
+  }
+  .traffic-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #c5e7f6;
+    font-size: 11px;
+  }
+  .traffic-check input {
+    accent-color: #50d7fa;
+  }
+  .traffic-note {
+    margin: 0;
+    color: #89aebf;
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .traffic-note code {
+    color: #a6dfff;
+  }
+
+  /* Route distance and ETA automatically refresh after GeoJSON import or speed changes. */
+  .traffic-route-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .traffic-metric {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid rgba(102, 200, 230, 0.3);
+    border-radius: 10px;
+    background: rgba(7, 30, 47, 0.58);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .traffic-metric-label {
+    color: #b4d5e5;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .traffic-metric-value {
+    color: #f6fcff;
+    font-size: 18px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .traffic-metric-value small {
+    color: #b7e9f8;
+    font-size: 11px;
+  }
+  .traffic-metric-detail {
+    color: #8fb6cb;
+    font-size: 10px;
+  }
+  .traffic-route-breakdown {
+    display: grid;
+    gap: 5px;
+    color: #bedbea;
+    font-size: 11px;
+  }
+  .traffic-route-breakdown > strong {
+    color: #e4f4fc;
+  }
+
+}

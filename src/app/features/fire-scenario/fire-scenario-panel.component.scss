@@ -1,0 +1,72 @@
+.scenario {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 150, 60, 0.25);
+  font-size: 12px;
+}
+
+.scenario-truck {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.scenario-truck strong {
+  color: #ff8c1f;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-note,
+.scenario-hint {
+  margin: 0 0 6px;
+  opacity: 0.8;
+}
+
+.scenario-hint {
+  color: #ffd27a;
+}
+
+.scenario-events {
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.scenario-events li {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0;
+  opacity: 0.45;
+}
+
+.scenario-events li.past {
+  opacity: 1;
+}
+
+.scenario-tick {
+  width: 10px;
+  color: #6fe08a;
+}
+
+.scenario-time {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.scenario-assumed {
+  margin-top: 6px;
+  opacity: 0.8;
+}
+
+.scenario-assumed summary {
+  cursor: pointer;
+}
+
+.scenario-assumed ul {
+  max-height: 140px;
+  margin: 4px 0 0;
+  padding-left: 16px;
+  overflow-y: auto;
+}

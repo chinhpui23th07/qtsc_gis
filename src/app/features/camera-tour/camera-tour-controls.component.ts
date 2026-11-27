@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { ArcgisFeatureSelectionService } from '@core/arcgis/services/arcgis-feature-selection.service';
 import { CameraTourRouteService } from './services/camera-tour-route.service';
 import { CameraTourService } from './services/camera-tour.service';
@@ -31,20 +38,23 @@ export class CameraTourControlsComponent {
     this.closed.emit();
   }
 
-  startTour(): void {
-    if (
-      this.loading ||
-      this.tourStatus() === 'preparing' ||
-      this.tourStatus() === 'running'
-    ) {
+  private pendingImport: Promise<void> = Promise.resolve();
+  private startGeneration = 0;
+
+  async startTour(): Promise<void> {
+    if (this.loading || this.tourStatus() === 'preparing' || this.tourStatus() === 'running') {
       return;
     }
 
+    const generation = ++this.startGeneration;
+    await this.pendingImport;
+    if (generation !== this.startGeneration || this.routeEditor.errorMessage()) return;
     this.routeEditor.stopEditing();
-    void this.cameraTour.start();
+    await this.cameraTour.start();
   }
 
   stopTour(): void {
+    this.startGeneration++;
     this.cameraTour.stop();
   }
 
@@ -89,8 +99,9 @@ export class CameraTourControlsComponent {
     target.value = '';
 
     if (file) {
-      void this.routeEditor.importRouteFile(file);
+      this.startGeneration++;
+      this.cameraTour.stop();
+      this.pendingImport = this.routeEditor.importRouteFile(file);
     }
   }
-
 }

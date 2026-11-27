@@ -41,7 +41,7 @@ export class WeatherVisualizationService {
     this.view = view;
 
     // Lighting works in both Global Scene and Local Scene.
-    view.environment.atmosphereEnabled = true;
+    view.environment.atmosphereEnabled = view.qualityProfile !== 'low';
     this.updateSupport();
     this.apply(this.mode(), this.weather.snapshot());
 
@@ -99,7 +99,7 @@ export class WeatherVisualizationService {
       view.environment.lighting = {
         type: 'sun',
         date: this.resolveLightingDate(sceneMode, snapshot),
-        directShadowsEnabled: sceneMode === 'sunny',
+        directShadowsEnabled: sceneMode === 'sunny' && view.qualityProfile !== 'low',
       };
 
       // 2) Native weather is only available in Global Scene.

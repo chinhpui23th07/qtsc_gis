@@ -1,5 +1,8 @@
 <div class="digital-twin">
-  <app-map-view></app-map-view>
+  <app-map-view
+    (scenarioStarted)="onScenarioStarted()"
+    (scenarioRestored)="onScenarioRestored()"
+  ></app-map-view>
 
   <header class="header">
     <div class="brand">
@@ -17,9 +20,11 @@
     </div>
   </header>
 
-  <app-dashboard [panelsOpen]="panelsOpen()"></app-dashboard>
+  <app-dashboard [panelsOpen]="panelsOpen()" [scenarioActive]="scenarioActive()"></app-dashboard>
   <app-feature-details [panelsOpen]="panelsOpen()"></app-feature-details>
   <app-layer-manager></app-layer-manager>
 
-  <div class="mock-note">DEMO · Weather: Open-Meteo model · Campus operations and AQI: simulated</div>
+  <div class="mock-note">
+    DEMO · Weather: Open-Meteo model · Campus operations and AQI: simulated
+  </div>
 </div>

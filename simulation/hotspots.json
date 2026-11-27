@@ -1,0 +1,19 @@
+{
+  "reason": "Demo: the long one-lane straight of Duong so 2 (R022-1-6-f) towards the QTSC1 roundabout gets a steady stream of drivers without navigation, some stopping to drop people off, so it congests on its own and the suggested route re-plans around it.",
+  "from": [
+    "R022-1-5-f"
+  ],
+  "via": [
+    "R022-1-6-f"
+  ],
+  "every_seconds": 2.0,
+  "max_cars": 30,
+  "drop_off": {
+    "edge": "R022-1-6-f",
+    "share": 0.4,
+    "seconds": [
+      6,
+      12
+    ]
+  }
+}

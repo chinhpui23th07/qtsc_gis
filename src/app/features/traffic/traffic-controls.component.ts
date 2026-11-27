@@ -1,24 +1,33 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, inject } from '@angular/core';
 import { ArcgisFeatureSelectionService } from '@core/arcgis/services/arcgis-feature-selection.service';
+import { ArcgisMapService } from '@core/arcgis/services/arcgis-map.service';
 import { CameraTourService } from '@features/camera-tour/services/camera-tour.service';
 import { CameraTourRouteService } from '@features/camera-tour/services/camera-tour-route.service';
 import { TrafficRouteService } from './services/traffic-route.service';
 import { TrafficSimulationService } from './services/traffic-simulation.service';
+import { LiveTrafficService } from './services/live-traffic.service';
 import { formatTravelDuration } from './utils/travel-time.util';
+import { TrafficJamControlsComponent } from '@features/traffic-jam/traffic-jam-controls.component';
 
 /** Traffic panel interaction only; simulation and route storage remain in services. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-traffic-controls',
   standalone: true,
+  imports: [TrafficJamControlsComponent],
   templateUrl: './traffic-controls.component.html',
 })
 export class TrafficControlsComponent {
   @Input({ required: true }) loading = false;
+  @Input() automaticVehiclesEnabled = false;
   @Output() readonly closed = new EventEmitter<void>();
+  @Output() readonly automaticVehiclesToggled = new EventEmitter<void>();
 
   readonly trafficRoute = inject(TrafficRouteService);
   readonly traffic = inject(TrafficSimulationService);
+  readonly liveTraffic = inject(LiveTrafficService);
+  readonly usingCustomRoute = computed(() => this.trafficRoute.isEditing() || this.traffic.status() !== 'stopped');
+  private readonly map = inject(ArcgisMapService);
   private readonly cameraTour = inject(CameraTourService);
   private readonly routeEditor = inject(CameraTourRouteService);
   private readonly featureSelection = inject(ArcgisFeatureSelectionService);
@@ -39,6 +48,16 @@ export class TrafficControlsComponent {
 
   closeTrafficPanel(): void {
     this.closed.emit();
+  }
+
+  locateAutomaticVehicle(): void {
+    const view = this.map.getView();
+    if (view) void this.liveTraffic.locateVehicle(view);
+  }
+
+  locateCrossing(): void {
+    const view = this.map.getView();
+    if (view) void this.liveTraffic.locateCrossing(view);
   }
 
   async toggleTrafficRouteEditor(): Promise<void> {

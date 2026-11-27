@@ -1,0 +1,279 @@
+{
+ "units": "m",
+ "up": "+Y",
+ "forward": "-Z",
+ "origin": "between feet / main wheels, on ground",
+ "characters": [
+  {
+   "file": "student-backpack.glb",
+   "tris": 2372,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.0,
+   "bind_size_m": {
+    "w": 0.59,
+    "d": 0.46,
+    "h": 1.72
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.49
+  },
+  {
+   "file": "student-hoodie.glb",
+   "tris": 2492,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.0,
+   "bind_size_m": {
+    "w": 0.49,
+    "d": 0.33,
+    "h": 1.6
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.29
+  },
+  {
+   "file": "office-woman.glb",
+   "tris": 2516,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.08,
+   "bind_size_m": {
+    "w": 0.49,
+    "d": 0.34,
+    "h": 1.66
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.13
+  },
+  {
+   "file": "office-man.glb",
+   "tris": 2372,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.0,
+   "bind_size_m": {
+    "w": 0.6,
+    "d": 0.38,
+    "h": 1.76
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.47
+  },
+  {
+   "file": "office-casual.glb",
+   "tris": 2324,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.17,
+   "bind_size_m": {
+    "w": 0.72,
+    "d": 0.38,
+    "h": 1.7
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 0.99
+  },
+  {
+   "file": "technician.glb",
+   "tris": 2576,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.04,
+   "bind_size_m": {
+    "w": 0.6,
+    "d": 0.34,
+    "h": 1.74
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.34
+  },
+  {
+   "file": "delivery-worker.glb",
+   "tris": 2456,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 0.92,
+   "bind_size_m": {
+    "w": 0.55,
+    "d": 0.71,
+    "h": 1.68
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.36
+  },
+  {
+   "file": "security-staff.glb",
+   "tris": 2604,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.08,
+   "bind_size_m": {
+    "w": 0.66,
+    "d": 0.36,
+    "h": 1.8
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.23
+  },
+  {
+   "file": "casual-visitor.glb",
+   "tris": 2348,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.08,
+   "bind_size_m": {
+    "w": 0.58,
+    "d": 0.33,
+    "h": 1.7
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.16
+  },
+  {
+   "file": "jogger.glb",
+   "tris": 2344,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 0.67,
+   "bind_size_m": {
+    "w": 0.57,
+    "d": 0.54,
+    "h": 1.74
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 3.32
+  },
+  {
+   "file": "elderly-woman.glb",
+   "tris": 2516,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.33,
+   "bind_size_m": {
+    "w": 0.53,
+    "d": 0.33,
+    "h": 1.54
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 0.55
+  },
+  {
+   "file": "elderly-man-cane.glb",
+   "tris": 2436,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.67,
+   "bind_size_m": {
+    "w": 0.56,
+    "d": 0.32,
+    "h": 1.64
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 0.44
+  },
+  {
+   "file": "parent.glb",
+   "tris": 2516,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.08,
+   "bind_size_m": {
+    "w": 0.51,
+    "d": 0.35,
+    "h": 1.64
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.12
+  },
+  {
+   "file": "child.glb",
+   "tris": 2552,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 0.83,
+   "bind_size_m": {
+    "w": 0.48,
+    "d": 0.37,
+    "h": 1.39
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.52
+  },
+  {
+   "file": "wheelchair-user.glb",
+   "tris": 2988,
+   "animations": [
+    "Idle",
+    "Roll"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.5,
+   "bind_size_m": {
+    "w": 0.94,
+    "d": 0.72,
+    "h": 1.38
+   },
+   "ground_z": 0.0
+  },
+  {
+   "file": "raincoat-walker.glb",
+   "tris": 2668,
+   "animations": [
+    "Idle",
+    "Walk"
+   ],
+   "fps": 24,
+   "cycle_seconds": 1.0,
+   "bind_size_m": {
+    "w": 0.58,
+    "d": 0.36,
+    "h": 1.7
+   },
+   "ground_z": 0.0,
+   "nominal_speed_mps": 1.47
+  }
+ ]
+}

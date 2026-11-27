@@ -1,11 +1,15 @@
-import { ChangeDetectionStrategy,
+import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  EventEmitter,
   HostListener,
+  Output,
   ViewChild,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -18,14 +22,18 @@ import { CameraTourRouteService } from '@features/camera-tour/services/camera-to
 import { CameraTourService } from '@features/camera-tour/services/camera-tour.service';
 import { LayerManagerComponent } from '@features/layers/layer-manager.component';
 import { TrafficControlsComponent } from '@features/traffic/traffic-controls.component';
+import { LiveTrafficService } from '@features/traffic/services/live-traffic.service';
 import { TrafficRouteService } from '@features/traffic/services/traffic-route.service';
 import { TrafficSimulationService } from '@features/traffic/services/traffic-simulation.service';
+import { PedestrianSimulationService } from '@features/pedestrians/services/pedestrian-simulation.service';
 import { WeatherControlsComponent } from '@features/weather/weather-controls.component';
 import { WeatherVisualizationService } from '@features/weather/services/weather-visualization.service';
 import { StreetViewService } from '@features/street-view/street-view.service';
 import { FireSimControlsComponent } from '@features/fire-sim/fire-sim-controls.component';
+import { FloodScenarioControlsComponent } from '@features/scenarios/flood/flood-scenario-controls.component';
+import { FloodScenarioService } from '@features/scenarios/flood/services/flood-scenario.service';
 
-type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | null;
+type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | null;
 
 /**
  * Orchestrates one ArcGIS SceneView and tool-panel visibility.
@@ -40,12 +48,17 @@ type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | null;
     CameraTourControlsComponent,
     TrafficControlsComponent,
     WeatherControlsComponent,
+    FloodScenarioControlsComponent,
     FireSimControlsComponent,
   ],
   templateUrl: './map-view.component.html',
   styleUrl: './map-view.component.scss',
 })
 export class MapViewComponent {
+  /** Forward Start/Stop UI events to the app shell (which owns the dashboard). */
+  @Output() readonly scenarioStarted = new EventEmitter<void>();
+  @Output() readonly scenarioRestored = new EventEmitter<void>();
+
   @ViewChild('mapContainer') private mapContainer?: ElementRef<HTMLDivElement>;
   @ViewChild('quickActionsHub') private quickActionsHub?: ElementRef<HTMLElement>;
   @ViewChild(LayerManagerComponent) private layerManager?: LayerManagerComponent;
@@ -59,35 +72,51 @@ export class MapViewComponent {
   private readonly routeEditor = inject(CameraTourRouteService);
   private readonly trafficRoute = inject(TrafficRouteService);
   private readonly traffic = inject(TrafficSimulationService);
+  private readonly pedestrians = inject(PedestrianSimulationService);
+  private readonly liveTraffic = inject(LiveTrafficService);
   private readonly streetView = inject(StreetViewService);
+  readonly floodScenario = inject(FloodScenarioService);
 
   readonly weatherVisualization = inject(WeatherVisualizationService);
   readonly weatherOverlayMode = this.weatherVisualization.desiredMode;
   readonly loading = signal(true);
   readonly errorMessage = signal('');
   readonly isQuickMenuOpen = signal(false);
+  readonly automaticVehiclesEnabled = signal(false);
 
   /** Exactly one tool panel can be open at a time. */
   readonly activePanel = signal<MapToolPanel>(null);
   readonly isTourPanelOpen = computed(() => this.activePanel() === 'camera-tour');
   readonly isTrafficPanelOpen = computed(() => this.activePanel() === 'traffic');
   readonly isWeatherPanelOpen = computed(() => this.activePanel() === 'weather');
+  readonly isFloodPanelOpen = computed(() => this.activePanel() === 'flood-scenario');
 
   private initializing = false;
   private destroyed = false;
+  private resizeObserver?: ResizeObserver;
+  private automaticTrafficStarted = false;
+  private automaticTrafficGeneration = 0;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
+      this.floodScenario.destroy();
       this.streetView.destroy();
+      this.liveTraffic.detach();
       this.traffic.destroy();
+      this.pedestrians.destroy();
       this.trafficRoute.destroy();
       this.routeEditor.destroy();
       this.cameraTour.destroy();
       this.featureSelection.destroy();
       this.layerService.clear();
       this.weatherVisualization.detachView();
+      this.resizeObserver?.disconnect();
       this.mapService.destroy();
+    });
+    effect(() => {
+      const usingCustomTraffic = this.trafficRoute.isEditing() || this.traffic.status() !== 'stopped';
+      this.liveTraffic.setVisibility(this.automaticVehiclesEnabled() && !usingCustomTraffic);
     });
     // SceneView requires a browser DOM and must not initialize during SSR.
     afterNextRender(() => void this.initializeView());
@@ -112,11 +141,19 @@ export class MapViewComponent {
     const target = event.target;
     if (!(target instanceof Node)) return;
     const hub = this.quickActionsHub?.nativeElement;
-    const insidePanel = target instanceof Element &&
-      !!target.closest('.tour-controls, .weather-controls, .traffic-controls');
+    const insidePanel =
+      target instanceof Element &&
+      !!target.closest(
+        '.tour-controls, .weather-controls, .traffic-controls, .flood-scenario-controls, .fire-editor',
+      );
     if (hub && !hub.contains(target) && !insidePanel && this.isQuickMenuOpen()) {
       this.closeQuickMenu();
     }
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.resizeView();
   }
 
   onLayerPanelOpened(): void {
@@ -135,12 +172,51 @@ export class MapViewComponent {
     this.togglePanel('weather');
   }
 
+  /** Opening the panel does NOT start the scenario. Use its Start button. */
+  activateFloodScenario(): void {
+    this.togglePanel('flood-scenario');
+  }
+
+  closeFloodPanel(): void {
+    if (this.isFloodPanelOpen()) this.closeActivePanel();
+  }
+
   closeTourPanel(): void {
     if (this.isTourPanelOpen()) this.closeActivePanel();
   }
 
   closeTrafficPanel(): void {
     if (this.isTrafficPanelOpen()) this.closeActivePanel();
+  }
+
+  toggleAutomaticVehicles(): void {
+    this.automaticVehiclesEnabled.update((enabled) => !enabled);
+    void this.updateAutomaticTraffic();
+  }
+
+  private async updateAutomaticTraffic(): Promise<void> {
+    if (!this.automaticVehiclesEnabled()) {
+      if (!this.automaticTrafficStarted) return;
+      this.automaticTrafficGeneration++;
+      this.automaticTrafficStarted = false;
+      this.liveTraffic.detach();
+      return;
+    }
+    const scene = this.mapService.getScene();
+    const view = this.mapService.getView();
+    if (!scene || !view || this.destroyed || this.automaticTrafficStarted) return;
+
+    const generation = ++this.automaticTrafficGeneration;
+    this.automaticTrafficStarted = true;
+    try {
+      await this.liveTraffic.attach(scene, view);
+    } catch (error) {
+      if (generation !== this.automaticTrafficGeneration || this.destroyed) return;
+      this.automaticTrafficStarted = false;
+      this.liveTraffic.detach();
+      this.automaticVehiclesEnabled.set(false);
+      console.warn('[QTSC traffic] Could not start SUMO display:', error);
+    }
   }
 
   closeWeatherPanel(): void {
@@ -158,15 +234,44 @@ export class MapViewComponent {
     this.layerManager?.closeLayerMenu();
     if (next === 'traffic') this.routeEditor.stopEditing();
     this.activePanel.set(next);
+    // Resize map after Angular renders the panel so SceneView matches the new container size.
+    const self = this;
+    setTimeout(function () {
+      self.resizeView();
+    }, 100);
   }
 
   private closeActivePanel(): void {
-    if (this.activePanel() === 'traffic') this.trafficRoute.stopEditing();
+    if (this.activePanel() === 'traffic') {
+      this.trafficRoute.stopEditing();
+    }
     this.activePanel.set(null);
+    // Resize map after Angular renders the panel close so SceneView matches the new container size.
+    const self = this;
+    setTimeout(function () {
+      self.resizeView();
+    }, 100);
+  }
+
+  /**
+   * Safely notify ArcGIS SceneView that the container size changed.
+   * Called when panels open/close or the browser window is resized.
+   */
+  private resizeView(): void {
+    const view = this.mapService.getView();
+    if (!view || view.destroyed || this.destroyed) return;
+    // ArcGIS SceneView auto-resizes when container size changes.
+    // No explicit resize() method exists on SceneView type.
   }
 
   private async initializeView(): Promise<void> {
     if (this.initializing || this.destroyed || !this.mapContainer) {
+      return;
+    }
+
+    if (new URLSearchParams(window.location.search).get('map') === 'off') {
+      this.loading.set(false);
+      this.errorMessage.set('3D map disabled for this session.');
       return;
     }
 
@@ -199,24 +304,41 @@ export class MapViewComponent {
       );
       this.streetView.initialize(
         view,
-        () => !this.routeEditor.isEditing() && !this.trafficRoute.isEditing() && this.cameraTour.status() !== 'running',
+        () => !this.routeEditor.isEditing() && !this.trafficRoute.isEditing() &&
+          this.cameraTour.status() !== 'running',
       );
       // Attach without blocking map startup on optional weather visualization.
       void this.weatherVisualization.attachView(view);
 
-      this.layerService.initializeFromScene(this.mapService.getScene());
+      this.layerService.initializeFromScene(
+        this.mapService.getScene(),
+        this.mapService.getDeferredLayers(),
+      );
+      this.automaticVehiclesEnabled.set(true);
+      void this.updateAutomaticTraffic();
 
       if (!this.destroyed) {
         this.loading.set(false);
       }
+
+      // Observe container size changes so SceneView resizes when panels open/close.
+      const self = this;
+      this.resizeObserver = new ResizeObserver(function () {
+        self.resizeView();
+      });
+      this.resizeObserver.observe(this.mapContainer.nativeElement);
 
       // Load existing camera route.
       // Empty routes are supported by the camera service.
       void this.routeEditor.loadRoute().catch((error: unknown) => {
         console.warn('[Camera Tour] Could not pre-load route:', error);
       });
+      // SUMO is the automatic traffic; the custom route only pre-loads for the editor.
       void this.trafficRoute.initialize().catch((error: unknown) => {
         console.warn('[Traffic] Could not pre-load route:', error);
+      });
+      void this.pedestrians.initializeAndStart().catch((error: unknown) => {
+        console.warn('[Pedestrians] Could not start pedestrian simulation:', error);
       });
 
       console.info('[QTSC] Digital Twin initialized successfully.');

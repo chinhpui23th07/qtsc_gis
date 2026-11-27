@@ -68,7 +68,8 @@
         <button
           type="button"
           class="layer-toggle-all"
-          [attr.aria-label]="allLayersVisible() ? 'Hide all map layers' : 'Show all map layers'"
+          [disabled]="!canToggleAll()"
+          [attr.aria-label]="allLayersVisible() ? 'Hide all map layers' : 'Show basic map layers'"
           [attr.aria-pressed]="allLayersVisible()"
           (click)="toggleAllLayers()"
         >
@@ -78,7 +79,7 @@
               HIDE ALL
             } @else {
               <span aria-hidden="true">◎</span>
-              SHOW ALL
+              SHOW BASIC
             }
           </span>
           <span class="layer-toggle-all-count">
