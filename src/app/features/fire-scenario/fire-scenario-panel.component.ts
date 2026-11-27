@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { EvacuationService } from '@features/fire-evacuation/evacuation.service';
 import { FireScenarioService } from './fire-scenario.service';
 
 /** Timeline of the pre-built QTSC1 fire scenario, shown inside the Fire Simulation panel. */
@@ -12,6 +13,7 @@ import { FireScenarioService } from './fire-scenario.service';
 })
 export class FireScenarioPanelComponent {
   readonly scenario = inject(FireScenarioService);
+  readonly evacuation = inject(EvacuationService);
 
   clock(seconds: number): string {
     const s = Math.max(0, Math.ceil(seconds));

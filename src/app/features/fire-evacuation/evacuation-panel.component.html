@@ -1,0 +1,91 @@
+@if (evac.isOpen() && evac.data(); as data) {
+  <section class="evac" aria-label="Evacuation of QTSC1">
+    <div class="evac-header">
+      <h2>EVACUATION · QTSC1</h2>
+      <span class="evac-time">{{ clock(evac.clock()) }}</span>
+      <button type="button" class="evac-close" aria-label="Close evacuation" (click)="evac.close()">✕</button>
+    </div>
+
+    @if (evac.totals(); as total) {
+      <div class="evac-totals" role="status">
+        <div><strong>{{ total.inside }}</strong> / {{ total.people }}<span>still inside</span></div>
+        <div class="trapped"><strong>{{ total.trapped }}</strong><span>trapped</span></div>
+        <div class="out"><strong>{{ total.out }}</strong><span>out</span></div>
+      </div>
+    }
+
+    <div class="evac-body">
+      <ol class="evac-floors">
+        @for (floor of floorsTopDown(); track floor.id) {
+          @let count = evac.counts()[floor.id];
+          <li>
+            <button type="button" [class.selected]="floor.id === evac.floorId()" (click)="evac.selectFloor(floor.id)">
+              <span class="chip" [style.background]="fireColor(floor.id)"></span>
+              <span class="floor-id">{{ floor.id }}</span>
+              <span class="floor-people">{{ count?.inside ?? 0 }}</span>
+              @if (count?.trapped) {
+                <span class="floor-trapped">⛔ {{ count.trapped }}</span>
+              } @else if (aboveFire(floor.id) && count?.inside) {
+                <span class="floor-warn" title="Above the fire">⚠</span>
+              }
+            </button>
+          </li>
+        }
+      </ol>
+
+      @if (evac.floor(); as floor) {
+        <figure class="evac-plan">
+          <figcaption>{{ floor.label }}</figcaption>
+          <svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="'Floor plan of ' + floor.label">
+            <g transform="scale(1,-1)">
+              @if (tint(); as color) {
+                <rect [attr.x]="box().x0" [attr.y]="box().y0" [attr.width]="box().x1 - box().x0" [attr.height]="box().y1 - box().y0"
+                  [attr.fill]="color[0]" [attr.fill-opacity]="color[1] * 0.45" />
+              }
+              @for (s of floor.walls; track $index) {
+                <line class="wall" [attr.x1]="s[0]" [attr.y1]="s[1]" [attr.x2]="s[2]" [attr.y2]="s[3]" />
+              }
+              @for (s of floor.outline; track $index) {
+                <line class="outline" [attr.x1]="s[0]" [attr.y1]="s[1]" [attr.x2]="s[2]" [attr.y2]="s[3]" />
+              }
+              @for (core of floor.cores; track core.id + $index) {
+                <rect [attr.x]="core.bbox[0]" [attr.y]="core.bbox[1]" [attr.width]="core.bbox[2] - core.bbox[0]"
+                  [attr.height]="core.bbox[3] - core.bbox[1]" [attr.fill]="stairColor(core.id)" fill-opacity="0.85" />
+              }
+              @for (exit of floor.exits ?? []; track exit.id) {
+                <circle class="exit" [attr.cx]="exit.x" [attr.cy]="exit.y" r="1" />
+              }
+              @for (dot of evac.dots(); track $index) {
+                <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="0.45" [attr.fill]="dotColor(dot.state)" />
+              }
+              <line class="north" [attr.x1]="north().x" [attr.y1]="north().y" [attr.x2]="north().x2" [attr.y2]="north().y2" />
+            </g>
+            <text class="north-label" [attr.x]="north().x2" [attr.y]="-north().y2 - 0.8">N</text>
+            @for (core of floor.cores; track core.id + $index) {
+              @if (core.id !== 'LIFT') {
+                <text class="stair-label" [attr.x]="(core.bbox[0] + core.bbox[2]) / 2" [attr.y]="-core.bbox[3] - 0.8">Stair {{ core.id }}</text>
+              }
+            }
+          </svg>
+        </figure>
+      }
+    </div>
+
+    <ul class="evac-legend">
+      <li><span class="key" style="background: #3bb273"></span>stair safe</li>
+      <li><span class="key" style="background: #a14b4b"></span>stair smoke-logged</li>
+      <li><span class="dot" style="background: #ffffff"></span>not moving yet</li>
+      <li><span class="dot" style="background: #4fc3f7"></span>going to a stair</li>
+      <li><span class="dot" style="background: #ff5252"></span>trapped, waiting for rescue</li>
+    </ul>
+
+    <details class="evac-assumed">
+      <summary>Assumed values (estimated occupancy, not real data)</summary>
+      <ul>
+        @for (item of data.meta.assumptions; track item.key) {
+          <li><strong>{{ item.key }}</strong> {{ item.value }} {{ item.unit }} — {{ item.note }}</li>
+        }
+      </ul>
+    </details>
+  </section>
+}

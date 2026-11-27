@@ -7,7 +7,7 @@ import { QTSC1_BASE_Z } from '@features/fire-sim/services/fire-sim.service';
 import type { FireScenario, FloorState } from './fire-scenario.model';
 import { isBurning } from './fire-scenario.util';
 
-const COLORS: Partial<Record<FloorState, [hex: string, alpha: number]>> = {
+export const FLOOR_COLORS: Partial<Record<FloorState, [hex: string, alpha: number]>> = {
   smoke: ['#8a8f98', 0.35],
   ignited: ['#ffb347', 0.45],
   developed: ['#ff7a1a', 0.55],
@@ -99,7 +99,7 @@ export class FloorOverlay {
     const level = Math.round(((wave + 1) / 2) * (PULSE_LEVELS - 1));
     for (const [id, item] of this.graphics) {
       const state = this.states[id] ?? 'normal';
-      const color = COLORS[state];
+      const color = FLOOR_COLORS[state];
       item.graphic.visible = !!color;
       if (!color) continue;
       const symbol = this.symbol(state, item.height, isBurning(state) ? level : -1);
@@ -112,7 +112,7 @@ export class FloorOverlay {
     const key = `${state}:${height}:${level}`;
     let symbol = this.symbols.get(key);
     if (!symbol) {
-      const [hex, alpha] = COLORS[state]!;
+      const [hex, alpha] = FLOOR_COLORS[state]!;
       const offset = level < 0 ? 0 : (level / (PULSE_LEVELS - 1) - 0.5) * 2 * PULSE_AMPLITUDE;
       symbol = new this.SymbolClass({
         symbolLayers: [{ type: 'extrude', size: height, material: { color: [...rgb(hex), alpha + offset] } }],

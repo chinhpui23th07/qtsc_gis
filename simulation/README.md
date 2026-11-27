@@ -60,7 +60,7 @@ Tạo lại (chạy từ thư mục web, theo thứ tự):
 ```sh
 python3 simulation/record_fire_scenario.py     # ghi SUMO (seed cố định) -> public/fire-sim/qtsc1-fire-traffic.json, simulation/fire_truck_run.json
 python3 simulation/build_fire_scenario.py      # mô hình lửa lan + mốc thời gian -> public/fire-sim/qtsc1-fire-scenario.json
-python3 simulation/make_fire_truck_lights.py   # public/models/vehicles/fire-truck-lights.glb (đèn sáng, để chớp)
+python3 simulation/make_fire_truck_lights.py   # public/models/vehicles/fire-truck-lightbar.glb (thanh đèn sáng, vẽ chồng lên xe để chớp)
 python3 -m unittest discover -s simulation -p 'test_*.py'
 ```
 
@@ -68,3 +68,16 @@ python3 -m unittest discover -s simulation -p 'test_*.py'
 - Mô hình lửa lan (`simulation/fire_spread.py`) là quy tắc, mọi con số đều là giả định (tải cháy Eurocode, hệ số tăng trưởng t² NFPA, độ trễ lan tầng) và được liệt kê trong mục "Assumed values" trên web. `build_fire_scenario.py` báo lỗi nếu lúc xe tới không đúng kết quả mong muốn (F03 cháy toàn bộ, F04–F05 đang cháy, giếng trời có khói).
 - Xe cứu hỏa là model `blender/fire_truck/Vietnam_Fire_Truck_AAA.glb` (bản copy `public/models/vehicles/fire-truck.glb`), có thiết bị còi đèn SUMO (bluelight) và vẫn tuân `avoid_roads.json`.
 - Nếu đường thường đi từ cổng không qua đoạn kẹt Đường số 2 thì không có dòng "đi vòng" (hiện tại: không qua).
+
+## Sơ tán QTSC1 (phần 2)
+
+Khi kịch bản cháy đang chạy, bấm vào tòa QTSC1 (hoặc nút **Evacuation** trong bảng sự kiện) để mở bảng **Evacuation · QTSC1**: số người còn trong tòa / đã ra / đang kẹt, danh sách tầng (màu theo trạng thái cháy, số người, ⚠ tầng trên đám cháy, ⛔ số người kẹt) và mặt bằng tầng đang chọn với người di chuyển về cầu thang, cầu thang xanh (an toàn) hoặc đỏ (có khói). Mọi thứ theo đồng hồ Fire Simulation.
+
+Tạo lại sau khi chạy `build_fire_scenario.py`:
+
+```sh
+python3 simulation/build_evacuation.py   # -> public/fire-sim/qtsc1-evacuation.json
+```
+
+- Mặt bằng cắt từ model QTSC1 (`floor_plans.py`, cao 1,2 m trên sàn): đường bao, tường, cầu thang tây/đông ở hai góc, thang máy ở giữa, cửa ra tầng 1. Người chỉ được đặt trên mặt sàn của model.
+- Mô hình sơ tán (`evacuation.py`) là quy tắc, mọi số là giả định (hiện trong mục "Assumed values"): mật độ văn phòng 10 m²/người (tổng khoảng 1.370 người), báo động giây 60, thời gian phản ứng theo tầng, đi bộ 1,2 m/s, mỗi chiếu nghỉ cầu thang cho qua 1,3 người/giây và chia lượt đều giữa người từ trên xuống và người ở cửa tầng, khói vào cầu thang gần đám cháy 120 s và cầu thang kia 300 s sau khi F03 cháy toàn bộ. Người còn ở tầng khi tầng bắt lửa (riêng F03: khi cháy toàn bộ) là "kẹt"; lính cứu hỏa đưa ra mỗi 20 s từ lúc chữa cháy, phần còn lại tự xuống khi lửa tắt. Không tính thương vong.

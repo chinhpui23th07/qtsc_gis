@@ -1,0 +1,212 @@
+:host {
+  position: absolute;
+  top: 80px;
+  left: 20px;
+  z-index: 110;
+  font: 12px 'Segoe UI', Arial, sans-serif;
+  color: #eaf6ff;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.evac {
+  display: grid;
+  gap: 10px;
+  width: min(620px, calc(100vw - 440px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 150, 60, 0.45);
+  border-radius: 12px;
+  background: rgba(6, 24, 42, 0.97);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38);
+}
+
+.evac-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evac-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.evac-time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.evac-close {
+  border: 0;
+  background: transparent;
+}
+
+.evac-totals {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.evac-totals div {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(84, 216, 255, 0.08);
+}
+
+.evac-totals strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.evac-totals span {
+  display: block;
+  opacity: 0.7;
+}
+
+.evac-totals .trapped strong {
+  color: #ff5252;
+}
+
+.evac-totals .out strong {
+  color: #6fe08a;
+}
+
+.evac-body {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px;
+}
+
+.evac-floors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evac-floors button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+
+.evac-floors button.selected {
+  border-color: #ff8c1f;
+  background: rgba(255, 140, 31, 0.15);
+}
+
+.chip {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+
+.floor-id {
+  width: 28px;
+}
+
+.floor-people {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.floor-trapped {
+  color: #ff5252;
+}
+
+.floor-warn {
+  color: #ffd27a;
+}
+
+.evac-plan {
+  margin: 0;
+}
+
+.evac-plan figcaption {
+  margin-bottom: 4px;
+  opacity: 0.8;
+}
+
+.evac-plan svg {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.wall {
+  stroke: rgba(234, 246, 255, 0.35);
+  stroke-width: 0.15;
+}
+
+.outline {
+  stroke: #eaf6ff;
+  stroke-width: 0.35;
+}
+
+.exit {
+  fill: none;
+  stroke: #6fe08a;
+  stroke-width: 0.3;
+}
+
+.north {
+  stroke: #ff8c1f;
+  stroke-width: 0.3;
+}
+
+.north-label,
+.stair-label {
+  fill: #eaf6ff;
+  font-size: 1.6px;
+  text-anchor: middle;
+}
+
+.evac-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0.85;
+}
+
+.evac-legend .key,
+.evac-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.evac-legend .dot {
+  border-radius: 50%;
+}
+
+.evac-assumed summary {
+  cursor: pointer;
+}
+
+.evac-assumed ul {
+  max-height: 140px;
+  margin: 4px 0 0;
+  padding-left: 16px;
+  overflow-y: auto;
+}

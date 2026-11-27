@@ -24,7 +24,7 @@ WARMUP = 180.0
 MAX_VEHICLES = 48
 MEAN_DEPARTURE_GAP = 3.4
 TYPES = {"compact": 4.1, "sedan": 4.55, "suv": 4.75}
-LENGTHS = {**TYPES, "fire_truck": 10.3}  # TYPES keys also drive rng.choices weights
+LENGTHS = {**TYPES, "fire_truck": 7.94}  # TYPES keys also drive rng.choices weights
 
 
 def load_sumo():

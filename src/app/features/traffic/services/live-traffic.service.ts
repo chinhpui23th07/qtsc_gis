@@ -14,12 +14,16 @@ const SUMO_VEHICLE_LENGTHS: Readonly<Record<string, number>> = {
   sedan: 4.55,
   suv: 4.75,
 };
-/** Fire truck of the fire scenario: always the full-detail model (one instance); its glTF faces +Z, the QTSC set -Z. */
-const FIRE_TRUCK_MODELS: Readonly<Record<string, string>> = {
-  fire_truck: 'models/vehicles/fire-truck.glb',
-  fire_truck_lit: 'models/vehicles/fire-truck-lights.glb',
+/**
+ * Fire truck of the fire scenario: always the full-detail model (one instance); its glTF faces +Z, the QTSC
+ * set -Z. Lit = the same truck plus a small glowing light bar layer (same bounding box), so flashing never
+ * loads a second truck.
+ */
+const FIRE_TRUCK_LAYERS: Readonly<Record<string, readonly string[]>> = {
+  fire_truck: ['models/vehicles/fire-truck.glb'],
+  fire_truck_lit: ['models/vehicles/fire-truck.glb', 'models/vehicles/fire-truck-lightbar.glb'],
 };
-const FIRE_TRUCK_LENGTH = 10.3;
+const FIRE_TRUCK_LENGTH = 7.94;
 
 @Injectable({ providedIn: 'root' })
 export class LiveTrafficService {
@@ -79,19 +83,19 @@ export class LiveTrafficService {
       // Headings already only refreshed every 5°, so rounding to 5° steps looks the same.
       const symbols = new Map<string, NonNullable<Graphic['symbol']>>();
       return this.renderStream(view, layer, infrastructure, stream, (id, kind, heading) => {
-        const truck = FIRE_TRUCK_MODELS[kind];
+        const truck = FIRE_TRUCK_LAYERS[kind];
         const model = !truck && this.detailedVehicles() ? qtscModelFor(kind, id) : null;
         const step = Math.round(heading / HEADING_REFRESH_THRESHOLD_DEGREES) % (360 / HEADING_REFRESH_THRESHOLD_DEGREES);
-        const key = `${truck ?? model ?? `lite-${kind}`}:${step}`;
+        const key = `${truck ? kind : model ?? `lite-${kind}`}:${step}`;
         let symbol = symbols.get(key);
         if (!symbol && truck) {
           symbol = new PointSymbol3D({
-            symbolLayers: [new ObjectSymbol3DLayer({
-              resource: { href: new URL(truck, document.baseURI).href },
+            symbolLayers: truck.map((href) => new ObjectSymbol3DLayer({
+              resource: { href: new URL(href, document.baseURI).href },
               depth: FIRE_TRUCK_LENGTH,
               anchor: 'bottom',
               heading: step * HEADING_REFRESH_THRESHOLD_DEGREES + 180,
-            })],
+            })),
           });
           symbols.set(key, symbol);
         }

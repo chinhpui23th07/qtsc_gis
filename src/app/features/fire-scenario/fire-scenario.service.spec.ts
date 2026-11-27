@@ -135,6 +135,16 @@ describe('FireScenarioService', () => {
     expect(live.replay).toHaveBeenCalledTimes(3);
   });
 
+  it('updates the floor overlay only when a floor changes state', async () => {
+    await open();
+    const calls = overlay.update.mock.calls.length;
+    fire.time.set(1);
+    TestBed.tick();
+    fire.time.set(2);
+    TestBed.tick();
+    expect(overlay.update.mock.calls.length).toBe(calls);
+  });
+
   it('asks to turn on SUMO vehicles when the traffic layer is not attached', async () => {
     live.attached.set(false);
     await open();

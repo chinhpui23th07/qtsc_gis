@@ -141,10 +141,11 @@ describe('LiveTrafficService visibility', () => {
     drawFrame(3000);
     const on = vehicles.graphics.getItemAt(0)!.symbol;
     expect(on).not.toBe(off);
-    const href = (symbol: unknown) => (symbol as { symbolLayers: { getItemAt(i: number): { resource: { href: string } } } })
-      .symbolLayers.getItemAt(0).resource.href;
-    expect(href(off)).toContain('models/vehicles/fire-truck.glb');
-    expect(href(on)).toContain('models/vehicles/fire-truck-lights.glb');
+    const hrefs = (symbol: unknown) => (symbol as { symbolLayers: { toArray(): { resource: { href: string }; depth: number }[] } })
+      .symbolLayers.toArray().map((layer) => layer.resource.href.replace(/^.*models\/vehicles\//, ''));
+    // One truck model; the lit symbol only adds the small glowing light bar on top of it.
+    expect(hrefs(off)).toEqual(['fire-truck.glb']);
+    expect(hrefs(on)).toEqual(['fire-truck.glb', 'fire-truck-lightbar.glb']);
     now.mockRestore();
   }, 30_000);
 });

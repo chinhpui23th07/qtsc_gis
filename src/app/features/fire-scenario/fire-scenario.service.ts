@@ -5,7 +5,7 @@ import { ArcgisMapService } from '@core/arcgis/services/arcgis-map.service';
 import { FireSimService } from '@features/fire-sim/services/fire-sim.service';
 import { LiveTrafficService } from '@features/traffic/services/live-traffic.service';
 import type { FireScenario, FloorState, RecordedTraffic } from './fire-scenario.model';
-import { countdown, floorStateAt, parseScenario } from './fire-scenario.util';
+import { countdown, floorStateAt, parseScenario, truckAt } from './fire-scenario.util';
 import type { FloorOverlay } from './floor-overlay';
 import { createReplaySource } from './traffic-replay-source';
 
@@ -24,11 +24,15 @@ export class FireScenarioService {
 
   readonly scenario = signal<FireScenario | null>(null);
   readonly loaded = computed(() => this.scenario() !== null);
-  readonly floors = computed<Record<string, FloorState>>(() => {
-    const scenario = this.scenario();
-    const t = this.fire.time();
-    return scenario ? Object.fromEntries(scenario.floors.map((f) => [f.id, floorStateAt(f, t)])) : {};
-  });
+  readonly floors = computed<Record<string, FloorState>>(
+    () => {
+      const scenario = this.scenario();
+      const t = this.fire.time();
+      return scenario ? Object.fromEntries(scenario.floors.map((f) => [f.id, floorStateAt(f, t)])) : {};
+    },
+    // The clock ticks every frame; only a real state change should reach the overlay.
+    { equal: (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]) },
+  );
   readonly events = computed(() => {
     const t = this.fire.time();
     return (this.scenario()?.events ?? []).map((event) => ({ ...event, past: event.t <= t }));
@@ -38,6 +42,10 @@ export class FireScenarioService {
     return scenario ? countdown(scenario, this.fire.time()) : null;
   });
   readonly trafficHint = computed(() => this.loaded() && !this.live.attached());
+  readonly truckOnMap = computed(() => {
+    const scenario = this.scenario();
+    return !!scenario && this.fire.time() >= scenario.truck.atGateS;
+  });
 
   private overlay?: Pick<FloorOverlay, 'update' | 'destroy'>;
   private replaying = false;
@@ -96,6 +104,14 @@ export class FireScenarioService {
     this.overlay?.destroy();
     this.overlay = undefined;
     this.scenario.set(null);
+  }
+
+  /** Moves the camera to the fire truck at the current scenario time. */
+  async flyToTruck(): Promise<void> {
+    const view = this.map.getView();
+    const truck = this.traffic && truckAt(this.traffic, this.fire.time());
+    if (!view || !truck) return;
+    await view.goTo({ center: [truck[2], truck[3]], scale: 900, tilt: 60 }, { duration: 1500 }).catch(() => undefined);
   }
 
   private setReplay(wanted: boolean): void {

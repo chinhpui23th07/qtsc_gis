@@ -7,6 +7,12 @@
         🚒 Fire truck on scene
       }
     </p>
+    @if (evacuation.available()) {
+      <button type="button" class="scenario-fly" (click)="evacuation.open()">Evacuation</button>
+    }
+    @if (scenario.truckOnMap()) {
+      <button type="button" class="scenario-fly" (click)="scenario.flyToTruck()">Fly to fire truck</button>
+    }
     @if (data.truck.detour) {
       <p class="scenario-note">
         Detour saves {{ clock(data.truck.usualRouteS - data.truck.truckRouteS) }} versus the usual route through the jam

@@ -52,6 +52,8 @@ const LOOP_FADE_S = 10;
 const FLAME_OUT_S = 10;
 const SMOKE_OUT_S = 40;
 const MIN_SMOKE_ALPHA = 4;
+/** `?smoke=off` hides the FDS smoke/flames (to watch the fire scenario on a weak GPU); default stays on. */
+const SMOKE_OFF = typeof location !== 'undefined' && new URLSearchParams(location.search).get('smoke') === 'off';
 const MIN_FLAME_ALPHA = 3;
 
 type Status = 'closed' | 'loading' | 'ready' | 'error';
@@ -290,7 +292,7 @@ export class FireSimService {
   private render(): void {
     const data = this.data;
     const layer = this.layer;
-    if (!data || !layer || !this.GraphicClass || !this.PointClass) return;
+    if (!data || !layer || !this.GraphicClass || !this.PointClass || SMOKE_OFF) return;
     const t = this.time();
     const end = this.duration();
     const flameFade = fadeOut(t, this.extinguishedAt(), FLAME_OUT_S);

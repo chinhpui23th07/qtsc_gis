@@ -52,3 +52,4 @@ Thumbs.db
 /backend/tsconfig.build.tsbuildinfo
 /qtsc_gis_digitaltwin-main(1)/
 *.zip
+/.superpowers/

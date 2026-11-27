@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FireScenario, RecordedTraffic, ScenarioFloor } from './fire-scenario.model';
-import { countdown, floorStateAt, parseScenario, signalsAt, trafficAt } from './fire-scenario.util';
+import { countdown, floorStateAt, parseScenario, signalsAt, trafficAt, truckAt } from './fire-scenario.util';
 
 const floor: ScenarioFloor = {
   id: 'F04', label: 'Floor 4', use: 'office', z: [11.5, 14.7], fireLoad: 420,
@@ -61,4 +61,16 @@ describe('countdown', () => {
 describe('parseScenario', () => {
   it('rejects another version', () => expect(() => parseScenario({ version: 2 })).toThrow('Invalid fire scenario'));
   it('rejects a file without floors', () => expect(() => parseScenario({ version: 1, truck: {}, events: [] })).toThrow('Invalid fire scenario'));
+});
+
+describe('truckAt', () => {
+  const withTruck: RecordedTraffic = {
+    ...traffic,
+    snapshots: [
+      { time: 0, vehicles: [['a', 'sedan', 0, 10, 0]], signals: 'Gr' },
+      { time: 1, vehicles: [['fire_truck', 'fire_truck', 106.6, 10.85, 45]], signals: 'Gr' },
+    ],
+  };
+  it('is null before the truck is on the map', () => expect(truckAt(withTruck, 0)).toBeNull());
+  it('finds the truck once it is in the traffic', () => expect(truckAt(withTruck, 1)?.[2]).toBe(106.6));
 });

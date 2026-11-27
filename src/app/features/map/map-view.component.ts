@@ -30,6 +30,7 @@ import { WeatherControlsComponent } from '@features/weather/weather-controls.com
 import { WeatherVisualizationService } from '@features/weather/services/weather-visualization.service';
 import { StreetViewService } from '@features/street-view/street-view.service';
 import { FireSimControlsComponent } from '@features/fire-sim/fire-sim-controls.component';
+import { EvacuationPanelComponent } from '@features/fire-evacuation/evacuation-panel.component';
 import { FloodScenarioControlsComponent } from '@features/scenarios/flood/flood-scenario-controls.component';
 import { FloodScenarioService } from '@features/scenarios/flood/services/flood-scenario.service';
 
@@ -50,6 +51,7 @@ type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | n
     WeatherControlsComponent,
     FloodScenarioControlsComponent,
     FireSimControlsComponent,
+    EvacuationPanelComponent,
   ],
   templateUrl: './map-view.component.html',
   styleUrl: './map-view.component.scss',
@@ -287,6 +289,7 @@ export class MapViewComponent {
       }
 
       await this.mapService.initialize(this.mapContainer.nativeElement);
+      if (new URLSearchParams(window.location.search).has('perf')) void import('@features/diagnostics/perf-probe').then((m) => m.startPerfProbe(this.mapService.getView()!)); // ?perf=1 measurement
 
       if (this.destroyed) {
         return;

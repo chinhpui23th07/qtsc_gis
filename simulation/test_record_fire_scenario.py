@@ -11,7 +11,7 @@ import unittest
 from record_fire_scenario import DOOR_EDGE, GATE_EDGE, JAM_EDGE, RUN_FILE, TRAFFIC_FILE, downsample, pack_signals
 
 HERE = Path(__file__).resolve().parent
-LIGHTS = HERE.parent / 'public/models/vehicles/fire-truck-lights.glb'
+LIGHTBAR = HERE.parent / 'public/models/vehicles/fire-truck-lightbar.glb'
 TRUCK = HERE.parent / 'public/models/vehicles/fire-truck.glb'
 
 
@@ -87,18 +87,26 @@ class RecordedRunTest(unittest.TestCase):
         self.assertEqual(times, list(range(int(times[0]), int(times[0]) + len(times))))
 
 
-@unittest.skipUnless(LIGHTS.exists(), 'run make_fire_truck_lights.py first')
-class LightsGlbTest(unittest.TestCase):
-    def test_lights_glb(self):
-        source_json, source_bin = glb_chunks(TRUCK)
-        lit_json, lit_bin = glb_chunks(LIGHTS)
-        self.assertEqual(lit_bin, source_bin)
-        materials = {m['name']: m for m in lit_json['materials']}
+@unittest.skipUnless(LIGHTBAR.exists(), 'run make_fire_truck_lights.py first')
+class LightbarGlbTest(unittest.TestCase):
+    def test_lightbar_glb(self):
+        from make_fire_truck_lights import read_glb, scene_bounds
+        truck_json, truck_bin = read_glb(TRUCK)
+        bar_json, bar_bin = read_glb(LIGHTBAR)
+        self.assertLess(LIGHTBAR.stat().st_size, 200_000)
+        materials = {m['name']: m for m in bar_json['materials']}
         self.assertEqual(materials['MAT_Light_Red']['emissiveFactor'], [1, 0.05, 0.05])
         self.assertEqual(materials['MAT_Light_Blue']['emissiveFactor'], [0.1, 0.3, 1])
-        for name in ('MAT_Light_Red', 'MAT_Light_Blue'):
-            self.assertEqual(materials[name]['extensions']['KHR_materials_emissive_strength']['emissiveStrength'], 4)
-        self.assertEqual(len(lit_json['materials']), len(source_json['materials']))
+        # Same bounding box as the truck, so ArcGIS sizes and anchors both symbol layers identically.
+        for a, b in zip(scene_bounds(bar_json, bar_bin), scene_bounds(truck_json, truck_bin)):
+            for x, y in zip(a, b):
+                self.assertAlmostEqual(x, y, places=3)
+
+    def test_truck_length_matches_model(self):
+        import live_traffic
+        from make_fire_truck_lights import read_glb, scene_bounds
+        low, high = scene_bounds(*read_glb(TRUCK))
+        self.assertAlmostEqual(live_traffic.LENGTHS['fire_truck'], high[2] - low[2], places=1)
 
 
 if __name__ == '__main__':

@@ -46,6 +46,12 @@ function prepareStartupLayers(scene: WebScene): DeferredSceneLayer[] {
   return deferred;
 }
 
+/** `?quality=medium|high` tries a higher ArcGIS quality profile (more memory before it unloads features); default low. */
+export function urlQualityProfile(search: string): 'low' | 'medium' | 'high' {
+  const value = new URLSearchParams(search).get('quality');
+  return value === 'medium' || value === 'high' ? value : 'low';
+}
+
 @Injectable({ providedIn: 'root' })
 export class ArcgisMapService {
   private view?: SceneView;
@@ -83,7 +89,7 @@ export class ArcgisMapService {
       container,
       map: scene,
       popupEnabled: false,
-      qualityProfile: 'low',
+      qualityProfile: urlQualityProfile(globalThis.location?.search ?? ''),
     });
 
     view.ui.components = [];

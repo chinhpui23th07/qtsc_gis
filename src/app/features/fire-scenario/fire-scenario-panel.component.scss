@@ -70,3 +70,13 @@
   padding-left: 16px;
   overflow-y: auto;
 }
+
+.scenario-fly {
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(84, 216, 255, 0.35);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}

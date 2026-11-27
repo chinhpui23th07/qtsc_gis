@@ -1,7 +1,7 @@
 {
  "seed": 20261127,
  "at_gate_s": 540.2,
- "arrival_s": 683.8,
+ "arrival_s": 683.2,
  "usual_edges": [
   "R072-1-2-f",
   "R073-1-0-f",
@@ -39,6 +39,6 @@
   "R258-1-31-r",
   "R258-1-0-r"
  ],
- "truck_s": 143.6,
+ "truck_s": 143.0,
  "detour": false
 }

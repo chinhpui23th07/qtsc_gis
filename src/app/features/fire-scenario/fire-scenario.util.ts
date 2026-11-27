@@ -60,3 +60,8 @@ export function parseScenario(json: unknown): FireScenario {
   }
   return data as FireScenario;
 }
+
+/** The fire truck at scenario time t, or null while it is not on the map yet. */
+export function truckAt(traffic: RecordedTraffic, t: number): Vehicle | null {
+  return trafficAt(traffic, t).find((v) => v[1] === 'fire_truck') ?? null;
+}
