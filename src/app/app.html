@@ -1,6 +1,7 @@
 <div class="digital-twin">
   <app-map-view
     (scenarioStarted)="onScenarioStarted()"
+    (insightsChanged)="insightsOpen.set($event)"
     (scenarioRestored)="onScenarioRestored()"
   ></app-map-view>
 
@@ -20,7 +21,7 @@
     </div>
   </header>
 
-  <app-dashboard [panelsOpen]="panelsOpen()" [scenarioActive]="scenarioActive()"></app-dashboard>
+  <app-dashboard [panelsOpen]="panelsOpen() && !insightsOpen()" [scenarioActive]="scenarioActive()"></app-dashboard>
   <app-feature-details [panelsOpen]="panelsOpen()"></app-feature-details>
   <app-layer-manager></app-layer-manager>
 

@@ -1,0 +1,130 @@
+<aside aria-labelledby="insights-title">
+  <header>
+    <div><small>QTSC / {{ mode() === 'trees' ? 'TREE PLANNING' : mode() === 'discover' ? 'AREA REVIEW' : 'PROPOSAL REVIEW' }}</small><h2 id="insights-title">Spatial Insights</h2></div>
+    <button type="button" class="ai-toggle" [attr.aria-expanded]="chatOpen()" aria-controls="map-chat"
+      (click)="toggleChat()">{{ chatOpen() ? 'Back to map' : 'Ask AI' }}</button>
+    <button type="button" aria-label="Close Spatial Insights" (click)="closed.emit()">×</button>
+  </header>
+  <div class="row modes" role="group" aria-label="Analysis mode">
+    <button type="button" [attr.aria-pressed]="mode() === 'pole'" (click)="switchMode('pole')">Utility pole</button>
+    <button type="button" [attr.aria-pressed]="mode() === 'discover'" (click)="switchMode('discover')">Discover</button>
+    <button type="button" [attr.aria-pressed]="mode() === 'trees'" (click)="switchMode('trees')">Trees</button>
+  </div>
+  @if (mode() !== 'pole') {
+    <div class="content" [hidden]="chatOpen()">
+      @if (ready() && overlay) {
+        @if (mode() === 'trees') {
+          <app-tree-planning [overlay]="overlay" />
+        } @else {
+          <app-area-discovery [overlay]="overlay" />
+        }
+      } @else {
+        <p aria-live="polite">{{ error() || 'Preparing map tools…' }}</p>
+      }
+    </div>
+  } @else {
+  <div class="content" [hidden]="chatOpen()">
+    <div class="row"><strong>Utility pole</strong>
+      <button class="link" type="button" (click)="reset()">Reset</button>
+    </div>
+    <form (submit)="$event.preventDefault(); analyze()">
+      <input aria-label="Ask about a utility pole" placeholder="Can I install a utility pole here?"
+        maxlength="500" [value]="question()" (input)="question.set($any($event.target).value)" />
+      <button type="submit" class="send" [disabled]="!ready() || busy()" aria-label="Analyze point">→</button>
+    </form>
+    <p>Click the map to place the pole. Click again to move it.</p>
+    <div class="row samples">
+      <span>Try two points 4 m apart</span>
+      @for (sample of examples; track sample.label) {
+        <button type="button" [disabled]="!ready()" (click)="analyze(sample.point, true)"
+          [attr.aria-pressed]="point() === sample.point">Point {{ sample.label }}</button>
+      }
+    </div>
+    @if (point(); as pos) {
+      <div class="location">{{ pos[0].toFixed(6) }}° E · {{ pos[1].toFixed(6) }}° N</div>
+    }
+    <div aria-live="polite">
+      @if (error()) {
+        <p class="error-message">{{ error() }}</p>
+        @if (ready()) { <button type="button" (click)="analyze()">Retry</button> }
+      } @else if (!ready()) {
+        <p>Preparing map tools…</p>
+      } @else if (busy()) {
+        <p>Checking nearby features…</p>
+      } @else if (prompt()) {
+        <p class="notice">{{ prompt() }}</p>
+        @if (confirmAction()) {
+          <button type="button" (click)="question.set(''); analyze()">Evaluate this point</button>
+        }
+      }
+    </div>
+    @if ((result() || clarifyGoal()) && point()) {
+      <div class="row actions">
+        <button type="button" (click)="ask('Why this location?')">Why this location?</button>
+        <button type="button" (click)="ask('Find a better spot nearby.')">Find a better spot</button>
+      </div>
+    }
+    @if (result(); as analysis) {
+      @if (original()?.comparison; as comparison) {
+        <section class="comparison" aria-live="polite">
+          <strong>Nearby search</strong>
+          <p>{{ comparison.message }}</p>
+          @if (comparison.sampled) {
+            <small>{{ comparison.sampled }} samples · {{ comparison.radius_m }} m radius · {{ comparison.step_m }} m grid</small>
+          }
+          @if (comparison.candidate; as candidate) {
+            <div class="row actions">
+              <button type="button" [attr.aria-pressed]="analysis === original()" (click)="compare(false)">Original</button>
+              <button type="button" [attr.aria-pressed]="analysis === candidate" (click)="compare(true)">Alternative</button>
+            </div>
+            <p>Blue circle · Selected &nbsp; <span>Gold diamond · Other</span></p>
+            <div class="scores">
+              <span>Distance</span><span>Original</span><span>Alternative</span>
+              @for (key of comparisonKeys; track key) {
+                <span>{{ key === 'utility_2d' ? 'Lines' : 'Buildings' }}</span>
+                <span>{{ distance(original()!.checks[key].nearest_m) }}</span>
+                <span>{{ distance(candidate.checks[key].nearest_m) }}</span>
+              }
+            </div>
+          }
+        </section>
+      }
+      @if (analysis.explanation) {
+        <p class="notice" aria-live="polite">{{ analysis.explanation }}</p>
+      }
+      <div class="row heading"><strong>Spatial checks</strong>
+        <small>{{ selected() ? 'Select again to show all' : 'Select to highlight' }}</small>
+      </div>
+      @for (id of checks; track id) {
+        @let check = analysis.checks[id];
+        <button type="button" class="check" [attr.data-status]="check.status"
+          [class.selected]="selected() === id" [attr.aria-pressed]="selected() === id"
+          [disabled]="!check.feature_ids.length" (click)="focus(id)">
+          <span class="row"><strong>{{ titles[id] }}</strong><b>{{ check.status }}</b></span>
+          @if (check.nearest_m !== null && check.threshold_m !== null) {
+            <span class="row measure">
+              <strong>{{ distance(check.nearest_m) }}</strong>
+              <span>Radius {{ check.threshold_m }} m</span>
+              @if (!original() && previous(); as earlier) {
+                @let old = earlier.checks[id].nearest_m;
+                @if (old !== null) { <span>Was {{ distance(old) }}</span> }
+              }
+            </span>
+            <span class="asset">{{ assets(id) }}</span>
+          }
+          <span class="detail">{{ check.reason }}</span>
+        </button>
+      }
+      <p class="legend">Blue pin · White distance line · Colored search area</p>
+      <footer>{{ analysis.notice }}</footer>
+    } @else {
+      <footer>QTSC demo with illustrative utility lines and thresholds. No installation approval.</footer>
+    }
+  </div>
+  }
+  <div id="map-chat" class="content" [hidden]="!chatOpen()">
+    <app-map-assistant [ready]="ready() && !busy() && !areaPanel()?.asking()"
+      [hasPoint]="!!point()" [hasFinding]="!!areaPanel()?.selected()"
+      (requested)="applySuggestion($event)" />
+  </div>
+</aside>

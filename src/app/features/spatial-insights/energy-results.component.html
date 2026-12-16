@@ -1,0 +1,78 @@
+<div class="row meta">
+  <span>{{ data().day_local }} · {{ data().buildings.length }} buildings</span>
+  <button type="button" class="link" (click)="focus(null)">Fit area</button>
+</div>
+@if (data().clipped) { <p>Area clipped to QTSC.</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (!data().buildings.length) {
+  <p role="status">No buildings in this area. Try drawing a larger area.</p>
+} @else {
+  <div class="row metrics" role="group" aria-label="Rank buildings by">
+    <button type="button" [attr.aria-pressed]="metric() === 'energy'" (click)="changeMetric('energy')">Electricity</button>
+    <button type="button" [attr.aria-pressed]="metric() === 'co2'" (click)="changeMetric('co2')">Grid CO₂</button>
+  </div>
+  <div class="distribution" aria-hidden="true">
+    @for (level of levels; track level) {
+      <i [attr.data-level]="level" [style.flex-grow]="counts()[level]"></i>
+    }
+  </div>
+  <div class="row legend" role="group" aria-label="Filter buildings by level">
+    @for (level of levels; track level) {
+      <button type="button" [attr.data-level]="level" [attr.aria-pressed]="filter() === level"
+        (click)="filterBy(level)"><span><i></i>{{ labels[level] }}</span><b>{{ counts()[level] }}</b></button>
+    }
+  </div>
+  <p class="thresholds">High ≥ {{ number(limits().high_from) }} · Warning ≥ {{ number(limits().warning_from) }} {{ units() }}</p>
+  <div class="row filters">
+    <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filterBy('all')">All</button>
+    <button type="button" [attr.aria-pressed]="filter() === 'alerts'" (click)="filterBy('alerts')">Alerts</button>
+    <input type="search" aria-label="Find building ID in list" placeholder="Find ID in list" maxlength="12"
+      [value]="query()" (input)="search($any($event.target).value)" />
+  </div>
+  @if (top()) {
+    <p>Top {{ top() }} including ties · <button class="link" type="button" (click)="filterBy('all')">Show all</button></p>
+  }
+  @if (selected(); as row) {
+    <section class="evidence" aria-live="polite" [attr.data-level]="row[metric()].level">
+      <div class="row">
+        <strong>{{ row.building_id }} · {{ labels[row[metric()].level] }}</strong>
+        <button type="button" class="link" (click)="focus(null)">Clear selection</button>
+      </div>
+      <div class="row readings">
+        <div [class.active]="metric() === 'energy'">
+          <span>Electricity · #{{ row.energy.rank }}</span>
+          <b>{{ number(row.energy.value) }}</b> kWh/day
+        </div>
+        <div [class.active]="metric() === 'co2'">
+          <span>Grid CO₂ · #{{ row.co2.rank }}</span>
+          <b>{{ number(row.co2.value) }}</b> kg/day
+        </div>
+      </div>
+      <p>{{ row[metric()].reason }}</p>
+      <details>
+        <summary>Emission calculation</summary>
+        <p>{{ row.renewable_percent }}% renewable · {{ number(row.grid_kwh_day) }} kWh/day from the grid</p>
+        <p>{{ number(row.grid_kwh_day) }} × {{ row.grid_kg_co2_per_kwh }} kg CO₂/kWh = {{ number(row.co2.value) }} kg CO₂/day</p>
+      </details>
+    </section>
+  }
+  <div class="row meta">
+    <span role="status">{{ matches().length }} of {{ data().buildings.length }} buildings</span>
+    <span>Area rank · {{ units() }}</span>
+  </div>
+  @for (row of matches().slice(0, limit()); track row.building_id) {
+    <button type="button" class="rank" [attr.data-level]="row[metric()].level"
+      [attr.aria-pressed]="selected()?.building_id === row.building_id" (click)="focus(row)">
+      <span>#{{ row[metric()].rank }}</span>
+      <strong>{{ row.building_id }}</strong>
+      <span class="level">{{ labels[row[metric()].level] }}</span>
+      <b>{{ number(row[metric()].value) }}</b>
+    </button>
+  } @empty {
+    <p>No matches. Try another ID or filter.</p>
+  }
+  @if (matches().length > limit()) {
+    <button type="button" class="more" (click)="limit.set(limit() + 10)">Show more buildings</button>
+  }
+  <p>Daily totals cover each entire building, including buildings that only partly overlap the area.</p>
+}

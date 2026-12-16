@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "dataset_id": "example_sidewalks",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "sidewalks",
+      "geometry": "Polygon",
+      "fields": {"segment_id": null},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_existing_canopy",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "existing_canopy",
+      "geometry": "MultiPolygon",
+      "fields": {"height": "m"},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_proposed_canopy",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "proposed_canopy",
+      "geometry": "Polygon",
+      "fields": {"height": "m"},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_buildings",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "buildings",
+      "geometry": "Polygon",
+      "fields": {"height": "m"},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_solar_position",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "solar_position",
+      "geometry": "Table",
+      "fields": {"azimuth": "deg", "elevation": "deg", "timestamp": null},
+      "crs": null,
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_pedestrian_occupancy",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "pedestrian_occupancy",
+      "geometry": "Table",
+      "fields": {"segment_id": null, "occupancy": "people", "interval_start": null, "interval_end": null},
+      "crs": null,
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_underground_utilities",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "underground_utilities",
+      "geometry": "LineString",
+      "fields": {"asset_id": null},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    },
+    {
+      "dataset_id": "example_boundary",
+      "dataset_version": "1",
+      "source": "T08a metadata fixture",
+      "role": "boundary",
+      "geometry": "Polygon",
+      "fields": {},
+      "crs": "EPSG:32648",
+      "areas": ["QTSC"],
+      "coverage": {"start": "2030-06-01T00:00:00+07:00", "end": "2030-06-02T00:00:00+07:00"},
+      "status": "simulated",
+      "quality": "usable"
+    }
+  ]
+}

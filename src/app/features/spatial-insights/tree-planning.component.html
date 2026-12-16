@@ -1,0 +1,98 @@
+<div class="row">
+  <strong>Sidewalk shade</strong>
+  <button class="link" type="button" (click)="reset()">Reset</button>
+</div>
+<form (submit)="$event.preventDefault(); compare()">
+  @if (custom()) {
+    <label>Planting question
+      <textarea rows="3" required maxlength="1000" [value]="question()" (input)="clear(); question.set($any($event.target).value)"></textarea>
+    </label>
+  } @else {
+    <p>Plan new trees for 1 June 2030 · QTSC</p>
+    <div class="inputs">
+      <label>New trees
+        <input type="number" min="1" step="1" required [value]="count()" (input)="clear(); count.set($any($event.target).value)" />
+      </label>
+      <label>Local time · UTC+7
+        <input type="time" min="07:00" max="17:59" required [value]="clock()" (input)="clear(); clock.set($any($event.target).value)" />
+      </label>
+    </div>
+  }
+  @if (notice(); as info) {
+    <p class="notice" aria-live="polite">{{ info.message }}</p>
+    @if (info.status === 'needs_input') {
+      <label>Your answer
+        <input required maxlength="300" [value]="answer()" [disabled]="busy()" (input)="answer.set($any($event.target).value)" />
+      </label>
+      @if (info.field === 'time_window') { <p>Try noon on June 1, 2030 for area, or 11:00 to 14:00 on 2030-06-01 for person-minutes.</p> }
+    }
+  }
+  <div class="row actions">
+    <button class="link" type="button" (click)="clear(); custom.set(!custom())">{{ custom() ? 'Use controls' : 'Ask a question' }}</button>
+    <button class="primary" type="submit" [disabled]="busy()">{{ notice()?.status === 'needs_input' ? 'Continue' : 'Compare plans' }}</button>
+  </div>
+</form>
+<div aria-live="polite">
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (busy()) { <p>{{ result() ? 'Checking access…' : 'Checking tree inputs and shade…' }}</p> }
+</div>
+@if (result(); as data) {
+  <div class="summary">
+    <div class="row"><strong>{{ data.requested }} trees</strong><span>{{ data.instant.slice(0, 10) }} · {{ data.instant.slice(11, 16) }}</span></div>
+    <p>{{ data.eligible.toLocaleString('en-US') }} eligible sites · {{ data.spacing_m }} m minimum spacing</p>
+    <div class="row"><span>Existing shade</span><strong>{{ area(data.before_m2) }}</strong></div>
+    @if (active(); as row) {
+      @if (row.after_m2 !== null) {
+        <div class="row"><span>With {{ methods[row.method] }}</span><strong>{{ area(row.after_m2) }}</strong></div>
+      }
+    }
+  </div>
+  <div class="row heading"><strong>Additional shade</strong><span>Seed {{ data.seed }}</span></div>
+  <div class="plans">
+    @for (row of data.layouts; track row.method) {
+      <button class="row plan" type="button" [attr.aria-pressed]="active() === row" [disabled]="!row.ids.length"
+        (click)="select(row)">
+        <span>{{ methods[row.method] }} @if (data.best_methods.includes(row.method)) { <small>Best</small> }</span>
+        @if (row.added_m2 !== null) { <strong>+{{ gain(row.added_m2) }}</strong> }
+        @else { <span>{{ row.method === 'branch_and_bound' ? 'No full plan' : row.placed + ' placed' }}</span> }
+      </button>
+    }
+  </div>
+  @switch (data.solver_status) {
+    @case ('optimal') { <p>Optimal on this grid. {{ data.best_methods.length > 1 ? 'Multiple methods tied.' : '' }}</p> }
+    @case ('feasible') { <p>A valid plan was found. Optimality is unconfirmed.</p> }
+    @case ('insufficient_candidates') { <p>Too few eligible sites for {{ data.requested }} trees.</p> }
+    @case ('infeasible') { <p>No group of {{ data.requested }} sites meets the spacing rule on this grid.</p> }
+    @default { <p>The search stopped before a full layout was confirmed.</p> }
+  }
+  @if (active(); as row) {
+    <div class="legend"><span>Tree</span><span>Added shade</span><span>Selected</span></div>
+    <label>Pick a tree here or on the map
+      <select [value]="selected() ?? ''" (change)="select(row, $any($event.target).value || null)">
+        <option value="">All {{ row.ids.length }} trees</option>
+        @for (s of sites(); track s.id) {
+          <option [value]="s.id">{{ s.id }} · {{ s.properties.segment }} · +{{ area(s.properties.added_m2) }}</option>
+        }
+      </select>
+    </label>
+    @if (site(); as focus) {
+      <div class="detail">
+        <div class="row"><strong>{{ focus.id }} · {{ focus.properties.segment }}</strong><button type="button" class="link" (click)="select(row)">Show all</button></div>
+        <strong>+{{ area(focus.properties.added_m2) }} on sidewalks</strong>
+        <p>Nearest existing tree {{ focus.properties.nearest_m.toFixed(2) }} m away</p>
+        <span>{{ focus.geometry.coordinates[0].toFixed(6) }}° E · {{ focus.geometry.coordinates[1].toFixed(6) }}° N</span>
+      </div>
+    }
+  } @else {
+    <p>Initial spacing check found {{ data.witness_size }} of {{ data.requested }} trees. The request is unchanged.</p>
+  }
+  <footer>{{ data.notice }}</footer>
+  <details>
+    <summary>Sources and assumptions</summary>
+    <p>QTSC · Projected area in m² · One local minute</p>
+    <p>Flat ground, vertical buildings and opaque crowns. No pedestrian counts or field approval.</p>
+    @for (key of sources; track key.id) {
+      <div class="row"><span>{{ key.name }}</span><code>{{ data.versions[key.id].slice(0, 10) }}</code></div>
+    }
+  </details>
+}

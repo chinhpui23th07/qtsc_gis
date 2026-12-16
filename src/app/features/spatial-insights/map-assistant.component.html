@@ -1,0 +1,53 @@
+<div class="heading">
+  <strong>Map assistant</strong>
+  <button type="button" (click)="clear()">Clear chat</button>
+</div>
+<p>Daily electricity and grid CO₂ lookups run locally. Other requests may send your text and up to three prior exchanges to OpenRouter Free. Leave out private details and coordinates.</p>
+<form (submit)="$event.preventDefault(); send()">
+  <label for="map-question">Ask in English</label>
+  <textarea id="map-question" rows="3" maxlength="500" [value]="draft()" [disabled]="busy()"
+    (input)="draft.set($any($event.target).value)" placeholder="What would you like to explore?"></textarea>
+  @if (busy()) {
+    <button type="button" (click)="cancel()">Cancel request</button>
+  } @else {
+    <button class="primary" type="submit" [disabled]="!draft().trim()">Send to AI</button>
+  }
+</form>
+<div aria-live="polite">
+  @if (busy()) { <p>Checking your question…</p> }
+  @if (error()) { <p class="error">{{ error() }} You can still use the local map tools.</p> }
+  @if (turns().at(-1); as turn) {
+    <article>
+      <strong>{{ turn.question }}</strong>
+      <p><strong>{{ turn.task ? tasks[turn.task] : turn.category === 'out_of_scope' ? 'Outside demo scope' :
+        turn.category === 'general' ? 'General' : 'GIS' }}</strong> · {{ statuses[turn.status] }}</p>
+      <p class="reply">{{ turn.message }}</p>
+      @if (turn.tree_count) { <p>New trees · {{ turn.tree_count }}</p> }
+      <small>{{ turn.model }}</small>
+      @if (turn.action !== 'none' && !busy() && !error()) {
+        @if ((turn.action === 'nearby' || turn.action === 'explain_pole') && !hasPoint()) {
+          <button [disabled]="!ready()" (click)="requested.emit({action:'pole'})">Open utility pole to select a point</button>
+        } @else if (turn.action === 'explain_rank' && !hasFinding()) {
+          <p>In Discover, select a finding first. Use “Why this rank?” to check its evidence.</p>
+        } @else {
+          <button [disabled]="!ready()" (click)="requested.emit(turn)">{{ actions[turn.action] }}</button>
+        }
+      }
+    </article>
+  }
+</div>
+@if (!turns().length && !busy()) {
+  <small>Try a question</small>
+  @for (sample of samples; track sample) {
+    <button class="sample" (click)="draft.set(sample)">{{ sample }}</button>
+  }
+}
+@if (turns().length > 1) {
+  <details>
+    <summary>Previous exchanges</summary>
+    @for (turn of turns().slice(0,-1); track $index) {
+      <article><strong>{{ turn.question }}</strong><p>{{ turn.message }}</p></article>
+    }
+  </details>
+}
+<p>Map actions run locally when you select them. Check GIS results before making decisions.</p>

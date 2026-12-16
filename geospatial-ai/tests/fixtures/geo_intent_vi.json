@@ -1,0 +1,112 @@
+{
+  "label_status": "unverified_contract_examples",
+  "cases": {
+    "trees_unresolved": {
+      "schema_version": "1.0",
+      "utterance": "Tôi muốn trồng 50 cây để cải thiện trải nghiệm đi bộ tại QTSC.",
+      "task": null,
+      "stated": {
+        "action": "trồng",
+        "entity": "cây",
+        "quantity": {
+          "value": 50,
+          "quote": "50"
+        },
+        "scope": "QTSC",
+        "goal": "cải thiện trải nghiệm đi bộ"
+      },
+      "clarifications": [
+        {
+          "field": "task",
+          "reason": "ambiguous",
+          "assumption": "Tìm vị trí mới thay vì kiểm tra các điểm đã chọn."
+        },
+        {
+          "field": "metric",
+          "reason": "missing"
+        }
+      ]
+    },
+    "charging_stations": {
+      "schema_version": "1.0",
+      "utterance": "Tìm vị trí cho 2 trạm sạc tại QTSC trong năm 2027 để tối đa hóa số người tiếp cận trong 10 phút đi bộ, ngân sách không quá 3 tỷ đồng.",
+      "task": "spatial_optimization",
+      "stated": {
+        "action": "Tìm vị trí",
+        "entity": "trạm sạc",
+        "quantity": {
+          "value": 2,
+          "quote": "2"
+        },
+        "scope": "QTSC",
+        "time_window": "năm 2027",
+        "goal": "tối đa hóa số người tiếp cận trong 10 phút đi bộ",
+        "metric": "số người tiếp cận trong 10 phút đi bộ",
+        "constraints": [
+          "ngân sách không quá 3 tỷ đồng"
+        ]
+      }
+    },
+    "proposed_pipeline": {
+      "schema_version": "1.0",
+      "utterance": "Kiểm tra tuyến ống đề xuất ở QTSC có giao cắt với cáp ngầm không?",
+      "task": "evaluate_proposal",
+      "stated": {
+        "action": "Kiểm tra",
+        "entity": "tuyến ống đề xuất",
+        "scope": "QTSC",
+        "goal": "giao cắt với cáp ngầm"
+      }
+    },
+    "discover_parking": {
+      "schema_version": "1.0",
+      "utterance": "Ở QTSC, tìm các bãi xe đang chồng lấn công trình.",
+      "task": "discover_insights",
+      "stated": {
+        "action": "tìm",
+        "entity": "bãi xe",
+        "scope": "QTSC",
+        "goal": "chồng lấn công trình"
+      }
+    },
+    "missing_scope": {
+      "schema_version": "1.0",
+      "utterance": "Chỗ nào thiếu cây xanh?",
+      "task": "discover_insights",
+      "stated": {
+        "entity": "cây xanh",
+        "goal": "thiếu cây xanh"
+      },
+      "clarifications": [
+        {
+          "field": "scope",
+          "reason": "missing"
+        },
+        {
+          "field": "metric",
+          "reason": "ambiguous"
+        }
+      ]
+    },
+    "conflicting_priorities": {
+      "schema_version": "1.0",
+      "utterance": "Tìm vị trí bãi xe tại QTSC. Chi phí phải là ưu tiên duy nhất. Độ phủ phải là ưu tiên duy nhất.",
+      "task": "spatial_optimization",
+      "stated": {
+        "action": "Tìm vị trí",
+        "entity": "bãi xe",
+        "scope": "QTSC",
+        "priorities": [
+          "Chi phí phải là ưu tiên duy nhất",
+          "Độ phủ phải là ưu tiên duy nhất"
+        ]
+      },
+      "clarifications": [
+        {
+          "field": "priorities",
+          "reason": "conflict"
+        }
+      ]
+    }
+  }
+}

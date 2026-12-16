@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+.env.*
+!.env.example
+# Derived local demo data. Rebuild from the approved project files.
+/data/demo/
+/configs/qtsc_discovery_grants.local.json
+/configs/qtsc_tree_grants.local.json
+/evaluation/local/

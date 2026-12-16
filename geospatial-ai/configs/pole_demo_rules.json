@@ -1,0 +1,8 @@
+{
+  "rule_set_id": "qtsc.pole.demo",
+  "version": "1.0",
+  "source": "B02 illustrative assumptions in configs/pole_demo_rules.json",
+  "purpose": "demo_only",
+  "utility_radius_m": 2.0,
+  "building_radius_m": 1.0
+}

@@ -43,6 +43,7 @@
   }
 
   .quick-actions-toggle,
+  .insights-toggle,
   .camera-tour-toggle,
   .weather-toggle,
   .traffic-toggle,
@@ -74,6 +75,7 @@
     z-index: 2;
   }
 
+  .insights-toggle,
   .camera-tour-toggle,
   .weather-toggle,
   .traffic-toggle,
@@ -85,9 +87,11 @@
 
   .quick-actions-toggle:hover,
   .quick-actions-toggle.is-open,
+  .insights-toggle:hover,
   .camera-tour-toggle:hover,
   .weather-toggle:hover,
   .traffic-toggle:hover,
+  .insights-toggle.active,
   .camera-tour-toggle.active,
   .weather-toggle.active,
   .traffic-toggle.active,
@@ -101,6 +105,7 @@
   }
 
   .quick-actions-toggle:focus-visible,
+  .insights-toggle:focus-visible,
   .camera-tour-toggle:focus-visible,
   .weather-toggle:focus-visible,
   .traffic-toggle:focus-visible,

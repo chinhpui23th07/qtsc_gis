@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Spatial Insights · Hướng dẫn tương tác QTSC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f32;--sub:#536b6c;--teal:#006e61;--dark:#123d3c;--mint:#e4f4ed;--line:#dce5e1;--hot:#d95222}
+body{margin:0;background:#f4f7f4;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s}
+button{font-weight:600;padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:enabled:hover,select:hover{border-color:#74a89c;background:#f2faf6}
+:focus-visible{outline:3px solid #168abf;outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true]{background:var(--mint);border-color:#77b4a1;color:#00584e}
+button.primary,nav button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.primary:enabled:hover,nav button[aria-pressed=true]:hover{background:#00564b}
+button svg,.icon{height:19px;width:19px;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+h1,h2,h3,p,figure{margin:0}
+small,.small{font-size:13px;color:var(--sub)}
+b,strong,h2,h3{font-weight:650}
+.wrap{width:min(1330px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.flex,.legend,.top,.intro,.line,.controls,.switch,.walk,footer{display:flex;align-items:center;gap:12px}
+header .wrap{justify-content:space-between;padding:15px 0;flex-wrap:wrap}
+.brand{font-size:19px;letter-spacing:-.65px;font-weight:750;line-height:1.1}
+.brand small{display:block;font-size:10.5px;letter-spacing:1.6px;font-weight:650;margin-top:5px}
+nav{gap:3px;background:#f2f6f3;border-radius:12px;padding:4px}
+nav button{font-size:14px;background:none;border-color:transparent}
+.tag{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;color:var(--sub)}
+.tag:before{content:"";border-radius:100%;height:8px;width:8px;background:#1d926b;box-shadow:0 0 0 4px #e7f4ed}
+.intro{justify-content:space-between;padding:25px 0 20px;align-items:flex-end}
+.eyebrow{font-size:11.5px;font-weight:750;color:var(--teal);letter-spacing:1.45px;text-transform:uppercase}
+h1{font-size:clamp(25px,2.35vw,36px);letter-spacing:-.85px;line-height:1.22;margin:5px 0 7px}
+.intro p{color:var(--sub);max-width:850px}
+.link{background:none;border:none;font-size:13px;color:var(--teal);padding:6px 3px;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(390px,1fr);align-items:stretch;gap:18px}
+figure,.panel{background:white;border:1px solid #d6e2dd;border-radius:19px;overflow:hidden;box-shadow:0 3px 6px #1a403a04,0 10px 26px #1a403a04;min-width:0}
+figure{display:flex;flex-direction:column;position:relative}
+#map{min-height:425px;flex:1;background-color:#e9f1e9;background-image:linear-gradient(#8bb3ab1c 1px,transparent 1px),linear-gradient(90deg,#8bb3ab1c 1px,transparent 1px);background-size:33px 33px;position:relative;isolation:isolate;overflow:hidden}
+#scene{position:absolute;width:100%;height:100%;inset:0;display:block;touch-action:pan-y}
+.mapTitle,.compass,.zoom,.scale{position:absolute}
+.mapTitle{top:16px;left:16px;background:#fffffff5;border:1px solid #cedfd6;box-shadow:0 3px 6px #1531310a;padding:7px 11px;border-radius:9px;font-weight:650;font-size:13px;color:var(--dark);pointer-events:none}
+.mapTitle svg{margin-right:5px;color:var(--teal)}
+.compass{top:17px;right:18px;font-weight:bold;font-size:12px;text-align:center;pointer-events:none}
+.compass svg{display:block;width:24px}
+.zoom{bottom:15px;right:15px;display:grid;gap:4px}
+.zoom button{width:37px;height:37px;padding:0;border-color:#c9dad4;box-shadow:0 2px 4px #1439340c}
+.scale{bottom:17px;left:20px;font-size:11px;font-weight:bold;text-align:center;background:#ffffffdb;padding:4px 8px;border-radius:5px}
+.scale div{border:solid var(--ink);border-width:0 1.5px 2px;height:5px}
+.legend{border-top:1px solid var(--line);flex-wrap:wrap;gap:7px 17px;min-height:49px;padding:10px 18px;color:#3f5a59;font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{height:5px;width:17px;border-radius:4px}
+.legend .dot{height:10px;width:10px;border-radius:50%}
+.panel{padding:19px 21px;display:flex;flex-direction:column;gap:14px;justify-content:flex-start;font-size:14px}
+h2{font-size:20px;line-height:1.3;letter-spacing:-.45px}
+h3{font-size:15px}
+.top,.line,footer{justify-content:space-between}
+.top{border-bottom:1px solid var(--line);padding-bottom:12px}
+.pill{font-size:12px;background:var(--mint);color:var(--teal);border-radius:20px;padding:4px 10px;white-space:nowrap;font-weight:650}
+.controls{gap:10px;align-items:flex-end}
+.controls label{flex:1;min-width:0}
+select{display:block;padding:9px 7px;max-width:100%;width:100%;font-size:14px;font-weight:550;margin-top:5px;min-height:40px}
+.label{font-size:12px;letter-spacing:.2px;color:var(--sub);font-weight:650;display:block;margin-bottom:5px}
+.switch{gap:5px}
+.switch button{flex:1;padding:8px 6px;font-size:13px;min-height:40px}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.groups button{justify-content:space-between;text-align:left;padding:9px 10px;font-size:13px;gap:4px}
+.groups b{font-size:15px}
+.groupName{display:inline-flex;align-items:center;gap:7px}
+.rank{display:grid;gap:2px}
+.rank button{display:grid;grid-template-columns:28px minmax(0,1fr) auto 16px;text-align:left;gap:4px;padding:8px 9px;border-color:transparent}
+.rank button[aria-pressed=true]{border-color:#93c7b7}
+.rank span{color:var(--sub);font-weight:500;font-size:12px}
+.rank strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
+.rank button svg{width:15px}
+.rank .bar{position:relative;display:block;background:#e4ede9;height:4px;max-width:90%;border-radius:5px;margin-top:5px}
+.bar i{display:block;height:100%;background:#139482;border-radius:6px}
+.prompt{font-weight:600;font-size:14px;line-height:1.45;display:flex;gap:9px;align-items:flex-start;color:#214641}
+.prompt svg{color:var(--teal);margin-top:1px}
+.note{background:#f4f7f4;border-radius:10px;padding:12px 13px;color:#435e5c;line-height:1.5;font-size:13.5px}
+.note strong{color:var(--dark)}
+.answer{border-left:3px solid #26987c;padding-left:11px;font-size:13.5px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.actions button{font-size:13px;flex:1;padding:9px 5px}
+.result{font-size:30px;font-weight:680;letter-spacing:-1px;line-height:1.3}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:10px 3px}
+th{color:var(--sub);font-size:12px}
+th:last-child,td:last-child{text-align:right}
+.good{color:#007358}.bad{color:#b5351c}.muted{color:var(--sub)}
+.walk{margin:17px 0 12px;padding:18px 22px;gap:16px;border-radius:15px;color:#f5fffb;background:var(--dark)}
+.walk div{flex:1}
+.walk h3{color:#99e8c7;margin-bottom:4px}
+.walk p{color:#ebf7f4;font-size:14px}
+.walk button{background:#d6f6de;color:#15463d;border:0;font-size:14px;flex-shrink:0}
+.walk button:hover{background:white}
+.walk>svg{width:27px;height:27px;color:#9ce6ce}
+details{font-size:13px;color:var(--sub);padding:5px 0 22px}
+summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--teal)}
+details p{max-width:900px;margin-top:8px}
+footer{font-size:12px;flex-wrap:wrap;color:var(--sub);padding:4px 0 10px}
+[data-map]{cursor:pointer}
+@media(max-width:1080px){header .wrap{gap:9px}.tag{display:none}.workspace{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}.panel{padding:15px}nav button{padding:8px}.wrap{width:95%}}
+@media(max-width:830px){header .wrap{justify-content:center}.workspace{display:flex;flex-direction:column;gap:12px}.brand{font-size:17px}.brand small{display:inline;margin-left:10px}.intro{padding:16px 0;align-items:flex-start}.intro p{font-size:14px}.wrap{width:94%}#map{min-height:0;height:clamp(290px,55vw,400px);flex:none}.walk{flex-wrap:wrap;gap:10px}.walk div{flex-basis:80%}.walk button{width:100%}.legend{font-size:12px;padding:9px 12px}.intro .link{font-size:0}.panel{padding:18px;gap:12px}nav{width:100%}nav button{flex:1;font-size:13px;padding:7px 2px;line-height:1.3}}
+@media(max-width:560px){.brand small{display:none}.brand svg{width:29px;height:29px}header .wrap{padding:9px 0}.wrap{width:95%}nav button{flex-direction:column;gap:4px;font-size:11px}nav button span{display:none}.walk{padding:14px}.walk>svg{display:none}.controls{flex-wrap:wrap}.controls label{min-width:150px}.actions button{font-size:12px}h2{font-size:18px}.groups button{font-size:12px}.panel{padding:14px}.zoom{bottom:9px;right:8px}.zoom button{height:34px;width:34px}.mapTitle{top:10px;left:9px;padding:5px 8px;font-size:12px}.scale{left:8px;bottom:9px}.compass{top:9px;right:12px}.result{font-size:26px}.eyebrow{font-size:10px}.intro p{font-size:13px}h1{font-size:23px}.groupName svg{display:none}.legend{gap:5px 12px}.legend span{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#006e61"/><path d="M7 24L20 31 33 24M7 19L20 26 33 19" stroke="#b5f5ce" stroke-width="2" fill="none"/><path d="M7 14L20 7 33 14 20 21Z" fill="#fff"/></svg>
+<div>Spatial Insights<small>QTSC · GIS LAB</small></div></div>
+<nav id="nav" aria-label="Chọn chức năng"></nav>
+<span class="tag">Bản ngoại tuyến</span>
+</div></header>
+<main class="wrap">
+<section class="intro"><div><div id="step" class="eyebrow"></div><h1 id="heading"></h1><p id="hint"></p></div><button id="reset" class="link" aria-label="Làm lại bước này" data-act="reset">Làm lại</button></section>
+<div class="workspace">
+<figure><div id="map">
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ QTSC"></svg>
+<div class="mapTitle" id="mapTitle"></div>
+<div class="compass" aria-hidden="true">N<svg viewBox="0 0 24 32"><path d="M12 2L22 29 12 23 2 29Z" fill="#133d3d"/><path d="M12 7L19 25 12 21Z" fill="#fff"/></svg></div>
+<div id="scale" class="scale"></div><div id="zoom" class="zoom"></div>
+</div><figcaption id="legend" class="legend"></figcaption></figure>
+<section class="panel" id="panel" aria-label="Thử thao tác"></section>
+</div>
+<section class="walk" id="guide" aria-live="polite"></section>
+<details><summary>Đọc số liệu thế nào? · Nguồn và giới hạn</summary>
+<p>Đây là tài liệu hướng dẫn bằng tiếng Việt. Các nút tiếng Anh giúp bạn nhận ra thao tác trong ứng dụng. Mỗi mục là một bài toán riêng. Chọn một kịch bản sẽ mở lại kết quả đã tính bằng Python trên bộ dữ liệu QTSC cục bộ. Tệp này không gọi AI, không gửi dữ liệu đi và không cần chạy máy chủ.</p>
+<p><strong>Discover · B06</strong> Đo chiều dài tim đường nằm ngoài vùng đệm của cây. Chế độ Near routes chỉ tính phần trong phạm vi 10 m mỗi bên của 9 tuyến đi bộ minh họa. Khoảng cách đến cây không đo bóng mát. Giao mặt bằng và công trình cắt ranh cần đối chiếu hồ sơ.</p>
+<p><strong>Evaluate · B02–B05</strong> Tuyến ngầm và hai ngưỡng là giả định của demo. Thiếu độ sâu nên chưa thể xác nhận an toàn 3D hay cấp phép thi công.</p>
+<p><strong>Optimize · B07</strong> Vỉa hè và tán cây được mô phỏng, một số chiều cao là ước lượng. So sánh cùng thời điểm ngày 01/06/2030 theo giờ Việt Nam. Phương án ngẫu nhiên dùng seed 42. Solver tối ưu trên lưới ứng viên của kịch bản.</p>
+<p>Sơ đồ 2D đã giản lược từ hình học dùng trong dự án. Độ dày nét và ký hiệu được phóng đại để dễ xem. Số đo lấy từ kết quả GIS theo mét trong EPSG:32648. Dữ liệu bãi xe © OpenStreetMap contributors, ODbL. Bản dùng nội bộ, chỉ giữ trên máy được cấp quyền.</p>
+</details>
+<noscript>Bật JavaScript trong trình duyệt để thử các thao tác ngoại tuyến.</noscript>
+</main>
+<script type="application/json" id="dataset">__QTSC_DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('dataset').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const num=(n,d=2)=>n.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const glyph={
+ discover:'M21 11a9 9 0 1 1-9-9v9l7-7 M7 12a5 5 0 0 0 10 0 M18 3l3 3',
+ evaluate:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0 M9 10l2 2 4-4',
+ optimize:'M3 18l7-7 4 4 7-10 M13 5h8v8',
+ map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3Z M9 3v15 M15 6v15',
+ tree:'M12 2l-7 9h3l-5 6h18l-5-6h3Z M12 17v5',
+ route:'M6 8a3 3 0 1 1 .1 0 M18 22a3 3 0 1 1 .1 0 M6 8h10a2 2 0 0 1 0 4H8a2 2 0 0 0 0 4h10',
+ overlap:'M3 3h12v12H3Z M9 9h12v12H9Z',
+ edge:'M3 6h5 M12 6h3 M19 6h2v5 M21 15v4h-4 M13 19H9 M5 19H3v-5 M3 10V9 M10 2v11h7V2Z',
+ arrow:'M4 12h16m-7-7 7 7-7 7', reset:'M3 5v6h6M3 11a9 9 0 1 1 3 8',
+ plus:'M5 12h14 M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
+ idea:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 22h4',
+ ask:'M3 4h18v13H9l-6 4Z M8 10h.5 M12 10h.5 M16 10h.5',
+ target:'M3 12h4M12 3v4M17 12h4M12 17v4 M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0'
+};
+const icon=key=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+glyph[key]+'"/></svg>';
+const btn=(action,html,on,cls='',label='')=>'<button data-act="'+esc(action)+'" class="'+cls+'"'+
+  (on==null?'':' aria-pressed="'+on+'"')+(label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':'')+'>'+html+'</button>';
+const option=(v,name,selected)=>'<option value="'+esc(v)+'"'+(selected?' selected':'')+'>'+esc(name)+'</option>';
+const groups={
+ spatial_gap:['Tree gaps','tree','Đoạn đường ngoài vùng đệm cây'],
+ cross_layer:['Near routes','route','Khoảng trống gần tuyến đi bộ'],
+ spatial_conflict:['Parking','overlap','Bãi xe giao công trình'],
+ spatial_anomaly:['Boundary','edge','Công trình cắt ranh']
+};
+const lessons=[
+ ['discover','Discover','Insights','Khám phá vấn đề','Nên khảo sát đoạn đường nào trước?','Chọn Near routes rồi tăng bán kính cây từ 10 lên 15 m. Theo dõi đoạn đường đứng đầu.'],
+ ['evaluate','Evaluate','Proposal','Đánh giá đề xuất','Vị trí đặt trụ điện có phù hợp không?','Thử Point A và Point B. Sau đó chọn Find a better spot để xem vị trí thay thế cho A.'],
+ ['optimize','Spatial','Optimization','Tối ưu phương án','Trồng cây ở đâu để tăng bóng mát?','Chọn một kịch bản, so sánh ba cách bố trí rồi chọn một cây để xem phần bóng mát tăng thêm.']
+];
+const defaults=()=>({mode:0,group:'spatial_gap',radius:10,selection:0,pole:0,plan:0,method:'branch_and_bound',site:'',explain:false,zoom:1,detail:false});
+let s=defaults();
+const scan=()=>D.scan[s.radius],rows=()=>scan()[s.group],selection=()=>rows()[s.selection],
+      plan=()=>D.plans[s.plan],layout=()=>plan().layouts[s.method];
+const poleNames=['Point A','Point B','Alternative'];
+const methods={random:'Random',greedy:'Greedy',branch_and_bound:'Solver'};
+function prompt(text){return '<div class="prompt" lang="en">'+icon('ask')+'<span>'+text+'</span></div>'}
+function switcher(title,choices){
+  return '<div><span class="label">'+title+'</span><div class="switch">'+choices.join('')+'</div></div>';
+}
+function summary(title,badge){
+  return '<div class="top"><h2>'+title+'</h2><span class="pill">'+badge+'</span></div>';
+}
+function guide(title,text,action,button){
+  $('guide').innerHTML=icon('idea')+'<div><h3>'+title+'</h3><p>'+text+'</p></div>'+
+    btn(action,button+icon('arrow'));
+}
+function legend(...items){
+  $('legend').innerHTML=items.map(([color,name,dot])=>'<span><i class="'+(dot?'dot':'')+'" style="background:'+color+'"></i>'+name+'</span>').join('');
+}
+function discovery(){
+  const row=selection(), list=rows(), road=['spatial_gap','cross_layer'].includes(s.group), near=s.group==='cross_layer';
+  const count=Object.values(scan()).reduce((sum,items)=>sum+items.length,0);
+  const unit=road?' m':' m²';
+  const value=r=>(r.value<.005?'&lt;0,01':num(r.value))+unit;
+  const ranking=list.slice(0,3);
+  if(s.selection>2)ranking[2]=row;
+  const options=list.map((r,i)=>option(i,'#'+r.rank+' · '+r.id+' · '+num(r.value)+unit,i===s.selection)).join('');
+  let why,advice;
+  if(road){
+    const compare=rows()[0];
+    why=(near?'Đo phần ngoài vùng đệm cây, trong hành lang 10 m mỗi bên tuyến đi bộ.':'Cộng chiều dài các phần tim đường cách mọi điểm cây hơn '+s.radius+' m.')+
+      ' '+row.id+' có '+row.parts+' phần, tổng '+value(row)+' và xếp hạng '+row.rank+'.';
+    advice=near?(s.radius===10?'S0098 dẫn đầu với 55,04 m gần tuyến. Đổi sang 15 m để kiểm tra mức độ ổn định của ưu tiên này.':
+      'Ở '+s.radius+' m, S0098 còn 0 m ngoài vùng đệm gần tuyến. S0002 lên đầu với '+value(compare)+'. Đây là thay đổi giả định, hiện trạng cây giữ nguyên.') :
+      'S0031 dẫn đầu ở cả ba bán kính. Nếu ưu tiên người đi bộ, hãy chọn Near routes. Hệ thống sẽ chỉ đo phần gần 9 tuyến đi bộ mẫu.';
+  }else if(s.group==='spatial_conflict'){
+    why='Phần bãi đỗ xe giao với hợp của 6 công trình chiếm '+num(row.metrics.overlap_share)+'% trên '+num(row.metrics.parking_area_in_scope)+' m². Phần trùng chỉ được tính một lần.';
+    advice='Hãy đối chiếu thời điểm thu thập và hiện trạng bãi xe. Giao nhau trên mặt bằng chưa đủ để kết luận vi phạm.';
+  }else{
+    why=row.id+' có '+value(row)+' nằm ngoài ranh giới QTSC, chiếm '+num(row.metrics.outside_share)+'% diện tích các khối cắt ranh.';
+    advice='Danh sách xếp theo diện tích nằm ngoài ranh. Chọn từng mã để kiểm tra phần tô màu trước khi đối chiếu hồ sơ.';
+  }
+  $('panel').innerHTML=summary('Discover Insights',count+' phát hiện')+
+    '<div class="groups">'+Object.entries(groups).map(([key,[name,symbol,label]])=>
+      btn('group:'+key,'<span class="groupName">'+icon(symbol)+name+'</span><b>'+scan()[key].length+'</b>',s.group===key,'',name+' · '+label)).join('')+'</div>'+
+    (road?switcher('Tree radius · Bán kính quanh mỗi điểm cây',[10,15,20].map(m=>btn('radius:'+m,m+' m',m===s.radius))):'')+
+    '<div><div class="line"><h3>'+groups[s.group][2]+'</h3></div><div class="rank">'+ranking.map((r,i)=>{
+      const idx=list.indexOf(r);
+      return btn('select:'+idx,'<span>#'+r.rank+'</span><strong>'+esc(r.id)+'<span class="bar"><i style="width:'+100*r.value/list[0].value+'%"></i></span></strong><b>'+value(r)+'</b>'+icon('target'),r===row);
+    }).join('')+'</div>'+
+    (list.length>3?'<select data-input="select" aria-label="Chọn một phát hiện">'+options+'</select>':'')+'</div>'+
+    (s.explain?'<div class="answer">'+why+'</div>':'<div class="note"><strong>'+esc(row.id)+' · '+value(row)+'</strong><br>'+ (road?'Chọn một mã để xem vị trí. Khoảng cách tới cây chưa phản ánh diện tích bóng mát.':why)+'</div>')+
+    '<div class="actions">'+btn('why',s.explain?'Hide explanation':'Why this rank?',s.explain)+
+    (road?btn('radius:'+(s.radius===10?15:10),s.radius===10?'Try 15 m':'Back to 10 m',null,'primary'):btn('group:spatial_gap','Tree gaps',null,'primary'))+'</div>';
+  guide(near?'Vì sao thứ hạng thay đổi?':road?'Mục tiêu quyết định thứ hạng':'Cần kiểm tra điều gì?',advice,'mode:1','Tiếp theo · Đánh giá');
+  legend(['#e86526',road?'Đoạn đang chọn':'Diện tích đang chọn'],...(near?[['#007b92','Tuyến đi bộ']]:[]),
+    ...(road?[['#49916c','Cây hiện có',true]]:[]),['#006e61','Ranh QTSC']);
+}
+function evaluatePole(){
+  const p=D.poles[s.pole], alt=s.pole===2, a=D.poles[0];
+  const check=(name,n,limit)=>'<tr><td>'+name+'</td><td>'+num(n,3)+' m</td><td>&gt; '+limit+' m</td><td class="'+(n>limit?'good':'bad')+'"><b>'+(n>limit?'Pass':'Fail')+'</b></td></tr>';
+  const shift=Math.hypot(p.xy[0]-a.xy[0],p.xy[1]-a.xy[1]);
+  const pass=p.status==='pass';
+  const why=pass?'Khoảng cách đến tuyến ngầm vượt ngưỡng 2 m khoảng '+num(p.utility-2,3)+' m. Công trình gần nhất cũng cách xa hơn 1 m.':
+    'Vị trí A gần như nằm trên tuyến ngầm. Còn thiếu '+num(2-p.utility,3)+' m so với ngưỡng 2 m của demo.';
+  $('panel').innerHTML=summary('Evaluate Proposal','Trụ điện · 2D')+
+    prompt('Can I install a utility pole here?')+
+    switcher('Vị trí đang xét',poleNames.map((name,i)=>btn('pole:'+i,name,i===s.pole)))+
+    '<div><span class="label">Khoảng cách tới tuyến ngầm</span><div class="result '+(pass?'good':'bad')+'">'+num(p.utility,3)+' m</div></div>'+
+    '<table><thead><tr><th>Kiểm tra</th><th>Số đo</th><th>Ngưỡng</th><th>Kết quả</th></tr></thead><tbody>'+
+    check('Tuyến ngầm',p.utility,2)+check('Công trình',p.building,1)+
+    '<tr><td>Độ sâu 3D</td><td>—</td><td>—</td><td>Unknown</td></tr></tbody></table>'+
+    (s.explain?'<div class="answer">'+why+'</div>':'')+
+    '<div class="note">'+ (alt?'<strong>Dịch '+num(shift)+' m từ A</strong> · Đã xét '+D.sampled+' điểm trong bán kính 12 m. Khoảng cách tới tuyến tăng từ '+num(a.utility,3)+' m lên '+num(p.utility,3)+' m.':
+      'A và B cách nhau 4 m. Vòng tròn biểu diễn bán kính kiểm tra 2 m. Tuyến ngầm được mô phỏng.')+'</div>'+
+    '<div class="actions">'+btn('why',s.explain?'Hide explanation':'Why this location?',s.explain)+
+    btn(alt?'pole:0':'pole:2',alt?'Show original':'Find a better spot',null,'primary')+'</div>';
+  guide(alt?'Vì sao chọn điểm này?':'Đạt kiểm tra 2D đã đủ chưa?',alt?
+    'Engine ưu tiên điểm gần A nhất trên lưới thỏa các ngưỡng. Điểm thay thế gần công trình hơn A nhưng vẫn vượt ngưỡng 1 m. Cần kiểm tra độ sâu trước khi quyết định.':
+    'Điểm B và phương án Alternative đều đạt hai ngưỡng trên mặt bằng. Cả ba điểm vẫn thiếu dữ liệu theo chiều sâu, nên chưa thể phê duyệt thi công.','mode:2','Tiếp theo · Tối ưu');
+  legend(['#096eaa','Trụ đang chọn',true],['#be442c','Tuyến ngầm mẫu'],['#638697','Bán kính 2 m']);
+}
+function optimize(){
+  const p=plan(), l=layout(),site=p.sites[s.site], max=p.layouts.branch_and_bound.added_m2, digits=s.plan===2?3:2;
+  const label={random:'Xáo trộn với seed 42, chọn đủ cây và giữ khoảng cách tối thiểu.',greedy:'Mỗi lượt chọn vị trí hợp lệ tăng bóng mát nhiều nhất.',branch_and_bound:'Tìm phương án tối ưu trên lưới, kiểm tra lại khoảng cách và diện tích bóng không trùng.'};
+  $('panel').innerHTML=summary('Spatial Optimization','01/06/2030')+
+    prompt('Where should we plant '+p.count+' trees to increase sidewalk shade?')+
+    switcher('Số cây · Giờ địa phương tại QTSC',D.plans.map((a,i)=>btn('plan:'+i,a.count+' cây · '+a.hour+'h',i===s.plan)))+
+    '<div><div class="line"><h3>Bóng mát tăng thêm</h3><small>'+num(p.eligible,0)+' ứng viên</small></div><div class="rank">'+
+    Object.entries(methods).map(([k,label],i)=>{
+      const value=p.layouts[k].added_m2;
+      return btn('method:'+k,'<span>0'+(i+1)+'</span><strong>'+label+'<span class="bar"><i style="width:'+100*value/max+'%"></i></span></strong><b>+'+num(value,digits)+' m²</b>'+icon('target'),k===s.method);
+    }).join('')+'</div></div>'+
+    '<div class="note"><strong>'+num(p.before)+' → '+num(l.after_m2)+' m²</strong> · Trước và sau khi trồng.<br>'+label[s.method]+'</div>'+
+    '<label class="label">Chọn cây trên sơ đồ hoặc trong danh sách<select data-input="site">'+option('','Show all · Xem toàn bộ',!site)+
+    l.ids.map(id=>option(id,id+' · '+p.sites[id].segment+' · +'+num(p.sites[id].gain)+' m²',id===s.site)).join('')+'</select></label>'+
+    (site?'<div class="answer">'+esc(s.site)+' thuộc '+esc(site.segment)+', cách cây hiện có gần nhất '+num(site.distance)+' m. Bóng tăng thêm trên vỉa hè là '+num(site.gain)+' m².</div>':'')+
+    (s.explain?'<div class="answer">Muốn đo số người-phút được che mát, cần số người theo từng đoạn và thời gian. Dữ liệu này đang thiếu. Diện tích bóng mát chỉ đo được phần vỉa hè được che.</div>':'')+
+    '<div class="actions">'+btn('why',s.explain?'Hide explanation':'Shaded person-minutes?',s.explain)+btn(site?'site:':'site:'+l.ids[0],site?'Show all':'Inspect tree',null,'primary')+'</div>';
+  const diff=max-p.layouts.greedy.added_m2;
+  guide('So sánh trên cùng điều kiện', 'Solver tăng thêm '+num(max-p.layouts.random.added_m2)+' m² so với lần chọn ngẫu nhiên. '+
+    (diff<.00001?'Greedy và Solver đồng hạng ở kịch bản này.':'Solver hơn Greedy khoảng '+num(diff,3)+' m². Chênh lệch quá nhỏ để quyết định ngoài thực địa.')+
+    ' Vỉa hè và tán cây là dữ liệu mô phỏng.','restart','Thử lại từ đầu');
+  legend(['#007659','Cây đề xuất',true],['#2379bf','Bóng tăng thêm'],['#e86526','Cây đang xem',true],['#83a58f','Cây hiện có',true]);
+}
+const path=(d,style)=>'<path d="'+d+'" '+style+'/>';
+const dot=(p,r,style)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" '+style+'/>';
+const trees=D.canopy.map(p=>dot(p,4,'')).join('');
+const mapBase=path(D.boundary,'fill="#d0e6d4"')+
+  path(D.roads,'fill="none" stroke="#b5cdc5" stroke-width="18"')+
+  path(D.roads,'fill="none" stroke="#fffdfa" stroke-width="14"')+
+  path(D.roads,'fill="none" stroke="#b0c8bf" stroke-width="1.3" stroke-dasharray="5 6"')+
+  path(D.buildings,'fill="#a5beb3" transform="translate(2 3)" opacity=".72"')+
+  path(D.buildings,'fill="#f6f4e8" stroke="#a8bdb6" stroke-width="1.7" fill-rule="evenodd"')+
+  path(D.boundary,'stroke="#127d68" stroke-width="2.6" stroke-dasharray="7 4" vector-effect="non-scaling-stroke" fill="none"');
+function draw(){
+  const w=$('map').clientWidth||700,h=$('map').clientHeight||475;
+  const road=s.mode===0&&['spatial_gap','cross_layer'].includes(s.group);
+  const pole=s.mode===1,opt=s.mode===2;
+  const item=selection(), site=plan().sites[s.site];
+  let [cx,cy,bw,bh]=D.bounds;
+  let title='QTSC · Toàn khu';
+  if(pole){
+    cx=D.poles[0].xy[0]+2; cy=D.poles[0].xy[1]; bw=10;bh=7;title='QTSC · Vị trí trụ';
+  }else if(opt&&site){
+    [cx,cy]=site.xy;bw=bh=46;title='QTSC · '+site.segment;
+  }else if(!opt&&s.detail){
+    [cx,cy,bw,bh]=item.bounds;bw=Math.max(65,bw*1.24);bh=Math.max(65,bh*1.24);title='QTSC · Chi tiết';
+  }
+  const k=Math.min((w-56)/bw,(h-58)/bh)*s.zoom;
+  const X=x=>w/2+(x-cx)*k, Y=y=>h/2+(y-cy)*k;
+  const screen=p=>[X(p[0]),Y(p[1])];
+
+  const fixed=' vector-effect="non-scaling-stroke"';
+  const ink=(d,color,width,dashes='')=>path(d,'fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"'+fixed+(dashes?' stroke-dasharray="'+dashes+'"':''));
+  let world=pole?ink(D.roads,'#fffdf8',10*k)+ink(D.roads,'#b4c8c1',1.6,'10 8'):mapBase, notes='', mainPoint, mainLabel;
+  function tag(position,text,color,dy=-35){
+    const [x,y]=screen(position);
+    if(x<0||x>w||y<0||y>h)return '';
+    const width=18+text.length*7.25;
+    const tx=Math.max(width/2+5,Math.min(w-width/2-5,x));
+    let ty=y+dy;
+    if(ty<65)ty=y+37;
+    if(ty>h-35)ty=y-37;
+    return '<g pointer-events="none"><path d="M'+x+' '+y+' L'+tx+' '+ty+'" stroke="'+color+'" stroke-width="1.6"/>'+
+      '<rect x="'+(tx-width/2)+'" y="'+(ty-13)+'" width="'+width+'" height="26" rx="7" fill="'+color+'"/>'+
+      '<text x="'+tx+'" y="'+(ty+4.5)+'" font-size="12" font-weight="bold" fill="white" text-anchor="middle">'+esc(text)+'</text></g>';
+  }
+  if(!pole)world+='<g fill="#67a981" stroke="#f5fff3" stroke-width="1" opacity=".86">'+trees+'</g>';
+  if(!pole&&!opt){
+    if(s.group==='cross_layer'){
+      world+=path(D.pedestrian_routes,'fill="none" stroke="#39b7c9" stroke-width="20" opacity=".25"')+
+        ink(D.pedestrian_routes,'#007b92',2.8,'6 4');
+    }
+    if(s.group==='spatial_conflict')world+=path(D.parking,'fill="#ffd28b" fill-opacity=".66" stroke="#be7c24" stroke-width="1.6"'+fixed);
+    if(road&&s.detail)world+='<g fill="#35945d" fill-opacity=".09" stroke="#35945d" stroke-opacity=".32" stroke-width=".5">'+D.canopy.filter(p=>X(p[0])>-k*20&&X(p[0])<w+k*20&&Y(p[1])>-k*20&&Y(p[1])<h+k*20).map(p=>dot(p,s.radius,'')).join('')+'</g>';
+    for(const [i,r] of rows().entries()){
+      if(r===item)continue;
+      world+='<g data-map="select:'+i+'"><title>'+esc(r.id)+'</title>'+
+        (road?ink(r.path,'#b77935',2.7)+ink(r.path,'transparent',9):path(r.path,'fill="#f9be78" stroke="#954918" stroke-width="2"'+fixed))+'</g>';
+    }
+    world+='<g data-map="focus">'+(road?ink(item.path,'#fff8e5',9)+ink(item.path,'#ec5b26',5.8):
+      path(item.path,'fill="#ff7b40" fill-opacity=".82" stroke="#af3811" stroke-width="2" fill-rule="evenodd"'+fixed))+'</g>';
+    mainPoint=item.xy; mainLabel=item.id+' · #'+item.rank;
+    notes+=dot(screen(mainPoint),8,'fill="#e95b25" stroke="#fff" stroke-width="3" data-map="focus"');
+  }else if(pole){
+    const p=D.poles[s.pole];
+    world+=ink(p.line,'#fff3d7',8)+ink(p.line,'#be442c',4,'8 4');
+    world+=dot(p.xy,2,'stroke="#377bae" stroke-width="2" fill="#008fff" fill-opacity=".12" stroke-dasharray="6 4"'+fixed);
+    if(s.pole===2)world+=ink('M'+D.poles[0].xy+'L'+p.xy,'#8a5310',2,'5 4');
+    world+=ink(p.measure,'#113d52',2);
+    for(const i of [0,1,2]){
+      if(i===2&&s.pole!==2)continue;
+      const a=D.poles[i],active=i===s.pole;
+      notes+=dot(screen(a.xy),active?10:7,'data-map="pole:'+i+'" fill="'+(active?'#096eaa':'#965717')+'" stroke="white" stroke-width="2.6"')+
+          tag(a.xy,poleNames[i],active?'#075782':'#80511a',i===2?-49:41);
+    }
+  }else{
+    for(const id of layout().ids){
+      const t=plan().sites[id];
+      if(t.shade)world+=path(t.shade,'fill="#197dcc" stroke="#197dcc" stroke-width="2"'+fixed+' fill-opacity=".79"');
+    }
+    for(const id of layout().ids){
+      const t=plan().sites[id],active=id===s.site;
+      notes+=dot(screen(t.xy),active?7:4.9,'data-map="site:'+id+'" fill="'+(active?'#ed5b22':'#00624e')+'" stroke="white" stroke-width="1.5"');
+    }
+    if(site){mainPoint=site.xy;mainLabel=s.site+' · +'+num(site.gain)+' m²'}
+  }
+  if(mainPoint)notes+=tag(mainPoint,mainLabel,'#813207');
+  const svg=$('scene');
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.setAttribute('aria-label',title+' · '+(pole?poleNames[s.pole]:mainLabel||plan().count+' cây'));
+  svg.innerHTML='<g transform="translate('+X(0)+' '+Y(0)+') scale('+k+')" stroke-linejoin="round">'+world+'</g>'+notes;
+  $('mapTitle').innerHTML=icon('map')+esc(title);
+  const meters=[.1,.2,.5,1,2,5,10,20,50,100,200,500].filter(n=>k*n<Math.min(98,w*.26)).at(-1)||.1;
+  $('scale').innerHTML=meters+' m<div style="width:'+k*meters+'px"></div>';
+  $('zoom').innerHTML=btn('plus',icon('plus'),null,'','Phóng to')+btn('minus',icon('minus'),null,'','Thu nhỏ')+btn('fit',icon('fit'),null,'','Xem lại toàn cảnh');
+  $('zoom').children[0].disabled=s.zoom>=5;
+  $('zoom').children[1].disabled=s.zoom<=.6;
+}
+function render(){
+  const m=lessons[s.mode];
+  $('nav').innerHTML=lessons.map(([key,a,b],i)=>btn('mode:'+i,icon(key)+a+' <span>'+b+'</span>',s.mode===i,'',a+' '+b)).join('');
+  $('step').textContent='0'+(s.mode+1)+' / 03   ·   '+m[3];
+  $('heading').textContent=m[4];
+  $('hint').textContent=m[5];
+  $('reset').innerHTML=icon('reset')+'Làm lại';
+  [discovery,evaluatePole,optimize][s.mode]();
+  draw();
+}
+function act(action){
+  const [key,v]=action.split(':');
+  const focus=document.activeElement;
+  const saved=focus?.dataset.act, input=focus?.dataset.input;
+  if(key==='plus'||key==='minus'){
+    if(!s.mode&&!s.detail&&key==='plus'){s.detail=true;s.zoom=1}
+    else s.zoom=Math.min(5,Math.max(.6,s.zoom*(key==='plus'?1.4:1/1.4)));
+    draw();
+  }else{
+    if(key!=='why'){s.zoom=1;s.explain=false}
+    switch(key){
+      case 'mode': s={...defaults(),mode:+v};break;
+      case 'reset':s={...defaults(),mode:s.mode};break;
+      case 'restart':s=defaults();break;
+      case 'group':s.group=v;s.selection=0;s.detail=!['spatial_gap','cross_layer'].includes(v);break;
+      case 'radius':s.radius=+v;s.selection=0;s.detail=false;break;
+      case 'select':s.detail=!(s.detail&&s.selection===+v);s.selection=+v;break;
+      case 'fit':s.detail=false;s.site='';break;
+      case 'focus':s.detail=!s.detail;break;
+      case 'why':s.explain=!s.explain;break;
+      case 'pole':s.pole=+v;break;
+      case 'plan':s.plan=+v;s.site='';break;
+      case 'method':s.method=v;s.site='';break;
+      case 'site':s.site=v===s.site?'':v;break;
+      default:return;
+    }
+    render();
+  }
+  if(key==='mode'||key==='restart')window.scrollTo(0,0);
+  if(saved||input){
+    const next=Array.from(document.querySelectorAll('[data-act],[data-input]')).find(el=>
+      saved?el.dataset.act===saved:el.dataset.input===input);
+    next?.focus({preventScroll:true});
+  }
+}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('[data-act],[data-map]');
+  if(b&&!b.disabled)act(b.dataset.act||b.dataset.map);
+});
+document.addEventListener('change',event=>{
+  if(event.target.dataset.input)act(event.target.dataset.input+':'+event.target.value);
+});
+render();
+if('ResizeObserver' in window)new ResizeObserver(draw).observe($('map'));
+else window.addEventListener('resize',draw);
+</script>
+</body>
+</html>

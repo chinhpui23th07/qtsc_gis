@@ -33,8 +33,9 @@ import { FireSimControlsComponent } from '@features/fire-sim/fire-sim-controls.c
 import { EvacuationPanelComponent } from '@features/fire-evacuation/evacuation-panel.component';
 import { FloodScenarioControlsComponent } from '@features/scenarios/flood/flood-scenario-controls.component';
 import { FloodScenarioService } from '@features/scenarios/flood/services/flood-scenario.service';
+import { SpatialInsightsComponent } from '@features/spatial-insights/spatial-insights.component';
 
-type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | null;
+type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | 'insights' | null;
 
 /**
  * Orchestrates one ArcGIS SceneView and tool-panel visibility.
@@ -51,6 +52,7 @@ type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | n
     WeatherControlsComponent,
     FloodScenarioControlsComponent,
     FireSimControlsComponent,
+    SpatialInsightsComponent,
     EvacuationPanelComponent,
   ],
   templateUrl: './map-view.component.html',
@@ -59,6 +61,7 @@ type MapToolPanel = 'camera-tour' | 'traffic' | 'weather' | 'flood-scenario' | n
 export class MapViewComponent {
   /** Forward Start/Stop UI events to the app shell (which owns the dashboard). */
   @Output() readonly scenarioStarted = new EventEmitter<void>();
+  @Output() readonly insightsChanged = new EventEmitter<boolean>();
   @Output() readonly scenarioRestored = new EventEmitter<void>();
 
   @ViewChild('mapContainer') private mapContainer?: ElementRef<HTMLDivElement>;
@@ -166,6 +169,11 @@ export class MapViewComponent {
     this.togglePanel('camera-tour');
   }
 
+  toggleInsights(): void {
+    this.closeQuickMenu();
+    this.togglePanel('insights');
+  }
+
   toggleTrafficPanel(): void {
     this.togglePanel('traffic');
   }
@@ -235,6 +243,12 @@ export class MapViewComponent {
     if (next === null) return;
     this.layerManager?.closeLayerMenu();
     if (next === 'traffic') this.routeEditor.stopEditing();
+    if (next === 'insights') {
+      this.routeEditor.stopEditing();
+      this.trafficRoute.stopEditing();
+      this.featureSelection.clearSelection();
+      this.insightsChanged.emit(true);
+    }
     this.activePanel.set(next);
     // Resize map after Angular renders the panel so SceneView matches the new container size.
     const self = this;
@@ -244,6 +258,7 @@ export class MapViewComponent {
   }
 
   private closeActivePanel(): void {
+    if (this.activePanel() === 'insights') this.insightsChanged.emit(false);
     if (this.activePanel() === 'traffic') {
       this.trafficRoute.stopEditing();
     }
@@ -303,11 +318,11 @@ export class MapViewComponent {
 
       this.featureSelection.initialize(
         view,
-        () => !this.routeEditor.isEditing() && !this.trafficRoute.isEditing(),
+        () => this.activePanel() !== 'insights' && !this.routeEditor.isEditing() && !this.trafficRoute.isEditing(),
       );
       this.streetView.initialize(
         view,
-        () => !this.routeEditor.isEditing() && !this.trafficRoute.isEditing() &&
+        () => this.activePanel() !== 'insights' && !this.routeEditor.isEditing() && !this.trafficRoute.isEditing() &&
           this.cameraTour.status() !== 'running',
       );
       // Attach without blocking map startup on optional weather visualization.

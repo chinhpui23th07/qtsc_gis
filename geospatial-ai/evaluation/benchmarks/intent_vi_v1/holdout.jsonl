@@ -1,0 +1,12 @@
+{"id":"H01a","family":"H01","challenge":"paraphrase","source":"synthetic","utterance":"Trong tháng 5 năm 2026, những hồ nào tại khu A có mực nước giảm trên 20 cm?","status":"unverified","review":null}
+{"id":"H01b","family":"H01","challenge":"paraphrase","source":"synthetic","utterance":"Hãy chỉ ra các hồ của khu A bị hạ mực nước hơn 20 cm trong tháng 5 năm 2026.","status":"unverified","review":null}
+{"id":"H02a","family":"H02","challenge":"paraphrase","source":"synthetic","utterance":"Tại khu B, kiểm tra xem ranh công viên dự kiến trên bản đồ có lấn vào đất trường học không.","status":"unverified","review":null}
+{"id":"H02b","family":"H02","challenge":"paraphrase","source":"synthetic","utterance":"Phần đất trường học ở khu B có nằm trong ranh công viên vừa vẽ không?","status":"unverified","review":null}
+{"id":"H03a","family":"H03","challenge":"paraphrase","source":"synthetic","utterance":"Chọn 3 điểm thu gom rác trong khu C để số hộ cách điểm gần nhất không quá 250 m là lớn nhất.","status":"unverified","review":null}
+{"id":"H03b","family":"H03","challenge":"paraphrase","source":"synthetic","utterance":"Ở khu C nên đặt ba điểm gom rác ở đâu để phục vụ nhiều hộ nhất trong bán kính 250 m?","status":"unverified","review":null}
+{"id":"H04a","family":"H04","challenge":"insufficient","source":"synthetic","utterance":"Đường vừa vẽ có đi qua khu vực phải bảo tồn không?","status":"unverified","review":null}
+{"id":"H04b","family":"H04","challenge":"insufficient","source":"synthetic","utterance":"Kiểm tra tuyến tôi vừa phác có cắt vùng bảo tồn hay không.","status":"unverified","review":null}
+{"id":"H05a","family":"H05","challenge":"ambiguous","source":"synthetic","utterance":"Tôi muốn cải thiện khu vực ven kênh ở khu D, nên bắt đầu từ đâu?","status":"unverified","review":null}
+{"id":"H05b","family":"H05","challenge":"ambiguous","source":"synthetic","utterance":"Bước đầu tiên để khu ven kênh của khu D tốt hơn là gì?","status":"unverified","review":null}
+{"id":"H06a","family":"H06","challenge":"conflict","source":"synthetic","utterance":"Làm một lối đi rộng ít nhất 5 m nhưng không được rộng quá 4 m ở khu E.","status":"unverified","review":null}
+{"id":"H06b","family":"H06","challenge":"conflict","source":"synthetic","utterance":"Trong khu E, hãy bố trí lối đi có bề rộng tối đa 4 m và tối thiểu 5 m.","status":"unverified","review":null}

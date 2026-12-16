@@ -1,0 +1,5 @@
+{
+  "version": "qtsc-energy-thresholds-v1",
+  "energy_kwh_day": {"warning_from": 10000, "high_from": 12000},
+  "co2_kg_day": {"warning_from": 3500, "high_from": 4500}
+}

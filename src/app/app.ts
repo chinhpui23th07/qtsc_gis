@@ -25,6 +25,7 @@ import { MapViewComponent } from '@features/map/map-view.component';
 })
 export class App {
   private readonly layerService = inject(ArcgisLayerService);
+  readonly insightsOpen = signal(false);
   readonly panelsOpen = signal(true);
   readonly scenarioActive = signal(false);
   /** Remember the original preference so Stop & Restore Map can restore it. */

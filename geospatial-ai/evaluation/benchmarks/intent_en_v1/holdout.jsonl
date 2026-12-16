@@ -1,0 +1,12 @@
+{"id":"E01a","family":"E01","challenge":"paraphrase","source":"synthetic","utterance":"Which lakes in Sector X lost over 25 cm of water level in July 2025?","status":"unverified","review":null}
+{"id":"E01b","family":"E01","challenge":"paraphrase","source":"synthetic","utterance":"List Sector X lakes whose levels fell by more than 25 centimeters in July 2025.","status":"unverified","review":null}
+{"id":"E02a","family":"E02","challenge":"paraphrase","source":"synthetic","utterance":"Does the market boundary proposed for parcel M5 encroach on school land?","status":"unverified","review":null}
+{"id":"E02b","family":"E02","challenge":"paraphrase","source":"synthetic","utterance":"Check whether the proposed market on M5 overlaps the school grounds.","status":"unverified","review":null}
+{"id":"E03a","family":"E03","challenge":"paraphrase","source":"synthetic","utterance":"Choose 3 recycling hubs in District West to maximize households served within 250 m.","status":"unverified","review":null}
+{"id":"E03b","family":"E03","challenge":"paraphrase","source":"synthetic","utterance":"Where should three recycling points go in District West to cover the most households within 250 meters?","status":"unverified","review":null}
+{"id":"E04a","family":"E04","challenge":"insufficient","source":"synthetic","utterance":"Would this proposed footbridge obstruct a protected view?","status":"unverified","review":null}
+{"id":"E04b","family":"E04","challenge":"insufficient","source":"synthetic","utterance":"Does the proposed pedestrian bridge here block any protected sightlines?","status":"unverified","review":null}
+{"id":"E05a","family":"E05","challenge":"ambiguous","source":"synthetic","utterance":"What would make the riverside in District North better?","status":"unverified","review":null}
+{"id":"E05b","family":"E05","challenge":"ambiguous","source":"synthetic","utterance":"How could we improve the District North waterfront?","status":"unverified","review":null}
+{"id":"E06a","family":"E06","challenge":"conflict","source":"synthetic","utterance":"Plan a plaza in Sector K with at least 800 square meters but at most 600 square meters.","status":"unverified","review":null}
+{"id":"E06b","family":"E06","challenge":"conflict","source":"synthetic","utterance":"In Sector K, design a plaza with a maximum area of 600 m² and a minimum area of 800 m².","status":"unverified","review":null}

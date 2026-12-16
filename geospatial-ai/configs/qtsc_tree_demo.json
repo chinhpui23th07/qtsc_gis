@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "scenario": "qtsc-trees-v1",
+  "project": "QTSC",
+  "crs": "EPSG:32648",
+  "start": "2030-06-01T07:00:00+07:00",
+  "end": "2030-06-01T18:00:00+07:00",
+  "sidewalk_width_m": 2.0,
+  "survey_strip_width_m": 2.0,
+  "existing_radius_m": 3.0,
+  "existing_height_m": 5.0,
+  "proposed_radius_m": 3.0,
+  "proposed_height_m": 5.0,
+  "assumptions": [
+    "Illustrative QTSC planning scenario. Hold the pinned source geometry and building heights fixed at the evaluation date.",
+    "Interpret road width as full carriageway width in metres. Construct continuous bands on both sides where space remains.",
+    "Survey strips exclude roads, sidewalk bands, parking and buildings. Access, soil, utilities and spacing are unverified.",
+    "Model both crown populations as horizontal disks at an assumed effective height. The proposed disk is a movable template only.",
+    "Solar angles use the NOAA approximate equations at the site centroid, true north and local UTC+07 time. No atmospheric refraction.",
+    "Pedestrian routes do not measure occupancy. Do not derive person-minutes from this snapshot."
+  ]
+}

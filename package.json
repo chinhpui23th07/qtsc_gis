@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit --project tsconfig.app.json",
     "audit": "node scripts/audit-project.cjs",
     "check:syntax": "node scripts/check-typescript-syntax.cjs",
+    "test:insights": "node scripts/test-spatial-insights.cjs",
     "test:core": "node scripts/test-core-refactor.cjs",
     "test:render": "node scripts/test-fire-depth-startup.cjs && node scripts/test-fire-blender-occlusion.cjs",
     "verify": "npm run check:syntax && npm run audit && npm run test:core && npm run test:render"

@@ -1,0 +1,9 @@
+{
+  "version": "qtsc-screening-v1",
+  "source": "Illustrative QTSC demo assumptions. Fit a circular pit in the survey strip. Require non-overlapping crown disks and a nearby sidewalk on the same segment.",
+  "grid_step_m": 1,
+  "pit_radius_m": 0.5,
+  "field_checks": [
+    "Verify utilities, soil, access, actual sidewalk limits and local setbacks before planting."
+  ]
+}

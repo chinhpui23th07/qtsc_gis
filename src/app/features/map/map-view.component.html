@@ -187,6 +187,20 @@
         <span class="quick-tooltip" aria-hidden="true">Rain → Flood Scenario</span>
       </div>
 
+      <div class="quick-action-item">
+        <button type="button" class="insights-toggle" [disabled]="loading() || !!errorMessage()"
+          [class.active]="activePanel() === 'insights'" [attr.aria-expanded]="activePanel() === 'insights'"
+          aria-label="Spatial Insights" title="Spatial Insights" (click)="toggleInsights()">
+          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m2 13 5-2m10 0 5 2-10 5-10-5m0 4 10 5 10-5"/>
+            <path d="M17 7c0 3.5-5 7-5 7S7 10.5 7 7a5 5 0 0 1 10 0Z"/>
+            <circle cx="12" cy="7" r="1.5"/>
+          </svg>
+        </button>
+        <span class="quick-tooltip" aria-hidden="true">Spatial Insights</span>
+      </div>
+
       <div class="quick-action-item layer-quick-action">
         <app-layer-manager
           [compact]="true"
@@ -196,6 +210,10 @@
     </div>
   }
 </div>
+
+@if (activePanel() === 'insights') {
+  <app-spatial-insights (closed)="toggleInsights()" />
+}
 
 <!-- =========================================
      WEATHER CONTROL PANEL

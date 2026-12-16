@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "area": "QTSC",
+  "snapshot": "2026-12-15T12:00:00+07:00",
+  "crs": "EPSG:32648",
+  "sources": {
+    "boundary": "977d16550b9e612bf34801a34fac4af5e6b87fee4332c3408af71ddc14792f6e",
+    "buildings": "3843be8ffc9bbfa32b5c3a620f2f9190d19a0114b8ee6308b5b72c36dd141668",
+    "roads": "0fd4056e04ff87a65e38487b18c46d116074c66b949aeeedac1a9f9c45feb658"
+  },
+  "illustrative_lines": {
+    "offset_m": 2.5,
+    "edge_margin_m": 0.5,
+    "min_length_m": 10
+  }
+}
