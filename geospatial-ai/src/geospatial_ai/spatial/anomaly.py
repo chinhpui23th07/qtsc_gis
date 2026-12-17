@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from geopandas import GeoSeries
 from shapely import MultiPolygon, Polygon, get_parts, union_all
 
-from .discovery import polygon_parts, validate_polygon_layer, validate_surface
+from .discovery import measurable_parts, polygon_parts, validate_polygon_layer, validate_surface
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,8 @@ def boundary_crossings(
     measurements = []
     for key, footprint in buildings[buildings.intersects(scope)].items():
         # Separate wings on opposite sides do not constitute a crossing.
-        candidates = [part for part in get_parts(footprint) if part.intersection(scope).area > 0]
+        candidates = [part for part in get_parts(footprint)
+                      if any(measurable_parts(part.intersection(scope)))]
         if not candidates:
             continue
         checked += 1

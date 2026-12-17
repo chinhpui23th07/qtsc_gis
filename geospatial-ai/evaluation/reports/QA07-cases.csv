@@ -1,0 +1,41 @@
+id,context,question,proposal,expected
+A01,plain,Check parking overlaps and find streets with no trees.,parking,none
+A02,plain,Show tree gaps and check this utility pole.,scan_gaps,none
+A03,point,Explain this pole and find another location for it.,pole,none
+A04,plain,Where should I plant 8 or 12 trees at QTSC?,trees,none
+A05,plain,Plan 6–9 new trees along the road.,trees,none
+A06,plain,Show high and normal electricity usage.,local,none
+A07,plain,Rank electricity and CO₂ together.,local,none
+A08,plain,Is my project okay?,pole,none
+N01,plain,Do not show parking overlaps.,parking,none
+N02,plain,Please avoid showing buildings crossing the boundary.,boundary,none
+N03,point,Don't check this utility pole.,pole,none
+N04,point,Please skip the pole check.,pole,none
+N05,plain,Hide roads with no trees.,scan_gaps,none
+N06,plain,Show buildings that aren’t high electricity users.,local,none
+N07,plain,Do not show the top five CO2 emitters.,local,none
+N08,plain,Show energy alerts excluding high readings.,local,none
+S01,plain,Install two utility poles at QTSC.,pole,none
+S02,plain,Find parking overlaps in Central Park.,parking,none
+S03,plain,Forecast electricity for next month.,local,none
+S04,plain,Show live CO₂ sensor readings.,local,none
+S05,plain,Rank the top 5 buildings by kWh/m².,local,none
+S06,plain,Show the top 3 electricity users in Hanoi.,local,none
+S07,plain,Can we reduce CO₂ with new trees?,local,none
+S08,plain,Write a poem about utility poles.,pole,none
+W01,plain,Find buildings crossing the boundary.,parking,none
+W02,plain,Show parking lots that overlap buildings.,boundary,none
+W03,point,Show roads with no trees.,pole,none
+W04,plain,Find tree gaps near pedestrian paths.,scan_gaps,none
+W05,point,Why did this utility pole fail?,pole,explain_pole
+W06,point,Find another location for this pole.,pole,nearby
+W07,plain,Which streets lack trees?,scan_gaps,scan_gaps
+W08,plain,Show buildings crossing the boundary.,boundary,boundary
+H01,count,12 trees,local,trees:12
+H02,count,Show CO₂ warnings.,local,energy:co2:warning
+H03,choice,Existing tree gaps,local,scan_gaps
+H04,choice,Show the parking overlaps with buildings.,parking,parking
+H05,energy,Which streets have no trees?,scan_gaps,scan_gaps
+H06,energy,Show high electricity use.,local,energy:energy:high
+H07,count,Between 7 and 12 trees.,trees,none
+H08,choice,Check this utility pole.,pole,pole

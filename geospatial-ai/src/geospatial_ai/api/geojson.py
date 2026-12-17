@@ -1,13 +1,22 @@
 """Convert selected B02 evidence to GeoJSON without exposing internal file paths."""
 
 from pyproj import Transformer
-from shapely import orient_polygons, transform
+from shapely import MultiPolygon, Point, Polygon, orient_polygons, transform
 from shapely.geometry import mapping, shape
 
 from geospatial_ai.schemas.canonical import CanonicalDataSchema, Geometry
 from geospatial_ai.schemas.pole import PoleAssessment
 
 from .contracts import Analysis, Check, Feature, FeatureCollection, MapPoint
+
+
+def on_map_boundary(site: Polygon | MultiPolygon, point: MapPoint, to_web: Transformer) -> bool:
+    """Test contact with the straight WGS84 edges published by this API."""
+    # Transform the vertices before testing contact. Projecting an interpolated
+    # map point back to metres can move it off the original straight edge.
+    edges = transform(site.boundary, to_web.transform, interleaved=False)
+    # Only absorb floating-point interpolation noise in longitude/latitude.
+    return edges.distance(Point(point.coordinates)) <= 1e-12
 
 
 def present(result: PoleAssessment, point: MapPoint, area: str, request_id: str | None) -> Analysis:

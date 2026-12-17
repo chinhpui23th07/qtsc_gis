@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -10,10 +11,11 @@ import httpx
 import pytest
 from pyproj import Transformer
 from shapely import transform
-from shapely.geometry import shape
+from shapely.geometry import box, mapping, shape
 
 from geospatial_ai.api.app import ROOT, app, create_app
 from geospatial_ai.orchestration.pole import evaluate_demo_pole
+from geospatial_ai.schemas.canonical import CanonicalDataSchema
 from geospatial_ai.schemas.pole import PolePoint, PoleRules
 from geospatial_ai.semantic.catalog import LocalCatalog
 
@@ -172,6 +174,52 @@ async def test_geojson_tracks_b02_evidence(client, snapshot, x, y):
             buffer, = [f for f in linked if f["properties"]["kind"] == "buffer"]
             polygon = transform(shape(buffer["geometry"]), to_metres.transform, interleaved=False)
             assert polygon.hausdorff_distance(shape(expected.buffer.model_dump())) < 1e-6
+
+
+async def test_map_edge_contact_blocks_search_before_asset_reads(client, monkeypatch):
+    # Straight edges are interpolated differently in the two coordinate systems.
+    site = box(678000, 1200300, 678350, 1200650)
+    boundary = CanonicalDataSchema(
+        feature_id="site", entity_type="boundary", status="simulated", crs="EPSG:32648",
+        provenance=dict(source="Synthetic square", dataset_id="boundary", dataset_version="1",
+                        layer="boundary", source_feature_id="site"),
+        geometry=mapping(site),
+    )
+    reads = []
+
+    def read(role):
+        reads.append(role)
+        return [boundary] if role == "boundary" else []
+
+    monkeypatch.setattr("geospatial_ai.api.app.demo_layer_reader", lambda *args: read)
+    web = Transformer.from_crs(32648, 4326, always_xy=True)
+
+    async def query(coords, search=False):
+        reads.clear()
+        inputs = {"question": "Find a better spot nearby."} if search else ACTION
+        response = await client.post("/analyze", json={
+            **inputs, "point": {"type": "Point", "coordinates": coords},
+        })
+        assert response.status_code == 200
+        return response.json()
+
+    first = await query(web.transform(678175, 1200475))
+    published, = [shape(f["geometry"]) for f in first["geojson"]["features"]
+                  if f["properties"]["kind"] == "boundary"]
+    for a, b in pairwise(published.exterior.coords):
+        for fraction in (0.25, 0.5, 0.75):
+            point = [x + (y - x) * fraction for x, y in zip(a, b)]
+            result = await query(point, search=True)
+            assert reads == ["boundary"]
+            assert result["checks"]["site"]["status"] == "review"
+            assert all(result["checks"][name]["status"] == "unknown" for name in ("utility_2d", "building_2d"))
+            assert result["comparison"]["status"] == "blocked"
+            assert result["comparison"]["sampled"] == 0 and result["comparison"]["candidate"] is None
+            assert result["geojson"]["features"][0]["geometry"]["coordinates"] == point
+
+    for shift, expected in [(-0.001, "fail"), (0, "review"), (0.001, "pass")]:
+        result = await query(web.transform(678175, 1200300 + shift))
+        assert result["checks"]["site"]["status"] == expected
 
 
 async def test_unavailable_catalog_and_partial_data(snapshot):

@@ -11,7 +11,7 @@ from geospatial_ai.adapters.qtsc_energy import FOLDER, ROOT, EnergyInputs, verif
 from geospatial_ai.insights.energy import Ranking, rank_buildings
 from geospatial_ai.schemas.discovery import DiscoveryRequest, SelectedArea
 from geospatial_ai.schemas.energy import EnergyRules, Metric
-from geospatial_ai.spatial.discovery import select_area
+from geospatial_ai.spatial.discovery import area_intersections, select_area
 
 RULES = Path("configs/qtsc_energy_thresholds.json")
 
@@ -47,5 +47,6 @@ def discover_energy_area(request: DiscoveryRequest, root: Path = ROOT
         return _rank(root, data, set()), None, data.buildings.iloc[:0]
     area, surface = scope
     # An edge or point contact does not include a building. Never prorate its daily totals.
-    footprints = data.buildings[data.buildings.intersection(surface).area > 0]
+    selected = area_intersections(data.buildings, surface)
+    footprints = data.buildings.loc[selected.index]
     return _rank(root, data, set(footprints.index)), area, footprints

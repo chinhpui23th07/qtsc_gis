@@ -6,7 +6,7 @@ from shapely.geometry import mapping
 
 from geospatial_ai.schemas.conflict import ParkingOverlap
 
-from .discovery import polygon_parts, validate_polygon_layer, validate_surface
+from .discovery import area_intersections, polygon_parts, validate_polygon_layer, validate_surface
 
 
 def parking_overlaps(area: Polygon | MultiPolygon, parking: GeoSeries, buildings: GeoSeries
@@ -16,16 +16,12 @@ def parking_overlaps(area: Polygon | MultiPolygon, parking: GeoSeries, buildings
     for layer in (parking, buildings):
         validate_polygon_layer(layer)
 
-    footprints = buildings[buildings.intersects(area)].intersection(area)
-    footprints = footprints[footprints.area > 0]
+    footprints = area_intersections(buildings, area)
     checked = 0
     measurements = []
-    for parking_id, lot in parking[parking.intersects(area)].intersection(area).items():
-        if lot.area <= 0:
-            continue
+    for parking_id, lot in area_intersections(parking, area).items():
         checked += 1
-        pieces = footprints[footprints.intersects(lot)].intersection(lot)
-        pieces = pieces[pieces.area > 0]
+        pieces = area_intersections(footprints, lot)
         if pieces.empty:
             continue
         # Union after clipping is equivalent to intersecting with the union.

@@ -9,6 +9,7 @@ from shapely.geometry import mapping, shape
 from shapely.geometry.base import BaseGeometry
 
 from geospatial_ai.schemas.discovery import DiscoveryRequest, SelectedArea
+from geospatial_ai.spatial.proximity import EPSILON_M
 
 
 def validate_surface(area: Polygon | MultiPolygon) -> None:
@@ -37,6 +38,26 @@ def polygon_parts(geometry: BaseGeometry) -> Iterator[Polygon]:
     else:
         for part in geometry.geoms:
             yield from polygon_parts(part)
+
+
+def measurable_parts(geometry: BaseGeometry) -> Iterator[Polygon]:
+    """Keep metric polygon components wider than numerical boundary noise."""
+    # A numerical strip scales with edge length. Test each part separately so
+    # a long contact cannot mask a real small patch.
+    for part in polygon_parts(geometry):
+        if part.area > EPSILON_M * part.length:
+            yield part
+
+
+def area_intersections(layer: GeoSeries, surface: Polygon | MultiPolygon) -> GeoSeries:
+    """Clip metric polygons, excluding boundary noise from CRS round trips."""
+    clipped = layer[layer.intersects(surface)].intersection(surface)
+    retained = {}
+    for key, geometry in clipped.items():
+        parts = list(measurable_parts(geometry))
+        if parts:
+            retained[key] = parts[0] if len(parts) == 1 else MultiPolygon(parts)
+    return GeoSeries(retained, crs=layer.crs)
 
 
 def select_area(request: DiscoveryRequest, site: Polygon, working_crs: str

@@ -84,6 +84,22 @@ def count_value(quote: str) -> Count:
     return Count(value=value, quote=quote)
 
 
+# Negated operations are distinct from filters such as "roads without trees".
+EXCLUDED_ACTION = re.compile(
+    r"\b(?:do not|don['’]t|never|instead of|avoid(?:ing)?|skip(?:ping)?|hid(?:e|ing)|"
+    r"omit(?:ting)?|exclud(?:e|ing)|except)\b", re.I,
+)
+
+
+def tree_count_range(text: str) -> bool:
+    """A range does not authorize planning for either endpoint."""
+    return bool(re.search(
+        rf"\b(?:between\s+{NUMBER}(?:\s+trees?)?\s+and\s+|"
+        rf"{NUMBER}(?:\s+trees?)?\s*(?:[-–—−]|\bto\b|\bor\b)\s*)"
+        rf"{NUMBER}\s+(?:new\s+)?trees?\b", text, re.I,
+    ))
+
+
 def count_and_entity(text: str) -> tuple[Count | None, str | None]:
     pairs = []
     for m in re.finditer(rf"\b({NUMBER}) (?:more |extra |new |proposed |planned )?({ENTITY})\b", text, re.I):

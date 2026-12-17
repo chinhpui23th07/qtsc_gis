@@ -1,0 +1,16 @@
+edge_index,edge_length_m,web_midpoint_offset_mm,site_before,site_after,search_after,sampled_after
+0,233.267,0.2245577,pass,review,blocked,0
+1,160.744,0.0984876,fail,review,blocked,0
+2,161.048,0.0935287,fail,review,blocked,0
+3,85.403,0.0208746,fail,review,blocked,0
+4,112.914,0.0284842,fail,review,blocked,0
+5,74.502,0.0162781,fail,review,blocked,0
+6,83.982,0.0268685,fail,review,blocked,0
+7,118.791,0.0524931,fail,review,blocked,0
+8,354.570,0.535519,fail,review,blocked,0
+9,156.441,0.0355395,fail,review,blocked,0
+10,247.731,0.0710257,fail,review,blocked,0
+11,174.568,0.0294073,pass,review,blocked,0
+12,93.105,0.0331268,pass,review,blocked,0
+13,323.680,0.3953674,pass,review,blocked,0
+14,338.501,0.4352341,pass,review,blocked,0

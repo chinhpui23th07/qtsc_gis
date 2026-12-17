@@ -6,7 +6,7 @@ from functools import cache
 from pathlib import Path
 from uuid import uuid4
 
-from shapely import Point
+from shapely import MultiPolygon, Point, Polygon
 from shapely.geometry import shape
 
 from geospatial_ai.adapters.qtsc_demo import read_demo_layer
@@ -15,13 +15,14 @@ from geospatial_ai.rules.pole import proximity_check
 from geospatial_ai.schemas.canonical import CanonicalDataSchema
 from geospatial_ai.schemas.pole import PoleAssessment, PoleCheck, PolePoint, PoleRules
 from geospatial_ai.semantic.catalog import Catalog
-from geospatial_ai.spatial.proximity import measure
+from geospatial_ai.spatial.proximity import EPSILON_M, measure
 
 LayerReader = Callable[[str], Sequence[CanonicalDataSchema]]
 
 
 def evaluate_pole(point: PolePoint, rules: PoleRules, *, snapshot: datetime,
-                  read: LayerReader) -> PoleAssessment:
+                  read: LayerReader,
+                  on_display_edge: Callable[[Polygon | MultiPolygon], bool] | None = None) -> PoleAssessment:
     """Read dependencies lazily. Outside the site, no asset data is requested."""
     origin = Point(point.coordinates)
 
@@ -40,10 +41,12 @@ def evaluate_pole(point: PolePoint, rules: PoleRules, *, snapshot: datetime,
     site = shape(boundary.geometry.model_dump()) if boundary else None
     if site is None:
         scope = PoleCheck(status="unknown", reason="A unique site boundary is unavailable.")
+    elif origin.distance(site.boundary) <= EPSILON_M:
+        scope = PoleCheck(status="review", reason="The point lies on the site boundary.")
+    elif on_display_edge is not None and on_display_edge(site):
+        scope = PoleCheck(status="review", reason="The point lies on the displayed site boundary.")
     elif site.contains(origin):
         scope = PoleCheck(status="pass", reason="The point is inside the site.")
-    elif site.covers(origin):
-        scope = PoleCheck(status="review", reason="The point lies on the site boundary.")
     else:
         scope = PoleCheck(status="fail", reason="The point is outside the site.")
 

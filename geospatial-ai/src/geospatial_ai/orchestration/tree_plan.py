@@ -5,7 +5,7 @@ from collections.abc import Callable
 from zoneinfo import ZoneInfo
 
 from geospatial_ai.agents.datasets import requirements_for_goal
-from geospatial_ai.agents.english import NUMBER
+from geospatial_ai.agents.english import NUMBER, tree_count_range
 from geospatial_ai.agents.goals import (
     WALKING, answer_goal, decompose_goal, goal_question, parse_goal_period,
 )
@@ -52,10 +52,12 @@ def _prepare(question: str, project: str) -> GoalDecomposition:
         pending.setdefault("scope", Clarification(field="scope", reason="missing"))
     elif re.search(rf"\b{re.escape(project)} (?:and|or) [A-Z]{{2,}}\b", question):
         pending["scope"] = Clarification(field="scope", reason="ambiguous")
-    if not stated.quantity:
-        pending.setdefault("quantity", Clarification(field="quantity", reason="missing"))
-    elif re.search(rf"\b{NUMBER}\s+(?:trees?\s+)?(?:or|to)\s+{NUMBER}\s+trees?\b", question, re.I):
+    if tree_count_range(question):
+        # The last count in a range is not a confirmed planting quantity.
+        intent = intent.model_copy(update={"stated": stated.model_copy(update={"quantity": None})})
         pending["quantity"] = Clarification(field="quantity", reason="ambiguous")
+    elif not stated.quantity:
+        pending.setdefault("quantity", Clarification(field="quantity", reason="missing"))
     if not goal.options and not stated.goal and not stated.metric:
         # Offer both measures even for a bare request to find planting sites.
         goal = goal.model_copy(update={"options": WALKING})

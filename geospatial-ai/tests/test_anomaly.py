@@ -59,6 +59,28 @@ def test_only_selected_crossing_parts_of_a_multipart_building():
     assert count == 1 and first.outside.area == 20 and first.crossing_parts_m2 == 40
 
 
+@pytest.mark.parametrize("offset,selected", [
+    (-0.001, True), (-1e-6, True), (-1e-9, False), (0, False), (0.001, False),
+])
+def test_selection_contact_ignores_projection_noise_only(offset, selected):
+    # The building crosses the site, but the drawing only selects it from the right.
+    building = box(20, 10, 40, 110)
+    selection = box(40 + offset, 10, 50, 30)
+    count, hits = boundary_crossings(SITE, selection, layer({"B": building}))
+    assert count == len(hits) == int(selected)
+    if selected:
+        assert hits[0].outside.equals(box(20, 100, 40, 110))
+        assert hits[0].crossing_parts_m2 == building.area
+
+
+def test_projection_noise_does_not_select_a_second_wing():
+    building = MultiPolygon([box(-2, 10, 5, 20), box(-3, 30, 4, 40)])
+    selection = box(4 - 1e-9, 10, 10, 40)
+    count, (hit,) = boundary_crossings(SITE, selection, layer({"B": building}))
+    assert count == 1 and hit.crossing_parts_m2 == 70
+    assert hit.outside.equals(box(-2, 10, 0, 20))
+
+
 def test_holes_are_respected():
     site = SITE.difference(box(10, 10, 30, 30))
     buildings = layer({"cross": box(5, 12, 15, 15), "void": box(20, 20, 25, 25)})

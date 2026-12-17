@@ -130,6 +130,17 @@ def test_missing_invalid_or_ambiguous_count_is_not_a_budget(count):
     assert plan(question=question, catalog=no_catalog).field == "quantity"
 
 
+@pytest.mark.parametrize("span", ["between 5 and 10", "5–10", "5-10", "5 to 10", "between five and ten"])
+def test_range_requires_an_explicit_count_before_planning(span):
+    question = ORIGINAL.replace("50", span)
+    pending = plan(FIND, question=question, catalog=no_catalog)
+    assert pending.field == "quantity" and pending.goal.intent.stated.quantity is None
+    with pytest.raises(InvalidTreeAnswer):
+        plan(FIND, AREA, INSTANT, question=question, catalog=no_catalog)
+    result = plan(FIND, ("quantity", "7"), AREA, INSTANT, question=question)
+    assert result.status == "metadata_matched" and result.goal.intent.stated.quantity.value == 7
+
+
 def test_ceiling_is_not_an_exact_count_and_still_limits_the_answer():
     question = "Where should I plant at most 50 trees at QTSC to improve walking comfort?"
     assert plan(question=question, catalog=no_catalog).field == "quantity"

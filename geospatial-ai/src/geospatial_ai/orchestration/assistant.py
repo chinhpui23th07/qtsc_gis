@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from geospatial_ai.agents.assistant import Suggestion, propose, validate_chat
+from geospatial_ai.agents.english import EXCLUDED_ACTION, tree_count_range
 from geospatial_ai.agents.intent import DISCOVER, EVALUATE, OPTIMIZE, QUESTIONS, parse_intent
 from geospatial_ai.agents.pole_request import pole_request
 from geospatial_ai.schemas.assistant import Category, ChatReply, ChatRequest, Status, Tool
@@ -69,7 +70,8 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
         return bool(re.search(r"\b(?:" + pattern + r")\b", text))
 
     # A known missing task or explicit answer needs no cloud round trip.
-    planting = has(r"plant|planting|add|place|locate|allocate") and has(r"trees?")
+    planting = has(r"trees?") and (has(r"plant|planting|add|place|allocate")
+                                    or has(r"locate") and not has(r"no trees|tree gaps?|without trees|missing trees"))
     if confirmed:
         action = confirmed
     elif (planting and intent.task is None
@@ -80,10 +82,11 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
         proposed, model = await (provider or propose)(body, root, TOOL_PROMPT)
         action = proposed.action
 
-    if action == "out_of_scope" or has(r"(?:write|compose) (?:me )?(?:a )?(?:poem|song|story)"):
+    if action == "out_of_scope" or has(r"translate|(?:write|compose) (?:me )?(?:a )?(?:poem|song|story)"):
         return reply("unsupported", SCOPE, category="out_of_scope")
     definition = bool(re.match(r"(?:what (?:is|are|does)|define|explain the concept of) ", text))
-    if definition and not has(r"here|selected|this|how many|which|qtsc|our|best|current|my|nearby"):
+    site_query = has(r"buildings? (?:that |which )?(?:cross\w*|outside)") and has(r"boundary|perimeter")
+    if definition and not site_query and not has(r"here|selected|this|how many|which|qtsc|our|best|current|my|nearby"):
         if action == "general":
             return reply("answerable", proposed.message, category="general")
         return reply("ambiguous", "Do you want a definition or a map analysis?")
@@ -112,13 +115,15 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
         return reply("ambiguous", "Which check should we do first? Please ask for one map operation at a time.")
     if tree_proposal:
         return reply("unsupported", "I can plan new tree locations, but cannot evaluate a supplied tree layout.", EVALUATE)
-    if planting and has(r"don't|do not|never|avoid"):
-        return reply("ambiguous", "What should I check without planning new trees?")
+    if EXCLUDED_ACTION.search(text):
+        return reply("ambiguous", "Which single map operation would you like me to suggest?")
     if planting and intent.task is None and not confirmed and not has(r"new (?:planting )?(?:locations|sites)"):
         return reply("ambiguous", TREE_CHOICE)
     if action in {"clarify", "none"}:
         # A single supported pole check may need a point, not a choice of task.
-        if pole and pole_request(question, "QTSC") == "evaluate":
+        if parking and has(r"buildings?"):
+            action = "parking"
+        elif pole and pole_request(question, "QTSC") == "evaluate":
             action = "pole"
         else:
             return reply("ambiguous", TREE_CHOICE if planting else QUESTIONS["task"])
@@ -129,11 +134,19 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
             return reply("ambiguous", QUESTIONS["task"])
         return reply("answerable", proposed.message, category="general")
 
+    # A generic point check would discard an explicit follow-up request.
+    if action == "pole" and pole:
+        alternative = has(r"alternative|(?:better|another) (?:spot|location|point)")
+        explanation = has(r"why|explain|reason|evidence")
+        if alternative and explanation:
+            return reply("ambiguous", "Should I explain this pole check or find an alternative?", EVALUATE)
+        if alternative:
+            action = "nearby"
+        elif explanation:
+            action = "explain_pole"
     tool = TOOLS[action]
     if stated.scope and stated.scope.casefold() != "qtsc":
         return reply("unsupported", "The current map tools cover QTSC only.", tool.task)
-    if has(r"do not|don't|never|instead of"):
-        return reply("ambiguous", "Which single map operation would you like me to suggest?")
     # T23's task is a broad hint. For example, 'check' also occurs in discovery requests.
     expected = DISCOVER if discovery else EVALUATE if pole else OPTIMIZE if planting else None
     cues = {
@@ -149,7 +162,7 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
     }
     if (not cues[action] or expected and expected != tool.task or parking and action != "parking"
             or boundary and action != "boundary" or gaps and action not in {"scan_routes", "scan_gaps"}
-            or gaps and has(r"walking routes?|pedestrian routes?") and action != "scan_routes"
+            or gaps and has(r"(?:walking|pedestrian) (?:routes?|paths?|corridors?|trails?)") and action != "scan_routes"
             or action == "trees" and intent.task == EVALUATE and not confirmed
             or not expected and intent.task and intent.task != tool.task and not tool.selection):
         return reply("ambiguous", TREE_CHOICE if planting else QUESTIONS["task"])
@@ -158,7 +171,7 @@ async def suggest(body: ChatRequest, root: Path, *, provider: Proposer | None = 
     if tool.selection == "finding" and not body.has_finding:
         return reply("needs_input", "Select a finding in Discover first, then ask why it ranked there.", tool.task)
     if action == "trees" and (has(r"up to|at most|at least|between|or|versus|zero|0 trees?")
-                              or re.search(r"\d+\s*(?:-|to)\s*\d+\s+trees?", text)):
+                              or tree_count_range(text)):
         return reply("ambiguous", TREE_COUNT, OPTIMIZE)
 
     blocker = await asyncio.to_thread(check_inputs, tool, root)

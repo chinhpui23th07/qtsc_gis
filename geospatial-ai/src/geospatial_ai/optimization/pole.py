@@ -57,7 +57,7 @@ def find_nearby(original: PoleAssessment, read: LayerReader, settings: SearchSet
     candidates = points([(x + dx, y + dy) for dx, dy in offsets])
     rules = original.rules
     edge = max(rules.utility_radius_m, rules.building_radius_m)
-    eligible = site.contains(candidates) & (distance(candidates, site.boundary) >= edge)
+    eligible = site.contains(candidates) & (distance(candidates, site.boundary) >= edge - EPSILON_M)
     margins = []
     for role, limit in (("underground_utilities", rules.utility_radius_m),
                         ("buildings", rules.building_radius_m)):

@@ -33,8 +33,8 @@ def measure(
             relation = "touching"
         else:
             relation = "inside" if distance < radius else "outside"
-        # A zero-length line would be invalid geometry.
-        witness = point if distance == 0 else shortest_line(point, geometry)
+        # Sub-tolerance endpoints can coincide after the WGS84 round trip.
+        witness = point if distance <= EPSILON_M else shortest_line(point, geometry)
         evidence.append(ProximityEvidence(
             feature=feature, distance_m=distance, measurement=mapping(witness), relation=relation,
         ))

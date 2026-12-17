@@ -90,6 +90,15 @@ def test_ranking_uses_area_not_percentage_and_keeps_equal_ranks():
     assert scan(buildings, lots=dict(reversed(lots.items()))) == (checked, hits)
 
 
+def test_boundary_noise_does_not_count_or_erase_a_real_patch():
+    strip = box(10 - 1e-9, 0, 11, 4)
+    assert scan({"A": strip}) == (1, ())
+    patch = box(9.999, 5, 10.001, 5.001)
+    _, (hit,) = scan({"A": MultiPolygon([strip, patch])})
+    assert hit.overlap_m2 == pytest.approx(1e-6)
+    assert shape(hit.overlap_geometry.model_dump()).is_valid
+
+
 def test_small_positive_intersection_is_not_rounded_away():
     _, (hit,) = scan({"A": box(9.99999, 0, 11, 1)})
     assert hit.overlap_m2 == pytest.approx(0.00001)

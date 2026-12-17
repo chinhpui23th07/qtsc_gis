@@ -28,7 +28,7 @@ from .contracts import Analysis, AnalyzeRequest, Comparison, DecisionAnalysis, F
 from .discovery import ScanRequest, ScanResponse
 from .discovery_followup import AreaAnswer, AreaQuestion, DiscoveryService
 from .energy import EnergyRequest, EnergyResponse, energy_scan
-from .geojson import present
+from .geojson import on_map_boundary, present
 from .tree_plan import plan_qtsc_trees
 from .tree_optimization import TreeCheck, TreeNotice, WebComparison, optimize_trees, verify_trees
 
@@ -145,7 +145,10 @@ def create_app(root: Path = ROOT) -> FastAPI:
             catalog = LocalCatalog.from_json(folder / "catalog.json", grants=grants)
             rules = PoleRules.model_validate_json((configs / "pole_demo_rules.json").read_bytes())
             read = demo_layer_reader(folder, catalog, area, crs, snapshot)
-            result = evaluate_pole(point, rules, snapshot=snapshot, read=read)
+            result = evaluate_pole(
+                point, rules, snapshot=snapshot, read=read,
+                on_display_edge=lambda site: on_map_boundary(site, body.point, to_web),
+            )
             analysis = present(result, body.point, area, body.request_id)
             if decision is None:
                 return analysis

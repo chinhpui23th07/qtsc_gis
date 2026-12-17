@@ -99,6 +99,13 @@ async def test_partial_footprint_is_not_prorated_and_ranks_are_local(client):
     assert polygon.equals_exact(web(TOWER), tolerance=1e-9, normalize=True)
 
 
+@pytest.mark.parametrize("offset,expected", [(-0.001, ["B137"]), (0, []), (0.001, [])])
+async def test_touching_building_edge_is_not_positive_area(client, offset, expected):
+    area = box(678040 + offset, 1200310, 678050, 1200350)
+    result = await client.post("/discover/energy", json=select(area))
+    assert [item["building_id"] for item in result.json()["buildings"]] == expected
+
+
 async def test_empty_and_outside_are_distinct(client):
     empty = (await client.post("/discover/energy", json=select(box(678060, 1200310, 678080, 1200340)))).json()
     assert empty["area_m2"] > 0 and not empty["buildings"]
@@ -137,6 +144,11 @@ async def ask(client, question):
     ("Show CO₂ warnings", "co2", "warning", None),
     ("Which buildings have high carbon emissions?", "co2", "high", None),
     ("Which buildings exceed the energy threshold?", "energy", "alerts", None),
+    ("Show electricity use under the warning threshold.", "energy", "normal", None),
+    ("Which buildings use less electricity than the warning threshold?", "energy", "normal", None),
+    ("Show CO₂ below the warning threshold.", "co2", "normal", None),
+    ("Show buildings above the CO2 warning threshold.", "co2", "alerts", None),
+    ("Show the three buildings with the highest CO2 emissions.", "co2", "all", 3),
     ("Show normal CO2 levels", "co2", "normal", None),
     ("Which building uses the most electricity?", "energy", "all", 1),
     ("Top 2 grid CO2 emitters", "co2", "all", 2),
@@ -169,10 +181,30 @@ async def test_energy_bank_stays_local_with_synthetic_buildings(client, tmp_path
 @pytest.mark.parametrize("question", [
     "Do not show energy alerts.", "Don't open the CO2 map.", "Don’t show high electricity usage.",
     "Show energy alerts except high ones.", "Never display CO₂ for B137.",
+    "Show energy alerts excluding high readings.", "Show CO₂ alerts EXCLUDING warnings.",
+    "Skip the high electricity readings.", "Please omit normal CO2 readings.",
 ])
 async def test_negated_requests_offer_no_energy_action(client, question):
     answer = await ask(client, question)
     assert answer["status"] == "ambiguous" and answer["action"] == "none" and answer["energy_view"] is None
+
+
+async def test_local_quantity_does_not_bypass_privacy(client):
+    for suffix in ("password=secret", "user@example.com", "1234567", "10.12345"):
+        result = await client.post("/assistant", json={
+            "request_id": "local", "question": f"Show electricity above 12000 kWh {suffix}",
+        })
+        assert result.status_code == 422
+
+
+async def test_strict_threshold_does_not_offer_an_inclusive_view(client, tmp_path):
+    path = tmp_path / RULES
+    rules = json.loads(path.read_text())
+    rules["energy_kwh_day"].update(warning_from=12500, high_from=15000)
+    path.write_text(json.dumps(rules))
+    answer = await ask(client, "Show electricity above the warning threshold.")
+    assert answer["status"] == "unsupported" and answer["action"] == "none"
+    assert "equal" in answer["message"]
 
 
 async def test_lookup_both_readings(client):
@@ -207,6 +239,18 @@ async def test_lookup_both_readings(client):
     ("Show energy and CO2 rankings", "ambiguous"),
     ("High energy and parking overlaps", "ambiguous"),
     ("Top 101 energy users", "ambiguous"),
+    ("Show buildings with electricity above 12000 kWh.", "ambiguous"),
+    ("Which buildings emit CO₂ below the high threshold?", "unsupported"),
+    ("Find clusters of high electricity consumption.", "unsupported"),
+    ("Where are the CO2 hotspots?", "unsupported"),
+    ("Which buildings have no CO2 readings?", "unsupported"),
+    ("Which buildings have low electricity use?", "ambiguous"),
+    ("Please hide CO2 alerts.", "ambiguous"),
+    ("Show buildings that aren't high CO2 emitters.", "ambiguous"),
+    ("Show electricity per m².", "data_gap"),
+    ("Show high CO₂ levels inside buildings.", "data_gap"),
+    ("Show grid electricity for B137.", "unsupported"),
+    ("Show top 3 buildings by grid kWh.", "unsupported"),
     ("Buildings above 4,000 kg CO2?", "ambiguous"),
 ])
 async def test_energy_limits(client, question, status):

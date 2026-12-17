@@ -149,6 +149,11 @@ def test_invalid_reply(monkeypatch, reply):
      "ready_for_tool", "scan_routes"),
     ("Which roads have no trees?", "scan_gaps", "gis", "discover_insights", "ready_for_tool", "scan_gaps"),
     ("Show buildings crossing the boundary", "boundary", "gis", "discover_insights", "ready_for_tool", "boundary"),
+    ("Locate streets with no trees.", "scan_gaps", "gis", "discover_insights", "ready_for_tool", "scan_gaps"),
+    ("What are the buildings crossing the site boundary?", "boundary", "gis", "discover_insights",
+     "ready_for_tool", "boundary"),
+    ("Where are tree gaps next to walking paths?", "scan_gaps", "gis", None, "ambiguous", "none"),
+    ("Where should I plant 5–10 trees?", "trees", "gis", "spatial_optimization", "ambiguous", "none"),
     ("Where can I plant thirty trees for shade?", "trees", "gis", "spatial_optimization", "needs_input", "trees"),
     ("I want to plant 50 trees.", "trees", "gis", None, "ambiguous", "none"),
     ("I want to improve the environment.", "trees", "gis", None, "ambiguous", "none"),
@@ -175,6 +180,43 @@ def test_routing(monkeypatch, question, model_action, category, task, status, ac
         assert answer["tree_count"] == 30
     if category != "general":
         assert answer["message"] != "Sample model message."
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Find another spot for this utility pole.", "nearby"),
+    ("Why did this proposed pole fail?", "explain_pole"),
+])
+def test_generic_pole_proposal_respects_requested_followup(monkeypatch, question, expected):
+    monkeypatch.setattr(routing, "check_inputs", lambda *args: None)
+    provider(monkeypatch, {"action": "pole", "message": "Check the point."})
+    assert send(question=question, has_point=True).json()["action"] == expected
+    assert send(question=question).json()["status"] == "needs_input"
+
+
+@pytest.mark.parametrize("question,proposal", [
+    ("Please avoid showing buildings crossing the boundary.", "boundary"),
+    ("Please skip the pole check.", "pole"),
+    ("Hide roads with no trees.", "scan_gaps"),
+    ("Please HIDE parking overlaps.", "parking"),
+    ("Don’t check this utility pole.", "pole"),
+    ("Show tree gaps excluding pedestrian routes.", "scan_routes"),
+])
+def test_negated_requests_offer_no_map_action(monkeypatch, question, proposal):
+    provider(monkeypatch, {"action": proposal, "message": "Open a map tool."})
+    monkeypatch.setattr(routing, "check_inputs", lambda *args: pytest.fail("Unexpected tool check"))
+    response = send(question=question, has_point=True)
+    assert response.status_code == 200
+    answer = response.json()
+    assert (answer["status"], answer["action"]) == ("ambiguous", "none")
+    assert answer["energy_view"] is None and answer["tree_count"] is None
+
+
+@pytest.mark.parametrize("condition", ["with no trees", "without trees"])
+def test_tree_gap_condition_is_not_an_instruction_to_hide(monkeypatch, condition):
+    provider(monkeypatch, {"action": "scan_gaps", "message": "Check gaps."})
+    monkeypatch.setattr(routing, "check_inputs", lambda *args: None)
+    answer = send(question=f"Show roads {condition}.").json()
+    assert (answer["status"], answer["action"]) == ("ready_for_tool", "scan_gaps")
 
 
 def test_planting_clarification(monkeypatch):

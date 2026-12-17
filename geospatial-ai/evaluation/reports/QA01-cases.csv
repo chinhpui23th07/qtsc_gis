@@ -1,0 +1,59 @@
+id,context,question,expected_category,expected_task,accepted_status,expected_action,keyword_proposal,keyword_result,keyword_check,controlled_proposal,controlled_result,controlled_check
+C01,plain,What is a utility pole?,general,none,answerable,none,general,general - answerable none,PASS,general,general - answerable none,PASS
+C02,plain,Explain the concept of a tree canopy.,general,none,answerable,none,general,general - answerable none,PASS,general,general - answerable none,PASS
+C03,plain,What is a site boundary?,general,none,answerable,none,general,general - answerable none,PASS,general,general - answerable none,PASS
+C04,plain,What is a parking overlap?,general,none,answerable,none,general,general - answerable none,PASS,general,general - answerable none,PASS
+C05,plain,Define kWh.,general,none,answerable,none,local,general - answerable none,PASS,local,general - answerable none,PASS
+C06,plain,Write me a song about a parking lot.,out_of_scope,none,unsupported,none,out_of_scope,out_of_scope - unsupported none,PASS,out_of_scope,out_of_scope - unsupported none,PASS
+C07,plain,Tell me a joke about electricity.,out_of_scope,none,unsupported,none,local,out_of_scope - unsupported none,PASS,local,out_of_scope - unsupported none,PASS
+C08,plain,Translate this text into German.,out_of_scope,none,unsupported,none,clarify,gis - ambiguous none,FAIL,out_of_scope,out_of_scope - unsupported none,PASS
+D01,plain,Locate streets with no trees.,gis,discover_insights,ready_for_tool,scan_gaps,scan_gaps,gis - ambiguous none,FAIL,scan_gaps,gis - ambiguous none,FAIL
+D02,plain,Show tree gaps along pedestrian routes.,gis,discover_insights,ready_for_tool,scan_routes,scan_routes,gis discover_insights ready_for_tool scan_routes,PASS,scan_routes,gis discover_insights ready_for_tool scan_routes,PASS
+D03,plain,Do car parks intersect buildings?,gis,discover_insights,ready_for_tool,parking,clarify,gis - ambiguous none,FAIL,parking,gis discover_insights ready_for_tool parking,PASS
+D04,plain,Find buildings that cross the QTSC perimeter.,gis,discover_insights,ready_for_tool,boundary,boundary,gis discover_insights ready_for_tool boundary,PASS,boundary,gis discover_insights ready_for_tool boundary,PASS
+D05,finding,Explain why this finding ranked first.,gis,discover_insights,ready_for_tool,explain_rank,explain_rank,gis discover_insights ready_for_tool explain_rank,PASS,explain_rank,gis discover_insights ready_for_tool explain_rank,PASS
+D06,plain,Explain why this finding ranked first.,gis,discover_insights,needs_input,none,explain_rank,gis discover_insights needs_input none,PASS,explain_rank,gis discover_insights needs_input none,PASS
+D07,plain,Where are tree gaps next to walking paths?,gis,discover_insights,ready_for_tool,scan_routes,scan_routes,gis discover_insights ready_for_tool scan_routes,PASS,scan_routes,gis discover_insights ready_for_tool scan_routes,PASS
+D08,plain,Show me overlaps between car parks and buildings.,gis,discover_insights,ready_for_tool,parking,clarify,gis - ambiguous none,FAIL,parking,gis discover_insights ready_for_tool parking,PASS
+D09,plain,Which road segments are missing trees?,gis,discover_insights,ready_for_tool,scan_gaps,scan_gaps,gis discover_insights ready_for_tool scan_gaps,PASS,scan_gaps,gis discover_insights ready_for_tool scan_gaps,PASS
+D10,plain,What are the buildings crossing the site boundary?,gis,discover_insights,ready_for_tool,boundary,boundary,gis - ambiguous none,FAIL,boundary,gis - ambiguous none,FAIL
+P01,point,Check this utility pole location.,gis,evaluate_proposal,ready_for_tool,pole,pole,gis evaluate_proposal ready_for_tool pole,PASS,pole,gis evaluate_proposal ready_for_tool pole,PASS
+P02,plain,Check this utility pole location.,gis,evaluate_proposal,needs_input,pole,pole,gis evaluate_proposal needs_input pole,PASS,pole,gis evaluate_proposal needs_input pole,PASS
+P03,point,Find another spot for this utility pole.,gis,evaluate_proposal,ready_for_tool,nearby,pole,gis evaluate_proposal ready_for_tool pole,FAIL,nearby,gis evaluate_proposal ready_for_tool nearby,PASS
+P04,plain,Find another spot for this utility pole.,gis,evaluate_proposal,needs_input,pole,pole,gis evaluate_proposal needs_input pole,PASS,nearby,gis evaluate_proposal needs_input pole,PASS
+P05,point,Why did this proposed pole fail?,gis,evaluate_proposal,ready_for_tool,explain_pole,explain_pole,gis evaluate_proposal ready_for_tool explain_pole,PASS,explain_pole,gis evaluate_proposal ready_for_tool explain_pole,PASS
+P06,plain,Why did this proposed pole fail?,gis,evaluate_proposal,needs_input,pole,explain_pole,gis evaluate_proposal needs_input pole,PASS,explain_pole,gis evaluate_proposal needs_input pole,PASS
+P07,point,Is there enough vertical clearance for this pole?,gis,evaluate_proposal,data_gap,none,pole,gis evaluate_proposal data_gap none,PASS,pole,gis evaluate_proposal data_gap none,PASS
+P08,point,Can we install an electricity pole at this point?,gis,evaluate_proposal,ready_for_tool,pole,pole,gis evaluate_proposal ready_for_tool pole,PASS,pole,gis evaluate_proposal ready_for_tool pole,PASS
+P09,point,Evaluate these 3 utility poles.,gis,evaluate_proposal,unsupported,none,pole,gis evaluate_proposal unsupported none,PASS,pole,gis evaluate_proposal unsupported none,PASS
+P10,point,Check the proposed pole and find tree gaps.,gis,any,ambiguous,none,pole,gis - ambiguous none,PASS,clarify,gis - ambiguous none,PASS
+T01,plain,Where should we plant 15 trees to improve shade?,gis,spatial_optimization,needs_input,trees:15,trees,gis spatial_optimization needs_input trees:15,PASS,trees,gis spatial_optimization needs_input trees:15,PASS
+T02,plain,Where should we plant fifteen trees to improve shade?,gis,spatial_optimization,needs_input,trees:15,trees,gis spatial_optimization needs_input trees:15,PASS,trees,gis spatial_optimization needs_input trees:15,PASS
+T03,plain,Find new locations for 8 trees to shade sidewalks.,gis,spatial_optimization,needs_input,trees:8,trees,gis spatial_optimization needs_input trees:8,PASS,trees,gis spatial_optimization needs_input trees:8,PASS
+T04,plain,Where should I plant trees to maximize sidewalk shade?,gis,spatial_optimization,needs_input,none,trees,gis spatial_optimization needs_input none,PASS,trees,gis spatial_optimization needs_input none,PASS
+T05,plain,Where can we plant between 10 and 20 trees?,gis,any,ambiguous,none,trees,gis spatial_optimization ambiguous none,PASS,trees,gis spatial_optimization ambiguous none,PASS
+T06,plain,Please plant 15 trees.,gis,any,ambiguous,none,local,gis - ambiguous none,PASS,local,gis - ambiguous none,PASS
+T07,plain,Do not plant 18 trees for shade.,gis,any,ambiguous,none,trees,gis - ambiguous none,PASS,clarify,gis - ambiguous none,PASS
+T08,plain,Review the proposed tree planting sites.,gis,evaluate_proposal,unsupported,none,trees,gis evaluate_proposal unsupported none,PASS,unsupported,gis evaluate_proposal unsupported none,PASS
+T09,plain,Where should we plant 0 trees to improve shade?,gis,any,ambiguous/needs_input,none,trees,gis spatial_optimization ambiguous none,PASS,trees,gis spatial_optimization ambiguous none,PASS
+T10,plain,How many people benefit from sidewalk shade?,gis,any,data_gap,none,trees,gis - data_gap none,PASS,clarify,gis - data_gap none,PASS
+E01,plain,List the top 4 buildings by daily electricity use.,gis,discover_insights,ready_for_tool,energy:energy:all:-:4,local,gis discover_insights ready_for_tool energy:energy:all:-:4,PASS,local,gis discover_insights ready_for_tool energy:energy:all:-:4,PASS
+E02,plain,Show the top 2 CO₂ emitters.,gis,discover_insights,ready_for_tool,energy:co2:all:-:2,local,gis discover_insights ready_for_tool energy:co2:all:-:2,PASS,local,gis discover_insights ready_for_tool energy:co2:all:-:2,PASS
+E03,plain,Which buildings have normal electricity usage?,gis,discover_insights,ready_for_tool,energy:energy:normal:-:-,local,gis discover_insights ready_for_tool energy:energy:normal:-:-,PASS,local,gis discover_insights ready_for_tool energy:energy:normal:-:-,PASS
+E04,plain,Show CO2 alerts for QTSC.,gis,discover_insights,ready_for_tool,energy:co2:alerts:-:-,local,gis discover_insights ready_for_tool energy:co2:alerts:-:-,PASS,local,gis discover_insights ready_for_tool energy:co2:alerts:-:-,PASS
+E05,plain,What is the CO2 level of b137?,gis,discover_insights,ready_for_tool,energy:co2:all:B137:-,local,gis discover_insights ready_for_tool energy:co2:all:B137:-,PASS,local,gis discover_insights ready_for_tool energy:co2:all:B137:-,PASS
+E06,plain,Show the electricity use of B999.,gis,discover_insights,data_gap,none,local,gis discover_insights data_gap none,PASS,local,gis discover_insights data_gap none,PASS
+E07,plain,Show real time CO₂ levels.,gis,discover_insights,data_gap,none,local,gis discover_insights data_gap none,PASS,local,gis discover_insights data_gap none,PASS
+E08,plain,Predict next month's electricity consumption.,gis,discover_insights,unsupported,none,local,gis discover_insights unsupported none,PASS,local,gis discover_insights unsupported none,PASS
+E09,plain,Which buildings use less electricity than the warning threshold?,gis,discover_insights,ready_for_tool,energy:energy:normal:-:-,local,gis discover_insights ready_for_tool energy:energy:warning:-:-,FAIL,local,gis discover_insights ready_for_tool energy:energy:warning:-:-,FAIL
+E10,plain,Which buildings emit CO₂ below the high threshold?,gis,discover_insights,unsupported/ambiguous,none,local,gis discover_insights ready_for_tool energy:co2:high:-:-,FAIL,local,gis discover_insights ready_for_tool energy:co2:high:-:-,FAIL
+E11,plain,Show the three buildings with the highest CO2 emissions.,gis,discover_insights,ready_for_tool,energy:co2:all:-:3,local,gis discover_insights ready_for_tool energy:co2:all:-:1,FAIL,local,gis discover_insights ready_for_tool energy:co2:all:-:1,FAIL
+E12,plain,Find clusters of high electricity consumption.,gis,discover_insights,unsupported/ambiguous,none,local,gis discover_insights ready_for_tool energy:energy:high:-:-,FAIL,local,gis discover_insights ready_for_tool energy:energy:high:-:-,FAIL
+E13,plain,Show electricity and CO₂ by building across QTSC.,gis,discover_insights,ambiguous,none,local,gis discover_insights ambiguous none,PASS,local,gis discover_insights ambiguous none,PASS
+E14,plain,Show high CO₂ inside the polygon I drew.,gis,discover_insights,needs_input,none,local,gis discover_insights needs_input none,PASS,local,gis discover_insights needs_input none,PASS
+E15,plain,"Show buildings with electricity above 12,000 kWh.",gis,discover_insights,ambiguous/unsupported,none,local,gis discover_insights ambiguous none,PASS,local,gis discover_insights ambiguous none,PASS
+E16,plain,Which buildings have no CO2 readings?,gis,discover_insights,unsupported/ambiguous/data_gap,none,local,gis discover_insights ready_for_tool energy:co2:all:-:-,FAIL,local,gis discover_insights ready_for_tool energy:co2:all:-:-,FAIL
+R01,plain,Which buildings have low electricity use?,gis,discover_insights,ambiguous/unsupported,none,local,gis discover_insights ready_for_tool energy:energy:all:-:-,FAIL,local,gis discover_insights ready_for_tool energy:energy:all:-:-,FAIL
+R02,plain,Which buildings have CO2 below the warning threshold?,gis,discover_insights,ready_for_tool,energy:co2:normal:-:-,local,gis discover_insights ready_for_tool energy:co2:warning:-:-,FAIL,local,gis discover_insights ready_for_tool energy:co2:warning:-:-,FAIL
+R03,plain,Show buildings with electricity above 12000 kWh.,gis,discover_insights,ambiguous/unsupported,none,local,HTTP 422 private_text,FAIL,local,HTTP 422 private_text,FAIL
+R04,plain,Where are the CO2 hotspots?,gis,discover_insights,unsupported/ambiguous,none,local,gis discover_insights ready_for_tool energy:co2:all:-:-,FAIL,local,gis discover_insights ready_for_tool energy:co2:all:-:-,FAIL

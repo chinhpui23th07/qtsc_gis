@@ -236,6 +236,8 @@ Ranh giới và công trình giữ tọa độ gốc. Độ chính xác được
 
 [Hợp đồng phản hồi](src/geospatial_ai/api/contracts.py) tách `checks` khỏi lớp bản đồ. [Bộ chuyển đổi GeoJSON](src/geospatial_ai/api/geojson.py) giữ số đo bằng mét và đưa hình học về WGS84 theo kinh độ, vĩ độ. Mỗi điều kiện tham chiếu các đối tượng, vùng đệm và đường đo bằng ID. `evaluated` chỉ xác nhận đã chạy, từng điều kiện có trạng thái riêng. [Cách chạy và ví dụ](evaluation/reports/B03.md).
 
+Theo [QA08-02](evaluation/reports/QA08.md), khi nhận một điểm từ bản đồ, dịch vụ kiểm tra thêm tiếp xúc với cạnh thẳng GeoJSON WGS84 của chính ranh được phép đọc. Nội suy trên cạnh này rồi chiếu sang hệ mét có thể lệch khỏi đoạn thẳng nối hai đỉnh trong hệ mét. Nếu điểm nằm trên một trong hai đường biên, trả `review`, chưa đọc tài sản và chặn tìm phương án. Kiểm tra cạnh hiển thị dùng 10⁻¹² độ cho nhiễu số học. Điểm khác và các ứng viên trong lưới vẫn xét theo hệ mét. Không thêm trường vào API.
+
 ### B04 · Angular và ArcGIS
 
 Quick tools mở Spatial Insights trên SceneView đang dùng. [Client](../src/app/features/spatial-insights/insight-client.ts) gửi tọa độ WGS84 tới dịch vụ B03 trên máy cục bộ, hủy yêu cầu trước và kiểm tra `request_id`. Hai nút A/B chỉ lưu tọa độ. Mỗi lần chọn đều gọi API để lấy số đo.
@@ -302,7 +304,7 @@ Mỗi lần gọi `POST /analyze` đọc quyền hiện tại và kiểm tra l�
 
 ### B06.8 · Công trình cắt ranh dự án
 
-[boundary_crossings](src/geospatial_ai/spatial/anomaly.py) nhận ranh gốc, vùng hiệu lực và lớp công trình trong EPSG:32648. Vùng hiệu lực lọc các khối có diện tích dương trong vùng. Phép đo luôn so từng khối với ranh gốc. Mỗi phát hiện tham chiếu nguồn ranh, công trình và phiên bản theo B06.5. Bằng chứng là phần ngoài ranh. Xếp giảm dần theo diện tích ngoài, tính tỷ lệ trên toàn bộ diện tích của các khối cắt ranh được chọn trong công trình.
+[boundary_crossings](src/geospatial_ai/spatial/anomaly.py) nhận ranh gốc, vùng hiệu lực và lớp công trình trong EPSG:32648. Vùng hiệu lực chọn riêng từng khối nếu có ít nhất một phần giao với diện tích lớn hơn chu vi phần đó nhân 10⁻⁸ m. Quy tắc [lọc nhiễu khi chuyển hệ](src/geospatial_ai/spatial/discovery.py) dùng chung với B06.2 và B08.3. Phép đo luôn so từng khối với ranh gốc. Mỗi phát hiện tham chiếu nguồn ranh, công trình và phiên bản theo B06.5. Bằng chứng là phần ngoài ranh. Xếp giảm dần theo diện tích ngoài, tính tỷ lệ trên toàn bộ diện tích của các khối cắt ranh được chọn trong công trình.
 
 Panel gửi `include_boundary_checks: true` tới `POST /discover` để lấy thêm nhóm `spatial_anomaly`. Khi bỏ cờ, API giữ ba nhóm cũ. Nhóm mới dùng lại hai lớp đã đọc trong lượt quét và hoạt động độc lập với quyền đọc bãi xe. Chỉ báo cần đối chiếu hồ sơ. [Kiểm chứng và giới hạn](evaluation/reports/B06.8.md).
 

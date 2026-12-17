@@ -2,7 +2,29 @@
 
 [Kiến trúc](ARCHITECTURE.md) · [Phong cách làm việc](AGENTS.md)
 
-**Cập nhật 16/12/2026.** Ưu tiên demo GIS tương tác tại QTSC. B07 đã đạt 7/7 bước trong phạm vi demo cục bộ. B04.2, B05.3 và B06.9 còn chờ nghiệm thu trình duyệt. Giữ mã T của 44 task ban đầu và các mã bổ sung để truy lịch sử. Chỉ đánh dấu `[x]` theo phạm vi đã kiểm chứng.
+**Cập nhật 17/12/2026.** Đã sửa các ca gốc QA01–QA05 trong QA06 và cả hai nhóm lỗi QA07. Đã sửa QA08-01 và QA08-02, kiểm tra lại ngoại tuyến. QA09 tạm bỏ qua theo yêu cầu. Đã đo hiệu năng ngoại tuyến trong QA10. B07 đã đạt 7/7 bước trong phạm vi demo cục bộ. B04.2, B05.3, B06.9 và phần trực quan B08.3 còn chờ nghiệm thu trình duyệt. Giữ mã T của 44 task ban đầu và các mã bổ sung để truy lịch sử. Chỉ đánh dấu `[x]` theo phạm vi đã kiểm chứng.
+
+## Bàn giao ngày 17/12/2026
+
+- [x] **QA06 — Tổng hợp và sửa các ca gốc theo yêu cầu tiếp theo của người dùng.** [Bảng truy vết và cách kiểm tra](evaluation/reports/QA06.md). 18 nhóm gồm cả các lỗi có nhiều biểu hiện. Đã sửa điều hướng, xác nhận số cây, bộ lọc điện và CO₂, xử lý ranh và bằng chứng. 894 kiểm thử Python đạt, baseline 72/72, QA01 đạt 58/58 ở cả hai chế độ và không có nút sai trong 80 gợi ý sai. QA03 đạt 15/15 đỉnh ranh và 16/16 hình học đo hợp lệ. QA05 đạt 40/40 câu, 12/12 tiếp xúc bị loại đúng. Không đổi nhãn, dữ liệu, quyền hoặc prompt.md.
+- [x] **QA07 — Đã sửa và kiểm tra lại QA07-01, QA07-02.** [Báo cáo và lệnh](evaluation/reports/QA07.md) · [40 ca giữ nguyên nhãn](evaluation/reports/QA07-cases.csv). Từ 36/40 lên 40/40. N02, N04, N05, N08 hỏi lại, không đưa ra nút ngược yêu cầu. Đối chứng khẳng định vẫn hoạt động. Thêm 12 ca, đạt 906 kiểm thử Python, AI06 baseline 72/72, QA01 đạt 58/58 ở cả hai chế độ, QA05 đạt 40/40. Chỉ kiểm tra ngoại tuyến với gợi ý giả lập. Chưa đo LLM hoặc giao diện thật.
+- [x] **QA08 — Đã sửa và kiểm tra lại hai vấn đề GIS.** [Báo cáo](evaluation/reports/QA08.md) · [Tái lập](evaluation/reports/QA08-replay.md) · [Cạnh công trình](evaluation/reports/QA08-edges.csv) · [Trung điểm ranh](evaluation/reports/QA08-midpoints.csv). Chạm cạnh báo thừa từ 4/14 xuống 0/14, cắt vào thật giữ 14/14. Điểm trên ranh hệ mét hoặc cạnh GeoJSON được trả review. Đạt 15/15 trung điểm hiển thị, 17/17 lượt chặn tìm thay thế và 45/45 đối chứng theo mét. Đạt 913 kiểm thử Python. Chưa nghiệm thu thao tác trên SceneView thật.
+- [ ] **QA09 — Giao diện và tương tác bản đồ 3D.** Tạm bỏ qua theo yêu cầu. Giữ các mục cần trình duyệt và SceneView thật ở trạng thái chờ.
+- [x] **QA10 — Đo hiệu năng ngoại tuyến cho demo.** [Báo cáo](evaluation/reports/QA10.md) · [Tái lập](evaluation/reports/QA10-replay.md) · [55 yêu cầu](evaluation/reports/QA10-session.csv) · [3 lượt theo câu mặc định](evaluation/reports/QA10-panel.csv). Chín lần tối ưu 30–50 cây mất 2,34–2,73 giây, khớp QA04. So sánh ba bán kính tối đa 0,70 giây. RSS đỉnh của tiến trình đo 227,1 MiB. Không sửa mã. Chưa đo toàn ứng dụng, GPU, FPS hoặc LLM. Khi được phép thử 3D, ưu tiên so cùng góc nhìn lúc đóng panel, bật toàn lớp điện và lọc High.
+
+**Cách chạy QA trên máy này.** Làm tuần tự và ngoại tuyến. Không mở web, 3D, Portal, gọi LLM hoặc đẩy code. Theo [hướng dẫn trong prompt.md](prompt.md#chạy-lệnh-qa-khi-sandbox-lỗi), nếu sandbox lỗi `bwrap` hoặc thiếu quyền cần thiết thì yêu cầu chạy lệnh bị chặn ngoài sandbox bằng `sandbox_permissions: require_escalated`, kèm `justification` cụ thể. Dùng phê duyệt của phiên Codex và chỉ xin đúng phạm vi lệnh cần chạy.
+
+### Kết quả đã kiểm tra ngày 17/12 trước khi sửa QA06
+
+- **QA05 đã kiểm thử ngoại tuyến, còn 5 nhóm lỗi.** [Báo cáo](evaluation/reports/QA05.md), [12 vùng](evaluation/reports/QA05-areas.csv), [40 câu Ask AI](evaluation/reports/QA05-questions.csv) và [lệnh tái hiện](evaluation/reports/QA05-replay.md). Đạt 81 kiểm thử B08, khớp 418/418 chỉ số toàn khu và kiểm tra panel giả lập. Khi chỉ chạm cạnh, 5/12 tòa nhà bị lấy nhầm. 12/40 câu thử đề nghị sai kết quả về ngưỡng, phủ định, đơn vị hoặc điện lưới. Có ca tái hiện QA01. Chưa sửa mã, chưa gọi model hay mở web và 3D. Giữ B08.3 chờ nghiệm thu trực quan.
+
+- **QA04 đã kiểm thử ngoại tuyến, còn lỗi QA04-01.** [Báo cáo](evaluation/reports/QA04.md), [9 phương án QTSC](evaluation/reports/QA04-scenarios.csv) và [lệnh tái hiện](evaluation/reports/QA04-replay.md). Đạt 169 kiểm thử có sẵn, 2.160 trường hợp đối chiếu bộ giải và 9/9 phương án có số lượng rõ ràng. Hai cách ghi khoảng `between 5 and 10` và `5–10` khiến API tự chọn 10 cây. Chưa sửa mã, chưa mở web, 3D hay gọi LLM trong đợt QA này. Bước tiếp theo là QA05 cho Energy & Carbon.
+
+- **QA03 đã kiểm thử ngoại tuyến, còn ba lỗi.** [Báo cáo](evaluation/reports/QA03.md), [22 điểm đối chứng](evaluation/reports/QA03-points.csv) và [các bước tái hiện](evaluation/reports/QA03-replay.md). Đạt 104 kiểm thử có sẵn. Khớp 18/18 vị trí thay thế khi duyệt độc lập 9.240 điểm ứng viên. Qua API, 8/15 đỉnh ranh QTSC bị phân loại sai, 5/8 ca vùng đệm vừa chạm ranh tổng hợp bị báo cần xem xét và 10/16 đường đo tại đỉnh tuyến không hợp lệ. Chưa sửa mã, chưa mở web, 3D hay gọi model. B04.2 và B05.3 vẫn chờ nghiệm thu. Tiếp theo là QA04 cho Spatial Optimization.
+
+- **QA02 đã kiểm thử ngoại tuyến, còn lỗi QA02-01.** [Báo cáo](evaluation/reports/QA02.md), [12 tổ hợp bán kính](evaluation/reports/QA02-radii.csv) và [cách tái hiện](evaluation/reports/QA02-replay.md). Đạt 257 kiểm thử B06 có sẵn và 31 yêu cầu đối chiếu trên QTSC. Trong 10 ca hình học tổng hợp, 1 ca chỉ chạm biên vẫn xuất hiện chồng lấn rất nhỏ và đa giác GeoJSON không hợp lệ, tái hiện 3/3 lần. Chỉ ghi nhận, chưa sửa mã. Giữ B06.9 chờ thử trên trình duyệt. Bước kiểm thử tiếp theo là QA03 cho Evaluate Proposal.
+
+- **QA01 đã kiểm tra ngoại tuyến, còn lỗi.** [Báo cáo](evaluation/reports/QA01.md) và [58 tình huống](evaluation/reports/QA01-cases.csv). Khớp 43/58 với bộ từ khóa, 47/58 khi gợi ý đúng hoặc xử lý cục bộ. Chặn 77/80 gợi ý cố tình chọn sai công cụ. Tái hiện cả bốn lỗi trước đó, đáng chú ý là chọn ngược điều kiện dưới ngưỡng. Chỉ ghi nhận kết quả, không sửa mã hay nhãn, không gọi model, mở web hoặc 3D. Bước kiểm thử tiếp theo là QA02 cho Discover Insights.
 
 ## Bàn giao ngày 16/12/2026
 

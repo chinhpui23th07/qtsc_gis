@@ -126,6 +126,20 @@ def test_no_asset_read_when_outside_or_on_boundary(x, status):
         assert check.status == "unknown" and check.buffer is None and not check.evidence
 
 
+@pytest.mark.parametrize("drift", [-1e-9, 0, 1e-9])
+def test_round_trip_noise_on_site_buffer_and_line(drift):
+    assert run(20 + drift).site.status == "review"
+    assert run(18 + drift).utility_2d.status == "pass"
+    assert run(19 + drift).building_2d.status == "pass"
+    hit, = run(drift).utility_2d.evidence
+    assert hit.measurement.type == "Point" and hit.distance_m == abs(drift)
+    assert run(20.001).site.status == "fail"
+    assert run(19.999).site.status == "pass"
+    assert run(18.001).utility_2d.status == "review"
+    assert run(19.001).building_2d.status == "review"
+    assert run(0.001).utility_2d.evidence[0].measurement.type == "LineString"
+
+
 def test_partial_coverage_needs_review_but_preserves_conflicts():
     result = run(19.5)
     assert result.utility_2d.status == result.building_2d.status == "review"
