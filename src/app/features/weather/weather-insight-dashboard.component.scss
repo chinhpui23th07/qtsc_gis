@@ -1,0 +1,181 @@
+:host {
+  display: contents;
+}
+
+.weather-insight-panel {
+  position: absolute;
+  top: 104px;
+  left: 18px;
+  z-index: 11;
+  display: grid;
+  gap: 12px;
+  width: 340px;
+  max-width: calc(50vw - 24px);
+  max-height: calc(100dvh - 132px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid rgba(103, 183, 229, 0.32);
+  border-radius: 16px;
+  background: rgba(5, 23, 40, 0.60);
+  box-shadow: 0 12px 32px rgba(0, 8, 20, 0.24);
+  color: #eaf6ff;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 164, 211, 0.5) transparent;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.weather-insight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(103, 183, 229, 0.18);
+}
+
+.weather-insight-header > div {
+  display: grid;
+  gap: 5px;
+}
+
+.weather-insight-kicker {
+  color: #78d7f0;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.weather-insight-header h2 {
+  margin: 0;
+  color: #f0f8ff;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.35px;
+}
+
+.weather-insight-source {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border: 1px solid rgba(72, 205, 173, 0.28);
+  border-radius: 5px;
+  color: #91e8cb;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.weather-insight-source--mock {
+  border-color: rgba(255, 190, 92, 0.42);
+  background: rgba(176, 112, 38, 0.16);
+  color: #ffd18e;
+}
+
+.weather-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weather-insight-card {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid rgba(119, 182, 219, 0.16);
+  border-radius: 10px;
+  background: rgba(20, 48, 69, 0.48);
+}
+
+.weather-insight-card--primary {
+  grid-column: 1 / -1;
+  padding: 13px;
+  background: rgba(17, 69, 91, 0.48);
+  border-color: rgba(84, 216, 255, 0.24);
+}
+
+/* Keep the Cloudy layout balanced: the fourth metric fills the last row. */
+.weather-insight-panel--cloudy .weather-insight-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.weather-insight-card > span {
+  color: #a5bfd1;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.weather-insight-card strong {
+  color: #f2f9ff;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.weather-insight-card--primary strong {
+  font-size: 31px;
+}
+
+.weather-insight-card strong small {
+  margin-left: 3px;
+  color: #a9c6da;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.weather-insight-card p {
+  margin: 0;
+  color: #8daec1;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.weather-insight-card .weather-insight-compact {
+  font-size: 20px;
+}
+
+.weather-insight-note {
+  margin: 0;
+  color: #9ebdce;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.weather-insight-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(103, 183, 229, 0.15);
+  color: #8daec1;
+  font-size: 9px;
+}
+
+.weather-insight-loading {
+  padding: 18px 10px;
+  color: #a9c7d7;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .weather-insight-panel {
+    top: 84px;
+    left: 12px;
+    width: min(320px, calc(100vw - 90px));
+    max-width: none;
+    max-height: calc(100dvh - 170px);
+    padding: 11px;
+  }
+
+  .weather-insight-card {
+    padding: 9px;
+  }
+
+  .weather-insight-card strong {
+    font-size: 21px;
+  }
+}

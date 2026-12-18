@@ -1,0 +1,6 @@
+{
+  "version": "1.0",
+  "radius_m": 12,
+  "step_m": 1,
+  "minimum_gain_m": 1
+}

@@ -1,0 +1,46 @@
+<section class="camera-live" [attr.aria-label]="'YouTube demo ' + cameraId">
+  <div class="camera-live__heading">
+    <div class="camera-live__title">
+      <span class="camera-live__dot" [class.camera-live__dot--off]="!playing()"></span>
+      <span>{{ cameraId }}</span>
+    </div>
+    <span class="camera-live__badge">{{ feed() ? 'DEMO VIDEO' : 'NOT CONFIGURED' }}</span>
+  </div>
+
+  <div class="camera-live__player" #playerBox>
+    @if (message()) {
+      <div class="camera-live__placeholder camera-live__placeholder--error" role="status">
+        {{ message() }}
+      </div>
+    } @else if (feed(); as source) {
+      @if (playing() && playerUrl()) {
+        <iframe
+          [src]="playerUrl()"
+          [title]="'YouTube video - ' + cameraId + ' - ' + source.title"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          (load)="onPlayerLoad()"
+        ></iframe>
+      } @else {
+        <div class="camera-live__placeholder">
+          <span>Video is paused.</span>
+          <button type="button" (click)="play()">▶ Play video</button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (feed(); as source) {
+    <div class="camera-live__actions">
+      <button type="button" (click)="togglePlayback()">
+        {{ playing() ? '■ Stop' : '▶ Play' }}
+      </button>
+      <button type="button" (click)="reload()">↻ Reload</button>
+      <button type="button" (click)="fullscreen()">⛶ Fullscreen</button>
+      <button type="button" (click)="switchDomain()">
+        {{ useStandardYoutube() ? 'Privacy mode' : 'Standard' }}
+      </button>
+    </div>
+  }
+</section>

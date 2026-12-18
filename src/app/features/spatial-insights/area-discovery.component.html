@@ -1,0 +1,210 @@
+<div class="row segmented topics" role="group" aria-label="Discovery topic">
+  <button type="button" [attr.aria-pressed]="!energyMode()" (click)="setEnergy(false)">Area insights</button>
+  <button type="button" [attr.aria-pressed]="energyMode()" (click)="setEnergy(true)">Energy &amp; Carbon</button>
+</div>
+<div class="row">
+  <strong>Study area</strong>
+  <button type="button" class="link" (click)="reset()">Reset</button>
+</div>
+<div class="row segmented" role="group" aria-label="Study area">
+  <button type="button" [attr.aria-pressed]="vertices() === null" (click)="setArea(false)">Whole QTSC</button>
+  <button type="button" [attr.aria-pressed]="vertices() !== null" (click)="setArea(true)">
+    {{ vertices() ? 'Redraw area' : 'Draw area' }}
+  </button>
+</div>
+@if (vertices(); as points) {
+  <div class="row hint">
+    <span>{{ points.length }} points · {{ drawing() ? 'Click the map to add corners.' : 'Custom area' }}</span>
+    <button type="button" class="link" [disabled]="!points.length" (click)="undo()">Undo</button>
+  </div>
+  @if (drawing()) {
+    <p>Choose at least three corners. Scanning closes the outline.</p>
+  }
+}
+@if (!energyMode()) {
+<label class="field">Rank roads by
+  <select [value]="objective()" (change)="change($any($event.target).value, tree(), corridor())">
+    <option value="total_gap">Total tree gap</option>
+    <option value="corridor_gap">Gap near walking routes</option>
+  </select>
+</label>
+<div class="row settings">
+  <label>Tree radius
+    <select [value]="tree()" (change)="change(objective(), +$any($event.target).value, corridor())">
+      @for (m of [10, 15, 20]; track m) { <option [value]="m" [selected]="tree() === m">{{ m }} m</option> }
+    </select>
+  </label>
+  <label>Each side of route
+    <select [value]="corridor()" (change)="change(objective(), tree(), +$any($event.target).value)">
+      @for (m of [5, 10, 15, 20]; track m) { <option [value]="m" [selected]="corridor() === m">{{ m }} m</option> }
+    </select>
+  </label>
+</div>
+}
+<button type="button" class="primary" (click)="scan()" [disabled]="busy() || !canScan()">
+  {{ busy() ? 'Scanning area…' : energyMode() ? 'Scan buildings' : 'Discover Insights' }}
+</button>
+<div aria-live="polite">
+  @if (error()) { <p class="warning">{{ error() }}</p> }
+  @if (result()?.area_blocker; as message) { <p class="warning">{{ message }}</p> }
+</div>
+@if (energyResult(); as daily) {
+  <app-energy-results [data]="daily" [overlay]="overlay()" />
+} @else if (energyMode() && !error() && !busy()) {
+  <p>Rank buildings by daily electricity use and grid CO₂ emissions. Click a building to inspect both readings.</p>
+}
+@if (result(); as scanResult) {
+  @if (scanResult.area_m2 !== null) {
+    <div class="row area">
+      <span>{{ metric(scanResult.area_m2 / 10000, 'ha') }}{{ scanResult.clipped ? ' · Clipped to QTSC' : '' }}</span>
+      <button class="link" type="button" (click)="focus(null, true)">Fit area</button>
+    </div>
+    @if (scanResult.coverage; as cover) {
+      <p>{{ cover.routes_total }} demo routes
+        @if (cover.gap_in_corridors_percent !== null) {
+          · {{ metric(cover.gap_in_corridors_percent, '%') }} of gaps near routes
+        }
+      </p>
+    }
+    <form class="follow-up" (submit)="$event.preventDefault(); ask(question())">
+      <label>Ask about {{ selected()?.subject_id || 'this scan' }}
+        <input [value]="question()" (input)="question.set($any($event.target).value)"
+          placeholder="What changes at 15 meters?" maxlength="300" [disabled]="asking()" />
+      </label>
+      <div class="row">
+        <button type="button" [disabled]="asking() || !selected()"
+          (click)="ask(selected()?.rank === 1 ? 'Why is this area ranked first?' : 'Explain this ranking')">
+          Why this rank?
+        </button>
+        <button type="button" [disabled]="asking()"
+          (click)="ask('What changes at ' + (tree() === 15 ? 20 : 15) + ' meters?')">
+          Trees · {{ tree() === 15 ? 20 : 15 }} m
+        </button>
+        <button type="submit" [disabled]="asking() || !question().trim()">Ask</button>
+      </div>
+      @if (!selected()) { <p>Select a finding to explain its rank.</p> }
+      <div aria-live="polite">
+        @if (asking()) { <p>Checking this scan…</p> }
+        @if (answer()) { <p class="answer">{{ answer() }}</p> }
+      </div>
+    </form>
+    @if (scanResult.sensitivity; as comparison) {
+      <section class="sensitivity">
+        <strong>Tree radius comparison</strong>
+        @if (leaders().length) {
+          <table>
+            <caption>Leading segments · metres and rank</caption>
+            <thead><tr><th>Road</th><th>10 m</th><th>15 m</th><th>20 m</th></tr></thead>
+            <tbody>
+              @for (row of leaders(); track row.seg_id) {
+                <tr><th>{{ row.seg_id }}</th>
+                  @for (score of row.scores; track score.tree_radius_m) {
+                    <td [class.winner]="score.rank === 1">{{ metric(score.length_m, '') }}
+                      <small>{{ score.rank ? '#' + score.rank : '—' }}</small>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @for (step of comparison.comparisons; track $index) {
+          <p>{{ step.explanation }}</p>
+          @if (step.changed_segment_ids.length) {
+            <details><summary>{{ step.changed_segment_ids.length }} rank changes</summary>
+              {{ step.changed_segment_ids.join(', ') }}
+            </details>
+          }
+        }
+        <p>{{ comparison.limitation }}</p>
+      </section>
+    } @else if (scanResult.groups[0].status === 'evaluated') {
+      <button class="compare" type="button" (click)="scan(true)">Compare radii · 10 / 15 / 20 m</button>
+    }
+    <div class="filters" role="group" aria-label="Filter findings">
+      <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filterBy('all')">All</button>
+      @for (group of scanResult.groups; track group.kind) {
+        <button type="button" [attr.aria-pressed]="filter() === group.kind" (click)="filterBy(group.kind)">
+          {{ names[group.kind] }} · {{ group.status === 'blocked' ? '—' : group.items.length }}
+        </button>
+      }
+    </div>
+    @if (survey(); as priority) {
+      <section class="survey">
+        <strong>Survey first</strong>
+        <p>{{ priority.plan.reason }}</p>
+        @for (item of priority.items; track item.evidence_id) {
+          @let gap = item.metrics[priority.plan.objective];
+          <button type="button" class="row finding" [attr.aria-pressed]="selected() === item"
+            (click)="focus(item)">
+            <span>{{ selected() === item ? 'Clear' : 'Locate' }}</span>
+            <strong>{{ item.subject_id }}</strong><span>{{ metric(gap.value, gap.unit) }}</span>
+          </button>
+        }
+        <details>
+          <summary>Field checks &amp; missing inputs</summary>
+          <ul>
+            @for (check of priority.plan.field_checks; track check) { <li>{{ check }}</li> }
+          </ul>
+          <p>Planting feasibility is unknown. Tree planning tools are unavailable in this demo.</p>
+          <p><strong>Evaluate Proposal</strong> requires {{ priority.evaluation }}.</p>
+          <p><strong>Spatial Optimization</strong> requires {{ priority.optimization }}.</p>
+        </details>
+      </section>
+    }
+    @for (group of visible(); track group.kind) {
+      <section [attr.data-group]="group.kind">
+        <div class="row section-heading">
+          <strong>{{ names[group.kind] }}</strong>
+          @if (group.criterion === objective()) { <small>SELECTED GOAL</small> }
+        </div>
+        @if (group.kind === 'spatial_anomaly' && group.items.length) {
+          <p>Drawn areas filter buildings. Crossings are measured against the QTSC boundary.
+            Select a building to see the part outside QTSC.</p>
+        }
+        @if (group.status === 'blocked') {
+          <p class="warning">{{ group.blockers.join(' ') || 'Required data unavailable.' }}</p>
+        } @else if (group.status === 'no_targets') {
+          <p>No target features in this area.</p>
+        } @else if (group.items.length === 0) {
+          <p>{{ group.kind === 'spatial_anomaly' ? 'No crossing found among the selected buildings.' :
+            'No positive measurements for this group.' }}</p>
+        }
+        @for (item of group.items.slice(0, limit()); track item.evidence_id) {
+          @let value = item.metrics[group.criterion];
+          <button class="finding row" type="button" [attr.aria-pressed]="selected() === item"
+            [attr.aria-expanded]="selected() === item" (click)="focus(item)">
+            <span class="rank">#{{ item.rank }}</span><strong>{{ item.subject_id }}</strong>
+            <span>{{ metric(value.value, value.unit) }}</span>
+          </button>
+          @if (selected() === item) {
+            <div class="evidence">
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.priority === 'first_review' ? 'Review first' : 'Review next' }} · {{ item.confidence }}</p>
+              @for (measure of details(item); track measure) { <div>{{ measure }}</div> }
+              <p>{{ item.confidence_basis }} {{ item.limitation }}</p>
+              <strong>{{ item.next_action }}</strong>
+              <details><summary>Sources &amp; evidence</summary>
+                <p>{{ scanResult.snapshot }}</p>
+                @for (src of item.sources; track src.dataset_id) {
+                  <p>{{ src.dataset_id }} · {{ src.feature_ids.join(', ') || 'Full layer' }}
+                    <code>{{ src.dataset_version }}</code></p>
+                }
+                <code>Evidence {{ item.evidence_id }}</code>
+              </details>
+            </div>
+          }
+        }
+        @if (group.items.length > limit()) {
+          <button type="button" class="link more" (click)="limit.set(limit() + 10)">
+            Show more · {{ group.items.length - limit() }} left
+          </button>
+        }
+      </section>
+    }
+    <p class="hint">Select a finding to isolate its geometry. Select again to clear it.</p>
+  }
+}
+@if (!energyMode()) {
+  <footer>QTSC demo · Tree proximity does not measure shade. Walking routes do not measure pedestrian traffic.</footer>
+}

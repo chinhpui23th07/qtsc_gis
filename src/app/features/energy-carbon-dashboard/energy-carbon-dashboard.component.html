@@ -1,0 +1,105 @@
+@if (visible) {
+  <section class="energy-stage" aria-label="Energy and carbon dashboard">
+    <header class="energy-stage__header">
+      <div class="energy-stage__title">
+        <span class="energy-stage__eyebrow">SMART CAMPUS · ENERGY INTELLIGENCE</span>
+        <h2>{{ buildingName }} <span>Energy &amp; Carbon</span></h2>
+        <p>Illustrative building performance · Mock data for demonstration</p>
+      </div>
+      <div class="energy-stage__header-actions">
+        <div class="energy-stage__status"><i></i> SIMULATED DATA</div>
+        <button type="button" class="energy-stage__close" aria-label="Close Energy and Carbon dashboard" (click)="closed.emit()">✕</button>
+      </div>
+    </header>
+
+    <div class="energy-stage__columns">
+      <div class="energy-column energy-column--left">
+        <article class="energy-card energy-card--hero">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">ELECTRICITY CONSUMPTION</span><h3>Daily energy demand</h3></div>
+            <span class="energy-card__period">TODAY · kWh</span>
+          </div>
+          <div class="energy-kpi"><strong>12,500</strong><span>kWh / day</span><em>+4.1% vs yesterday</em></div>
+          <div class="energy-bars energy-bars--large">
+            @for (bar of dailyEnergy; track bar.label) {
+              <div class="energy-bar-item">
+                <span class="energy-bar-item__value">{{ bar.display }}</span>
+                <i [style.height.%]="bar.value"></i>
+                <small>{{ bar.label }}</small>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="energy-card">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">ENERGY BREAKDOWN</span><h3>Consumption by system</h3></div>
+            <span class="energy-card__unit">kWh / day</span>
+          </div>
+          <div class="system-bars">
+            @for (item of systemMix; track item.label) {
+              <div class="system-bars__row">
+                <div><span>{{ item.label }}</span><strong>{{ item.display }} <small>kWh</small></strong></div>
+                <i><span [style.width.%]="item.value"></span></i>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="energy-card energy-card--compact">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">ENERGY INTENSITY</span><h3>Building efficiency</h3></div>
+            <span class="energy-card__unit">kWh / m² / day</span>
+          </div>
+          <div class="intensity-row"><strong>0.68</strong><div><b>18,500 m²</b><small>Floor area · 12 floors</small></div><span class="trend-good">Within demo target</span></div>
+        </article>
+      </div>
+
+      <div class="energy-column energy-column--right">
+        <article class="energy-card energy-card--hero">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">CARBON FOOTPRINT</span><h3>CO₂ emissions trend</h3></div>
+            <span class="energy-card__period">MONTHLY · tCO₂e</span>
+          </div>
+          <div class="energy-kpi"><strong>4.62</strong><span>tCO₂e / day</span><em>12% renewable share</em></div>
+          <div class="energy-bars energy-bars--large energy-bars--carbon">
+            @for (bar of monthlyCarbon; track bar.label) {
+              <div class="energy-bar-item">
+                <span class="energy-bar-item__value">{{ bar.display }}</span>
+                <i [style.height.%]="bar.value"></i>
+                <small>{{ bar.label }}</small>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="energy-card">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">EFFICIENCY SCENARIO</span><h3>Baseline vs optimized</h3></div>
+            <span class="energy-card__unit">kWh / day</span>
+          </div>
+          <div class="comparison-chart">
+            @for (item of comparison; track item.label) {
+              <div class="comparison-chart__row">
+                <div><span>{{ item.label }}</span><strong>{{ item.display }}</strong></div>
+                <i><span [style.width.%]="item.value"></span></i>
+              </div>
+            }
+          </div>
+          <div class="saving-callout"><strong>−22%</strong><span>Potential daily electricity reduction under simulated operating measures</span></div>
+        </article>
+
+        <article class="energy-card energy-card--carbon-summary">
+          <div class="energy-card__heading">
+            <div><span class="energy-card__eyebrow">CARBON &amp; RENEWABLES</span><h3>Low-carbon energy mix</h3></div>
+          </div>
+          <div class="carbon-mix">
+            <div class="carbon-ring"><strong>12%</strong><small>RENEWABLE</small></div>
+            <div class="carbon-mix__legend"><p><i class="dot dot--renewable"></i><span>Renewable supply</span><b>1,500 kWh</b></p><p><i class="dot dot--grid"></i><span>Grid electricity</span><b>11,000 kWh</b></p><p><i class="dot dot--carbon"></i><span>Emission factor</span><b>0.42 kg/kWh</b></p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+    <footer class="energy-stage__footer"><span>ⓘ All figures are synthetic demo assumptions, not verified TMA meter readings.</span><span>DATA REFRESH · DEMO MODEL</span></footer>
+  </section>
+}

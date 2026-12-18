@@ -1,0 +1,85 @@
+:host{position:absolute;inset:0;z-index:80;display:block;pointer-events:none;color:#eaf6ff;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif}
+.energy-carbon-stage{position:absolute;inset:0;pointer-events:none}
+/* Persistent title bar: independent from the scrollable scenario workspace. */
+.scenario-topbar{position:absolute;top:92px;left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(760px,calc(100vw - 40px));min-height:82px;box-sizing:border-box;padding:13px 16px;border:1px solid rgba(73,197,229,.38);border-radius:12px;background:rgba(7,34,53,0.42);box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(3px);pointer-events:auto}
+.scenario-title-copy{min-width:0}.scenario-topbar small{color:#61d4f5;font-size:9px;font-weight:800;letter-spacing:1.1px}.scenario-topbar h1{margin:4px 0;color:#f0f8fc;font-size:16px;line-height:1.25}.scenario-topbar h1 em{color:#51d8c1;font-style:normal}.scenario-topbar p{margin:0;color:#91adbf;font-size:9px}
+.scenario-actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}.scenario-mode-toggle,.dashboard-close{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;border:1px solid rgba(69,205,205,.38);border-radius:7px;color:#c9f7ef;background:rgba(16,114,111,.22);font:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;pointer-events:auto}.scenario-mode-toggle{padding:0 11px}.scenario-mode-toggle:hover{background:rgba(22,160,145,.34);border-color:rgba(80,225,196,.7)}.scenario-mode-icon{color:#56dfc3}.simulated-tag{padding:6px 8px;border:1px solid rgba(244,185,86,.3);border-radius:5px;color:#f4c36c;font-size:8px;font-weight:800;white-space:nowrap}.dashboard-close{width:32px;padding:0;border-color:rgba(120,207,239,.4);color:#dff5ff;background:rgba(39,116,154,.22);font-size:21px;font-weight:400}.dashboard-close:hover{background:rgba(43,157,192,.45)}
+.energy-side-panel{position:absolute;top:50%;z-index:5;display:flex;flex-direction:column;gap:12px;width:min(310px,22vw);max-height:calc(100dvh - 166px);overflow:auto;box-sizing:border-box;padding:13px;border:1px solid rgba(92,205,239,.35);border-radius:15px;background:rgba(7,29,47,0.44);box-shadow:0 18px 45px rgba(0,0,0,.32);backdrop-filter:blur(3px);pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(68,168,198,.5) transparent}.energy-side-panel--left{left:18px;transform:translateY(-50%)}.energy-side-panel--right{right:18px;transform:translateY(-50%)}
+.side-heading{display:flex;align-items:center;gap:10px;padding:3px 4px 8px;border-bottom:1px solid rgba(130,198,225,.14)}.side-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:rgba(22,190,202,.14);color:#36d7e6;font-size:26px}.side-icon.leaf{color:#4dd9ae;background:rgba(44,202,154,.13)}.side-heading small{color:#61d4f5;font-size:9px;font-weight:800;letter-spacing:1.1px}.side-heading h2{margin:2px 0 0;font-size:17px;letter-spacing:.5px}
+.metric-card{padding:12px;border:1px solid rgba(105,177,209,.16);border-radius:11px;background:rgba(16,48,68,.34)}.card-title,.system-row>div,.compare-row>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.card-title{font-size:11px;font-weight:700}.card-title small{color:#91adbf;font-size:8px;font-weight:500;white-space:nowrap}.metric-value{margin:12px 0 8px;font-size:26px;font-weight:800}.metric-value small{color:#9bb7c8;font-size:9px;font-weight:500}.bar-chart{display:flex;align-items:end;justify-content:space-around;gap:8px;height:125px;padding:8px 2px 0;border-bottom:1px solid rgba(141,195,219,.22)}.bar-column{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:end;gap:5px;min-width:0;height:100%}.bar-column b{color:#a9c5d4;font-size:8px;font-weight:500}.bar-column i{display:block;width:min(70%,34px);min-height:5px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#4bd4e9,#198fba);box-shadow:0 0 14px rgba(38,190,220,.15)}.carbon-chart .bar-column i{background:linear-gradient(180deg,#4bd9b0,#149d82)}.bar-column small{color:#8ba8b9;font-size:8px}
+.system-row{margin-top:13px}.system-row>div{margin-bottom:5px;color:#a7c1d0;font-size:9px}.system-row b,.compare-row b{color:#e3f4fb;font-size:9px}.system-row>i,.compare-row>i{display:block;height:6px;overflow:hidden;border-radius:8px;background:rgba(132,172,195,.17)}.system-row>i>span,.compare-row>i>span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#18b99e,#52d7d1)}.intensity-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.intensity-card .card-title{grid-column:1/-1}.intensity-card strong{font-size:28px}.intensity-card>span{color:#8faebe;font-size:9px}.compare-row{margin-top:13px}.compare-row>div{margin-bottom:6px;font-size:9px}.compare-row>i>span{background:linear-gradient(90deg,#17b99e,#53d5d4)}.saving-callout{display:flex;align-items:center;gap:12px;margin-top:13px;padding:11px;border:1px solid rgba(37,197,161,.25);border-radius:8px;background:rgba(19,163,132,.1)}.saving-callout strong{color:#4ce0b2;font-size:24px;white-space:nowrap}.saving-callout span{color:#a8c5d2;font-size:9px;line-height:1.45}.renewable-content{display:flex;align-items:center;gap:15px;margin-top:12px}.donut{display:flex;flex:0 0 82px;flex-direction:column;align-items:center;justify-content:center;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at center,#102f43 57%,transparent 59%),conic-gradient(#20c6a4 0 12%,#157c91 12% 100%);box-shadow:0 0 15px rgba(26,199,170,.12)}.donut strong{font-size:17px}.donut small{color:#94b3c2;font-size:7px}.legend{display:grid;flex:1;gap:9px}.legend span{display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:6px;color:#a8c2d0;font-size:8px}.legend i{width:7px;height:7px;border-radius:50%;background:#20c6a4}.legend span:nth-child(2) i{background:#238eaa}.legend span:nth-child(3) i{background:#f2bd54}.legend b{color:#e8f6fb}
+/* Scenario mode replaces both charts; title bar remains outside this area. */
+.scenario-workspace{position:absolute;top:188px;bottom:18px;left:50%;z-index:8;width:min(760px,calc(100vw - 40px));min-height:0;transform:translateX(-50%);overflow:hidden;border:1px solid rgba(73,197,229,.32);border-radius:12px;background:rgba(7,29,47,0.44);box-shadow:0 16px 40px rgba(0,0,0,.3);pointer-events:auto}
+:host ::ng-deep app-energy-scenario-controls.energy-inline{display:flex;width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden;flex-direction:column;scrollbar-width:thin}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-panel{display:flex;flex:1 1 auto;flex-direction:column;width:100%;max-height:100%;min-height:0;overflow:hidden;border:0;background:transparent}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-header{display:none}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper{position:sticky;top:0;z-index:4;flex:0 0 auto;padding:9px 12px;background:rgba(9,38,57,0.38)}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-content{flex:1 1 auto;min-height:0;padding:13px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(68,168,198,.5) transparent}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1180px){.energy-side-panel{width:min(270px,24vw);padding:10px}.energy-side-panel--left{left:10px}.energy-side-panel--right{right:10px}.scenario-topbar,.scenario-workspace{width:min(700px,calc(100vw - 32px))}}
+@media(max-width:900px){.scenario-topbar{top:86px;width:calc(100vw - 24px);min-height:74px}.energy-side-panel{top:auto;bottom:12px;width:calc(50vw - 18px);max-height:36vh;transform:none}.energy-side-panel--left{left:8px}.energy-side-panel--right{right:8px}.scenario-workspace{top:170px;bottom:12px;width:calc(100vw - 24px)}}
+@media(max-width:560px){.scenario-topbar{align-items:flex-start;gap:8px;padding:10px}.scenario-topbar h1{font-size:12px}.scenario-topbar p{max-width:210px;font-size:8px}.scenario-topbar small{font-size:7px}.scenario-actions{gap:5px}.scenario-mode-toggle{min-height:29px;padding:0 7px;font-size:8px}.simulated-tag{display:none}.dashboard-close{width:29px;min-height:29px}.energy-side-panel{width:calc(50vw - 12px);max-height:33vh;padding:7px;gap:7px}.metric-card{padding:8px}.metric-value{font-size:19px}.bar-chart{height:82px}.scenario-workspace{top:164px;bottom:8px;width:calc(100vw - 16px)}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper{padding:6px}:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-content{padding:9px}}
+
+/* Scroll fix: the inline child must fill the fixed workspace and own the scroll area. */
+:host ::ng-deep app-energy-scenario-controls.energy-inline {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-panel {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper {
+  flex: 0 0 auto !important;
+}
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-content {
+  display: block !important;
+  flex: 1 1 auto !important;
+  height: 0 !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(68,168,198,.58) transparent;
+}
+
+/* Slightly larger type for comfortable reading across every scenario phase. */
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-kicker,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-eyebrow { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-intro h3,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-page-title h3,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-card h3,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-result-heading h3 { font-size: 21px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-intro p,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-page-title p,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-result-heading p { font-size: 12px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-kpi > span,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-compare-grid article > span { font-size: 11px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-kpi em,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-note,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-impact-card > p { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper button { font-size: 11px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper button b { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-issue-copy b,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-operation-copy b { font-size: 12px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-issue-copy small,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-operation-copy small { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-impact-row,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-value-row { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-impact-row b { font-size: 10px; }
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-primary,
+:host ::ng-deep app-energy-scenario-controls.energy-inline .energy-secondary { font-size: 12px; }
+
+@media(max-width:560px) {
+  :host ::ng-deep app-energy-scenario-controls.energy-inline .energy-stepper button { font-size: 10px; }
+  :host ::ng-deep app-energy-scenario-controls.energy-inline .energy-content { padding: 11px; }
+}

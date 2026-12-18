@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+
+/* Circular Stop control matches the floating round map actions. */
+.quick-preview-stop {
+  position: absolute;
+  right: 18px;
+  bottom: 88px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid rgba(248, 113, 113, 0.60);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #c94747, #922d35);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.quick-preview-stop span {
+  display: block;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.quick-preview-stop:hover {
+  background: linear-gradient(145deg, #e05252, #a8323b);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(248, 113, 113, 0.14);
+  transform: translateY(-1px);
+}
+
+.quick-preview-stop:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+}
+
+.quick-preview-stop:active {
+  transform: scale(0.94);
+}
+
+@media (max-width: 640px) {
+  .quick-preview-stop {
+    right: 14px;
+    bottom: 82px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+}

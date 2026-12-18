@@ -1,0 +1,20 @@
+/**
+ * Central stylesheet entry point for map-related components.
+ * Each mixin emits CSS at its original position to preserve selector precedence.
+ */
+@use './styles/map-shell' as shell;
+@use './styles/camera-tour-controls' as tour;
+@use './styles/map-state' as state;
+@use './styles/weather-controls' as weather;
+@use './styles/traffic-controls' as traffic;
+@use './styles/scenario-and-keyframes' as scenario;
+
+app-map-view {
+  @include shell.styles;
+  @include tour.styles;
+  @include state.styles;
+  @include weather.styles;
+  @include traffic.styles;
+}
+
+@include scenario.styles;

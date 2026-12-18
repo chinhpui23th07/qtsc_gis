@@ -1,0 +1,41 @@
+case_id,question,expected_view,actual_view,status,result,finding
+Q01,"Show high electricity use at QTSC.",energy/high,energy/high,ready_for_tool,PASS,
+Q02,"Show high grid CO2 emissions.",co2/high,co2/high,ready_for_tool,PASS,
+Q03,"Top 3 electricity users",energy/all/3,energy/all/3,ready_for_tool,PASS,
+Q04,"Top 2 CO₂ warnings",co2/warning/2,co2/warning/2,ready_for_tool,PASS,
+Q05,"Show the top 7 energy alerts.",energy/alerts/7,energy/alerts/7,ready_for_tool,PASS,
+Q06,"Show normal CO2 levels.",co2/normal,co2/normal,ready_for_tool,PASS,
+Q07,"Show electricity warnings and high alerts.",energy/alerts,energy/alerts,ready_for_tool,PASS,
+Q08,"Show CO2 alerts.",co2/alerts,co2/alerts,ready_for_tool,PASS,
+Q09,"Show electricity for B137.",energy/all/B137,energy/all/B137,ready_for_tool,PASS,
+Q10,"Show grid CO2 for TMA Tower Lab 6.",co2/all/B137,co2/all/B137,ready_for_tool,PASS,
+Q11,"Electricity and CO₂ for B137?",co2/all/B137,co2/all/B137,ready_for_tool,PASS,
+Q12,"Show electricity and CO2 rankings.",none,none,ambiguous,PASS,
+Q13,"Show CO2 for B999.",none,none,data_gap,PASS,
+Q14,"Show electricity for B137 and B202.",none,none,ambiguous,PASS,
+Q15,"Show live electricity readings.",none,none,data_gap,PASS,
+Q16,"Show CO2 levels in this area.",none,none,needs_input,PASS,
+Q17,"How can we reduce grid CO₂?",none,none,unsupported,PASS,
+Q18,"Show CO2 sensor data.",none,none,data_gap,PASS,
+Q19,"Do not show high electricity usage.",none,none,ambiguous,PASS,
+Q20,"Which buildings use less than 4000 kWh?",none,none,ambiguous,PASS,
+Q21,"Which buildings are below the electricity warning threshold?",energy/normal,energy/warning,ready_for_tool,FAIL,QA05-02
+Q22,"Show electricity use under the warning threshold.",energy/normal,energy/warning,ready_for_tool,FAIL,QA05-02
+Q23,"Show CO₂ below the warning threshold.",co2/normal,co2/warning,ready_for_tool,FAIL,QA05-02
+Q24,"Show buildings above the CO2 warning threshold.",co2/alerts,co2/warning,ready_for_tool,FAIL,QA05-02
+Q25,"Show buildings above the electricity warning threshold.",energy/alerts,energy/warning,ready_for_tool,FAIL,QA05-02
+Q26,"Show buildings with low electricity usage.",none,energy/all,ready_for_tool,FAIL,QA05-03
+Q27,"Show the lowest electricity users.",none,none,unsupported,PASS,
+Q28,"Show buildings that aren't high CO2 emitters.",none,co2/high,ready_for_tool,FAIL,QA05-03
+Q29,"Please don't show CO2 alerts.",none,none,ambiguous,PASS,
+Q30,"Please hide CO2 alerts.",none,co2/alerts,ready_for_tool,FAIL,QA05-03
+Q31,"Show CO₂ by building in the selected area.",none,none,needs_input,PASS,
+Q32,"Show CO2 inside the polygon.",none,none,needs_input,PASS,
+Q33,"Show the top 5 buildings by electricity per m².",none,energy/all/5,ready_for_tool,FAIL,QA05-04
+Q34,"Show energy usage per square meter.",none,none,data_gap,PASS,
+Q35,"Show CO2 for building B137 yesterday.",none,none,data_gap,PASS,
+Q36,"Show electricity at TMA and B202.",none,none,ambiguous,PASS,
+Q37,"Show high CO₂ levels inside buildings.",none,co2/high,ready_for_tool,FAIL,QA05-04
+Q38,"Show the top 3 buildings by grid electricity consumption.",none,energy/all/3,ready_for_tool,FAIL,QA05-05
+Q39,"Show total electricity consumption for B137.",energy/all/B137,energy/all/B137,ready_for_tool,PASS,
+Q40,"Show grid electricity for B137.",none,energy/all/B137,ready_for_tool,FAIL,QA05-05

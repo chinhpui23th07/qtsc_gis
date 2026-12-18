@@ -1,0 +1,13 @@
+{
+  "scenario": "qtsc-energy-v1",
+  "status": "simulated",
+  "seed": 42,
+  "daily_kwh_min": 500,
+  "daily_kwh_max": 14000,
+  "renewable_percent_max": 45,
+  "grid_kg_co2_per_kwh": "0.42",
+  "reference_building_id": "B137",
+  "reference_daily_kwh": 12500,
+  "reference_renewable_percent": 12,
+  "reference_source": "src/app/features/scenarios/energy/services/energy-scenario.service.ts#TMA_ENERGY_BASELINE"
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "project": "QTSC",
+  "snapshot": "2026-12-15T12:00:00+07:00",
+  "working_crs": "EPSG:32648",
+  "layers": {
+    "boundary": {
+      "dataset_id": "qtsc_demo_boundary",
+      "dataset_version": "5cb7418f2dff67c1a3b1e02fffc704f8a93bab7badf1d9b324082af5621518d6",
+      "source": "clean/ready/boundary.gpkg@977d16550b9e612bf34801a34fac4af5e6b87fee4332c3408af71ddc14792f6e",
+      "geometry": "Polygon", "crs": "EPSG:32648", "id_field": "source_id", "status": "estimated"
+    },
+    "buildings": {
+      "dataset_id": "qtsc_demo_buildings",
+      "dataset_version": "fd51290ac79d94b03520840d4a25777c1a52b8a5742f54b3c3101e1fa40d3a6d",
+      "source": "clean/ready/buildings.gpkg@3843be8ffc9bbfa32b5c3a620f2f9190d19a0114b8ee6308b5b72c36dd141668",
+      "geometry": "Polygon", "crs": "EPSG:32648", "id_field": "source_id", "status": "estimated"
+    },
+    "parking": {
+      "dataset_id": "qtsc_parking",
+      "dataset_version": "78dca12f0108a789101a00a40a6dbe49d1d112885cf4c5412da1dfe1617d052d",
+      "source": "../../raw/parking.geojson",
+      "geometry": "Polygon", "crs": "EPSG:4326", "id_field": "id", "status": "estimated"
+    },
+    "roads": {
+      "dataset_id": "qtsc_roads",
+      "dataset_version": "0fd4056e04ff87a65e38487b18c46d116074c66b949aeeedac1a9f9c45feb658",
+      "source": "../../clean/ready/roads.gpkg",
+      "geometry": "LineString", "crs": "EPSG:32648", "id_field": "seg_id", "status": "estimated"
+    },
+    "trees": {
+      "dataset_id": "qtsc_trees",
+      "dataset_version": "51c793e5010abc2df5c03257fad937770e7d196758babbf9bd380daa7a85b0fc",
+      "source": "../../clean/ready/trees.gpkg",
+      "geometry": "Point", "crs": "EPSG:32648", "id_field": "id", "status": "estimated"
+    },
+    "pedestrian_routes": {
+      "dataset_id": "qtsc_demo_routes",
+      "dataset_version": "1c4a3fe378891a68e06855df2b31461125818bd4bb7b9aabbc773f7b0ab7255a",
+      "source": "../public/pedestrians/routes/route-*.geojson",
+      "geometry": "LineString", "crs": "EPSG:4326", "id_field": "filename", "status": "simulated"
+    }
+  }
+}

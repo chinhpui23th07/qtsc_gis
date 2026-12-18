@@ -1,0 +1,61 @@
+family,coverage,domain,scenario
+D01,EP05,Environment,Additional shade
+D02,EP05,Transit,Bus stop access
+D03,EP05,Land,Road widening
+D04,EP10,Planning,Unresolved site
+D05,OPT,Amenities,Conflicting bench limits
+D06,DIS,Drainage,Exclusive flood threshold
+D07,OPT,Energy,Cable length without scope
+D08,OPT,Amenities,Undefined quality of life
+D09,EP02,Power,Footprint overlap
+D10,EP02,Power,Unknown depth
+D11,EP07,Power,Alternative pole site
+D12,DIS,Utilities,Existing poles
+D13,DIS,Drainage,Inclusive flood threshold
+D14,DIS,Walking,Sidewalk shade
+D15,DIS,Transit,Walking access
+D16,DIS,Trees,Street tree density
+D17,DIS,Planning,Density outliers
+D18,DIS,Environment,Permeable area
+D19,DIS,Parking,Unknown capacity
+D20,DIS,Heat,Temperature correlation
+D21,DIS,Accessibility,Wheelchair access
+D22,DIS,Land,Parcel overlap
+D23,DIS,Lighting,Unspecified period
+D24,DIS,Transit,Ambiguous proximity
+D25,DIS,Data quality,Missing elevation
+D26,EP01,Power,New point
+D27,EP01,Water,New line
+D28,EP01,Buildings,Modify 3D model
+D29,EP02,Planning,Space and time conflict
+D30,EP03,Power,Straight distance
+D31,EP03,Power,Network distance
+D32,EP03,Traffic,One way connection
+D33,EP04,Planning,Missing regulation
+D34,EP04,Trees,Clearance threshold
+D35,EP04,Buildings,Inclusive height limit
+D36,EP06,Parking,Weighted suitability
+D37,EP06,Parks,Unspecified criteria
+D38,EP06,Retail,Inconsistent weights
+D39,EP07,Water,Alternative route
+D40,EP07,Parks,Alternative contiguous site
+D41,EP08,Buildings,Shadow scenarios
+D42,EP08,Parking,Parking layouts
+D43,EP08,Trees,Canopy scenarios
+D44,EP09,Utilities,Filter findings
+D45,EP09,Planning,Group findings
+D46,EP09,Buildings,Missing finding
+D47,EP10,Parking,Score explanation
+D48,EP10,Power,Survey requirements
+D49,OPT,Trees,Vague goal
+D50,OPT,Trees,Explicit shade metric
+D51,OPT,Transit,Maximum coverage
+D52,OPT,Transit,Minimum facilities
+D53,OPT,Amenities,Minimize maximum
+D54,OPT,Amenities,Minimize sum
+D55,OPT,Walking,Budget
+D56,OPT,Fiber,Restricted route
+D57,OPT,Energy,Conflicting priorities
+D58,OPT,Land,Contiguous land
+D59,OPT,Parking,Trade-off
+D60,OPT,Operations,Missing capacity

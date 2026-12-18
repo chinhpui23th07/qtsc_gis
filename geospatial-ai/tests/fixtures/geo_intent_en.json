@@ -1,0 +1,61 @@
+{
+  "label_status": "unverified_contract_examples",
+  "cases": {
+    "trees_unresolved": {
+      "utterance": "I want to plant 50 trees at QTSC to improve the walking experience.",
+      "task": null,
+      "stated": {
+        "action": "plant",
+        "quantity": {
+          "quote": "50",
+          "value": 50
+        },
+        "entity": "trees",
+        "scope": "QTSC",
+        "goal": "improve the walking experience"
+      },
+      "clarifications": [
+        {
+          "field": "task",
+          "reason": "ambiguous"
+        },
+        {
+          "field": "metric",
+          "reason": "missing"
+        }
+      ]
+    },
+    "new_locations": {
+      "utterance": "Choose sites for 6 benches in Zone G to minimize walking distance.",
+      "task": "spatial_optimization",
+      "stated": {
+        "action": "Choose",
+        "entity": "benches",
+        "scope": "Zone G",
+        "quantity": {
+          "value": 6,
+          "quote": "6"
+        },
+        "goal": "minimize walking distance",
+        "metric": "walking distance"
+      }
+    },
+    "proposal": {
+      "utterance": "Check whether the proposed driveway crosses a cycle path.",
+      "task": "evaluate_proposal",
+      "stated": {
+        "action": "Check",
+        "entity": "driveway"
+      }
+    },
+    "existing": {
+      "utterance": "List existing bus stops in Zone J.",
+      "task": "discover_insights",
+      "stated": {
+        "action": "List",
+        "entity": "bus stops",
+        "scope": "Zone J"
+      }
+    }
+  }
+}

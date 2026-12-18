@@ -1,0 +1,61 @@
+family,coverage,domain,scenario
+D01,EP05,Môi trường,Bóng mát sau khi trồng 100 cây
+D02,EP05,Giao thông,Số người tiếp cận xe buýt tốt hơn
+D03,EP05,Đất đai,Cây và diện tích đất chịu ảnh hưởng khi nới đường
+D04,EP10,Quy hoạch,Giải thích về vị trí chưa rõ tham chiếu
+D05,OPT,Tiện ích,Xung đột số lượng ghế nghỉ
+D06,DIS,Thoát nước,Đoạn đường ngập trên hai lần
+D07,OPT,Năng lượng,Rút ngắn cáp tới hai trạm sạc khi chưa có phạm vi
+D08,OPT,Tiện ích,Mục tiêu đáng sống chưa có thước đo
+D09,EP02,Điện ngầm,Móng trụ và cáp trên mặt bằng
+D10,EP02,Điện ngầm,Va chạm khi chưa biết độ sâu
+D11,EP07,Điện ngầm,Dời trụ trên cùng vỉa hè và tránh hành lang
+D12,DIS,Hạ tầng,Rà soát trụ trong hành lang đường ống nước
+D13,DIS,Thoát nước,Đoạn đường ngập từ hai lần trở lên
+D14,DIS,Đi bộ,Lối đi thiếu bóng mát theo giờ
+D15,DIS,Giao thông,Vùng ngoài tầm đi bộ tới trạm xe buýt
+D16,DIS,Cây xanh,Phân bố cây theo chiều dài phố
+D17,DIS,Quy hoạch,Mật độ xây dựng ngoại lệ
+D18,DIS,Môi trường,Thay đổi diện tích thấm qua hai năm
+D19,DIS,Bãi xe,Cụm bãi xe quá tải vào giờ cao điểm
+D20,DIS,Nhiệt đô thị,Tương quan tán cây và nhiệt độ
+D21,DIS,Tiếp cận,Gián đoạn đường đi cho xe lăn
+D22,DIS,Đất đai,Ranh thửa trùng diện tích
+D23,DIS,Chiếu sáng,Cụm đèn hỏng thiếu mốc thời gian
+D24,DIS,Giao thông,Hai cách hiểu của từ gần
+D25,DIS,Dữ liệu,Tòa nhà thiếu thông tin cao độ
+D26,EP01,Điện ngầm,Tạo điểm trụ mới
+D27,EP01,Cấp nước,Tạo tuyến ống qua các nút
+D28,EP01,Công trình,Thay đổi chiều cao mô hình hiện hữu
+D29,EP02,Quy hoạch,Xung đột vùng thi công cùng thời gian
+D30,EP03,Điện ngầm,Khoảng cách thẳng tới tủ điện
+D31,EP03,Điện ngầm,Chiều dài đi theo mạng ống luồn
+D32,EP03,Giao thông,Kết nối đường mới vào mạng một chiều
+D33,EP04,Quy hoạch,Hệ số sử dụng đất thiếu quy định áp dụng
+D34,EP04,Cây xanh,Khoảng cách bắt buộc tới tường
+D35,EP04,Công trình,Giới hạn chiều cao và điều kiện chạm ngưỡng
+D36,EP06,Bãi xe,Điểm phù hợp có trọng số và điều kiện loại
+D37,EP06,Công viên,Đánh giá vị trí khi chưa rõ tiêu chí
+D38,EP06,Thương mại,Trọng số không nhất quán
+D39,EP07,Cấp nước,Tuyến thay thế giữ nguyên hai đầu
+D40,EP07,Công viên,Vùng thay thế liền khoảnh
+D41,EP08,Công trình,So sánh bóng đổ hai chiều cao
+D42,EP08,Bãi xe,Chi phí và khả năng tiếp cận giữa hai kịch bản
+D43,EP08,Cây xanh,So sánh hai cách phân bổ cùng số cây
+D44,EP09,Hạ tầng,Lọc xung đột theo mức độ và bằng chứng
+D45,EP09,Quy hoạch,Nhóm phát hiện theo thửa
+D46,EP09,Công trình,Xem vị trí của phát hiện trên bản đồ 3D
+D47,EP10,Bãi xe,Giải thích điểm thành phần
+D48,EP10,Điện ngầm,Xác định thông tin cần khảo sát
+D49,OPT,Cây xanh,Chọn 50 vị trí khi mục tiêu còn định tính
+D50,OPT,Cây xanh,Chọn 50 vị trí khi đã có thước đo bóng mát
+D51,OPT,Giao thông,Phủ nhiều người nhất với năm trạm
+D52,OPT,Giao thông,Ít trạm nhất để đạt độ phủ yêu cầu
+D53,OPT,Tiện ích,Giảm quãng đường xa nhất
+D54,OPT,Tiện ích,Giảm tổng quãng đường
+D55,OPT,Đi bộ,Ưu tiên cải tạo trong ngân sách
+D56,OPT,Cáp quang,Tối ưu tuyến theo giới hạn thi công
+D57,OPT,Năng lượng,Chọn địa điểm với hai ưu tiên mâu thuẫn
+D58,OPT,Đất đai,Tìm khu đất liền thửa
+D59,OPT,Bãi xe,Đánh đổi chi phí và độ phủ
+D60,OPT,Vận hành,Phân bổ đội bảo trì theo năng lực

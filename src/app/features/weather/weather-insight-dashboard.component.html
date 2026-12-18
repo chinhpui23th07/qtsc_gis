@@ -1,0 +1,144 @@
+@if (weatherVisualization.mode() !== 'auto') {
+  <aside class="weather-insight-panel" [class.weather-insight-panel--cloudy]="weatherVisualization.mode() === 'cloudy'" aria-label="Weather intelligence dashboard" aria-live="polite">
+    <header class="weather-insight-header">
+      <div>
+        <span class="weather-insight-kicker">SMART CAMPUS · WEATHER INTELLIGENCE</span>
+        <h2>
+          @if (weatherVisualization.mode() === 'sunny') {
+            <span aria-hidden="true">☀</span> SUNNY CONDITIONS
+          } @else if (weatherVisualization.mode() === 'cloudy') {
+            <span aria-hidden="true">☁</span> CLOUD CONDITIONS
+          } @else if (weatherVisualization.mode() === 'rainy') {
+            <span aria-hidden="true">☂</span> RAIN CONDITIONS
+          } @else {
+            <span aria-hidden="true">≋</span> FOG CONDITIONS
+          }
+        </h2>
+      </div>
+      <span class="weather-insight-source" [class.weather-insight-source--mock]="weatherVisualization.mode() === 'rainy' && rainySourceLabel() !== 'OPEN-METEO'">
+        {{ weatherVisualization.mode() === 'rainy' ? rainySourceLabel() : 'OPEN-METEO' }}
+      </span>
+    </header>
+
+    @if (weather.snapshot(); as current) {
+      <div class="weather-insight-grid">
+        @if (weatherVisualization.mode() === 'sunny') {
+          <article class="weather-insight-card weather-insight-card--primary">
+            <span>Air temperature</span>
+            <strong>{{ current.temperatureC.toFixed(1) }}<small>°C</small></strong>
+            <p>Current modeled air temperature</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Feels like</span>
+            <strong>
+              {{ current.apparentTemperatureC !== null ? current.apparentTemperatureC.toFixed(1) : '—' }}
+              <small>{{ current.apparentTemperatureC !== null ? '°C' : '' }}</small>
+            </strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>UV index</span>
+            <strong>{{ current.uvIndex !== null ? current.uvIndex.toFixed(1) : '—' }}</strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>Solar radiation · hourly</span>
+            <strong>
+              {{ current.shortwaveRadiationWm2 !== null ? current.shortwaveRadiationWm2.toFixed(0) : '—' }}
+              <small>{{ current.shortwaveRadiationWm2 !== null ? 'W/m²' : '' }}</small>
+            </strong>
+          </article>
+        } @else if (weatherVisualization.mode() === 'cloudy') {
+          <article class="weather-insight-card weather-insight-card--primary">
+            <span>Cloud cover</span>
+            <strong>{{ current.cloudCoverPercent.toFixed(0) }}<small>%</small></strong>
+            <p>Modeled sky cloud coverage</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Relative humidity</span>
+            <strong>{{ current.humidityPercent.toFixed(0) }}<small>%</small></strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>Dew point</span>
+            <strong>
+              {{ current.dewPointC !== null ? current.dewPointC.toFixed(1) : '—' }}
+              <small>{{ current.dewPointC !== null ? '°C' : '' }}</small>
+            </strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>Surface pressure</span>
+            <strong>
+              {{ current.surfacePressureHpa !== null ? current.surfacePressureHpa.toFixed(0) : '—' }}
+              <small>{{ current.surfacePressureHpa !== null ? 'hPa' : '' }}</small>
+            </strong>
+          </article>
+        } @else if (weatherVisualization.mode() === 'rainy') {
+          @let rainData = rainyMetrics();
+          <article class="weather-insight-card weather-insight-card--primary">
+            <span>Precipitation · demo interval</span>
+            <strong>{{ rainData.precipitation.value.toFixed(1) }}<small>mm</small></strong>
+            <p>{{ rainData.precipitation.source }} · demo rainfall amount</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Rain</span>
+            <strong>{{ rainData.rain.value.toFixed(1) }}<small>mm</small></strong>
+            <p>{{ rainData.rain.source }} · demo rainfall</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Precipitation chance · this hour</span>
+            <strong>{{ rainData.probability.value.toFixed(0) }}<small>%</small></strong>
+            <p>{{ rainData.probability.source }}</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Wind / gusts</span>
+            <strong class="weather-insight-compact">
+              {{ current.windSpeedKmh.toFixed(1) }}
+              <small>/ {{ rainData.gust.value.toFixed(1) }} km/h</small>
+            </strong>
+            <p>Wind: OPEN-METEO · Gust: {{ rainData.gust.source }}</p>
+          </article>
+        } @else {
+          <article class="weather-insight-card weather-insight-card--primary">
+            <span>Visibility</span>
+            <strong>
+              {{ current.visibilityMeters !== null ? (current.visibilityMeters / 1000).toFixed(1) : '—' }}
+              <small>{{ current.visibilityMeters !== null ? 'km' : '' }}</small>
+            </strong>
+            <p>Modeled horizontal visibility</p>
+          </article>
+          <article class="weather-insight-card">
+            <span>Relative humidity</span>
+            <strong>{{ current.humidityPercent.toFixed(0) }}<small>%</small></strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>Dew point</span>
+            <strong>
+              {{ current.dewPointC !== null ? current.dewPointC.toFixed(1) : '—' }}
+              <small>{{ current.dewPointC !== null ? '°C' : '' }}</small>
+            </strong>
+          </article>
+          <article class="weather-insight-card">
+            <span>Fog visual intensity*</span>
+            <strong>{{ fogStrengthPercent() }}<small>%</small></strong>
+          </article>
+        }
+      </div>
+      @if (weatherVisualization.mode() === 'rainy' && rainySourceLabel() !== 'OPEN-METEO') {
+        <p class="weather-insight-note">
+          RAIN DEMO: rainfall uses MOCK when Open-Meteo is 0 or unavailable. Positive API rainfall is preferred. Probability and wind remain API-first.
+        </p>
+      }
+      @if (weatherVisualization.mode() === 'foggy') {
+        <p class="weather-insight-note">
+          *Rendering intensity is mapped from modeled visibility; it is not a direct fog-density sensor reading.
+        </p>
+      }
+      <footer class="weather-insight-footer">
+        <span>Modeled weather · QTSC</span>
+        <span>{{ current.modelTime }}</span>
+      </footer>
+    } @else {
+      <div class="weather-insight-loading">
+        {{ weather.status() === 'loading' ? 'Loading weather indicators…' : 'Weather data is unavailable.' }}
+      </div>
+    }
+  </aside>
+}

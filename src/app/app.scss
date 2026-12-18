@@ -1,0 +1,470 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: #eaf6ff;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+}
+
+/* ==========================================
+   MAIN APPLICATION
+========================================== */
+
+.digital-twin {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 500px;
+
+  overflow: hidden;
+  background: #061523;
+  color: #eaf6ff;
+}
+
+/* ==========================================
+   ARCGIS MAP
+========================================== */
+
+.map-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================
+   TOP HEADER - FULL WIDTH
+========================================== */
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  width: 100%;
+  height: 76px;
+  min-height: 76px;
+
+  padding: 0 28px;
+
+  background: rgba(6, 24, 42, 0.60);
+
+  border: none;
+  border-bottom: 1px solid rgba(116, 195, 238, 0.2);
+  border-radius: 0;
+
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  box-shadow: 0 5px 24px rgba(0, 10, 25, 0.16);
+
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   BRAND
+========================================== */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid rgba(80, 190, 255, 0.35);
+  border-radius: 12px;
+
+  background: rgba(29, 139, 205, 0.2);
+
+  color: #62ccff;
+  font-size: 27px;
+}
+
+.brand h1 {
+  margin: 0;
+
+  color: #f2f9ff;
+
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+
+  color: #9bb9ce;
+
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* ==========================================
+   HEADER ACTIONS
+========================================== */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  color: #b9d0e0;
+  font-size: 12px;
+}
+
+/* Online indicator */
+
+.online-dot {
+  display: inline-block;
+  flex-shrink: 0;
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #49dfa2;
+  box-shadow: 0 0 10px rgba(73, 223, 162, 0.45);
+}
+
+/* ==========================================
+   PANEL TOGGLE BUTTON
+========================================== */
+
+.panel-toggle {
+  min-height: 36px;
+  padding: 8px 14px;
+
+  border: 1px solid rgba(75, 170, 235, 0.36);
+  border-radius: 9px;
+
+  background: #167ac0;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.panel-toggle:hover {
+  background: #218fd6;
+  border-color: rgba(100, 200, 255, 0.65);
+}
+
+.panel-toggle:active {
+  transform: scale(0.97);
+}
+
+.panel-toggle:focus-visible {
+  outline: 2px solid #62ccff;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   MOCK DATA NOTE
+========================================== */
+
+.mock-note {
+  position: absolute;
+  right: 20px;
+  bottom: 10px;
+
+  z-index: 5;
+
+  color: rgba(190, 213, 229, 0.72);
+
+  font-size: 9px;
+  text-align: right;
+
+  pointer-events: none;
+}
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+  .header {
+    padding: 0 20px;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - MOBILE
+========================================== */
+
+@media (max-width: 780px) {
+  .header {
+    height: 64px;
+    min-height: 64px;
+
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 9px;
+    font-size: 22px;
+  }
+
+  .brand h1 {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand p {
+    margin-top: 3px;
+    font-size: 9px;
+  }
+
+  .header-actions {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .panel-toggle {
+    min-height: 32px;
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 420px) {
+  .header {
+    padding: 0 8px;
+  }
+
+  .brand h1 {
+    font-size: 10px;
+  }
+
+  .brand p {
+    font-size: 8px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-actions > span:last-of-type {
+    display: none;
+  }
+}
+
+/* Floating display tools */
+.display-tools {
+  position: absolute;
+  right: 20px;
+  bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.graphics-tool {
+  position: relative;
+}
+.floating-panel {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(84, 216, 255, 0.68);
+  background: rgba(6, 30, 49, 0.60);
+  color: #72ddff;
+  box-shadow: 0 6px 18px #0005;
+}
+.floating-panel svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.floating-panel:hover,
+.floating-panel[aria-expanded='true'] {
+  background: #126080;
+  color: white;
+}
+.graphics-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: 248px;
+  max-width: calc(100vw - 100px);
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid rgba(84, 216, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(8, 27, 43, 0.60);
+  box-shadow: 0 12px 32px #0005;
+  animation: graphics-enter 150ms ease-out;
+}
+.graphics-menu-heading {
+  padding: 8px 10px 10px;
+  color: #91b5cb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.graphics-option {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #eaf6ff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+.graphics-option + .graphics-option {
+  margin-top: 4px;
+}
+.graphics-option:hover {
+  background: rgba(85, 183, 230, 0.12);
+}
+.graphics-option.selected {
+  background: rgba(25, 130, 194, 0.24);
+  border-color: rgba(84, 216, 255, 0.42);
+}
+.graphics-option:focus-visible {
+  outline: 2px solid #72ddff;
+  outline-offset: -2px;
+}
+.graphics-option-icon {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #72ddff;
+  overflow: hidden;
+}
+.graphics-option-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.graphics-option-copy {
+  grid-column: 2;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.graphics-option-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.graphics-option-copy small {
+  font-size: 10px;
+  color: #9bb9ce;
+  overflow-wrap: anywhere;
+}
+.graphics-check {
+  grid-column: 3;
+  color: #72ddff;
+  font-size: 15px;
+  text-align: center;
+}
+@keyframes graphics-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graphics-menu {
+    animation: none;
+  }
+  .graphics-option {
+    transition: none;
+  }
+}
+@media (max-width: 780px) {
+  .display-tools {
+    right: 12px;
+    gap: 8px;
+  }
+  .floating-panel {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+  .graphics-menu {
+    width: 232px;
+  }
+}
+
+.graphics-option-icon svg {
+  max-width: 100%;
+  max-height: 100%;
+}

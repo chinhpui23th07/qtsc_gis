@@ -1,0 +1,111 @@
+<!-- =========================================
+     QTSC LAYER MANAGER
+========================================= -->
+
+@if (layerService.layers().length > 0) {
+  <div class="layer-menu-wrap" [class.is-compact]="compact">
+    <!-- LAYERS BUTTON -->
+    <button
+      type="button"
+      class="layer-menu-toggle"
+      [class.is-compact]="compact"
+      [class.is-open]="isLayerMenuOpen()"
+      [attr.aria-expanded]="isLayerMenuOpen()"
+      aria-controls="qtsc-layer-menu"
+      aria-label="Toggle map layers"
+      (click)="toggleLayerMenu()"
+    >
+      @if (compact) {
+        <svg
+          class="layer-menu-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m12 2 9 5-9 5-9-5 9-5Z" />
+          <path d="m3 12 9 5 9-5" />
+          <path d="m3 17 9 5 9-5" />
+        </svg>
+      } @else {
+        <span class="layer-menu-icon" aria-hidden="true"> ▦ </span>
+        <span>LAYERS</span>
+        <span class="layer-menu-arrow" aria-hidden="true">
+          {{ isLayerMenuOpen() ? '▾' : '▴' }}
+        </span>
+      }
+    </button>
+
+    <!-- LAYERS TOOLTIP -->
+    @if (!isLayerMenuOpen()) {
+      <span class="layer-tooltip">Layers</span>
+    }
+
+    <!-- =====================================
+         LAYER DROPDOWN
+    ===================================== -->
+
+    @if (isLayerMenuOpen()) {
+      <section id="qtsc-layer-menu" class="layer-menu-panel" aria-label="Map layer visibility">
+        <!-- PANEL HEADER -->
+        <div class="layer-menu-header">
+          <span>MAP LAYERS</span>
+
+          <button
+            type="button"
+            class="layer-menu-close"
+            aria-label="Close layer menu"
+            (click)="closeLayerMenu()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- ONE-CLICK SHOW / HIDE ALL -->
+        <button
+          type="button"
+          class="layer-toggle-all"
+          [attr.aria-label]="allLayersVisible() ? 'Hide all map layers' : 'Show all map layers'"
+          [attr.aria-pressed]="allLayersVisible()"
+          (click)="toggleAllLayers()"
+        >
+          <span class="layer-toggle-all-label">
+            @if (allLayersVisible()) {
+              <span aria-hidden="true">◉</span>
+              HIDE ALL
+            } @else {
+              <span aria-hidden="true">◎</span>
+              SHOW ALL
+            }
+          </span>
+          <span class="layer-toggle-all-count">
+            {{ visibleLayerCount() }}/{{ layerService.layers().length }} visible
+          </span>
+        </button>
+
+        <!-- LAYER CHECKBOX LIST -->
+        <div class="layer-menu-list">
+          @for (layer of layerService.layers(); track layer.id) {
+            <label class="layer-menu-item" [class.is-visible]="layer.visible">
+              <input
+                type="checkbox"
+                [checked]="layer.visible"
+                [attr.aria-label]="(layer.visible ? 'Hide ' : 'Show ') + layer.title"
+                (change)="toggleLayer(layer.id)"
+              />
+
+              <span class="layer-checkbox-ui" aria-hidden="true"></span>
+
+              <span class="layer-menu-title" [title]="layer.title">
+                {{ layer.title }}
+              </span>
+            </label>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

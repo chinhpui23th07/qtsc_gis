@@ -1,0 +1,322 @@
+<section
+  class="energy-panel"
+  [class.energy-panel--inline]="inline"
+  id="energy-scenario-panel"
+  aria-label="TMA Tower energy and carbon scenario"
+>
+  <header class="energy-header">
+    <div class="energy-brand">
+      <span class="energy-brand-icon">✳</span>
+      <div>
+        <span class="energy-eyebrow">TMA DIGITAL TWIN · SUSTAINABILITY</span>
+        <h2>Energy & Carbon Management</h2>
+      </div>
+    </div>
+    <div class="energy-header-actions">
+      <span class="energy-demo-tag">SIMULATED DATA</span
+      ><button
+        class="energy-close"
+        type="button"
+        [attr.aria-label]="inline ? 'Back to energy overview' : 'Close energy scenario'"
+        [title]="inline ? 'Back to energy overview' : 'Close energy scenario'"
+        (click)="closed.emit()"
+      >
+        ×
+      </button>
+    </div>
+  </header>
+
+  <nav class="energy-stepper" aria-label="Scenario workflow">
+    <button
+      type="button"
+      [class.active]="energy.phase() === 'overview'"
+      (click)="energy.setPhase('overview')"
+    >
+      <b>01</b><span>Current state</span>
+    </button>
+    <button type="button" [class.active]="energy.phase() === 'issue'" (click)="energy.setPhase('issue')">
+      <b>02</b><span>Issue</span>
+    </button>
+    <button type="button" [class.active]="energy.phase() === 'impact'" (click)="energy.setPhase('impact')">
+      <b>03</b><span>Impact</span>
+    </button>
+    <button type="button" [class.active]="energy.phase() === 'operations'" (click)="energy.setPhase('operations')">
+      <b>04</b><span>Operations</span>
+    </button>
+    <button type="button" [class.active]="energy.phase() === 'results'" (click)="energy.setPhase('results')">
+      <b>05</b><span>Results</span>
+    </button>
+  </nav>
+
+  <main class="energy-content">
+    @if (energy.phase() === 'overview') {
+      <section class="energy-intro">
+        <div>
+          <span class="energy-kicker">BUILDING OVERVIEW</span>
+          <h3>{{ energy.baseline.buildingName }}</h3>
+          <p>
+            {{ energy.baseline.floors }} floors · {{ format(energy.baseline.floorAreaM2) }} m² ·
+            {{ energy.baseline.occupancy }}/{{ energy.baseline.occupancyCapacity }} occupants
+          </p>
+        </div>
+        <span class="energy-live-state"><i></i> DEMO BASELINE</span>
+      </section>
+      <div class="energy-kpi-grid">
+        <article class="energy-kpi">
+          <span>Daily electricity</span
+          ><strong>{{ format(energy.baselineResult.totalKwh) }} <small>kWh</small></strong
+          ><em>Building-wide</em>
+        </article>
+        <article class="energy-kpi">
+          <span>Daily CO₂ emissions</span
+          ><strong>{{ format(energy.baselineResult.co2Kg) }} <small>kg</small></strong
+          ><em>Location-based estimate</em>
+        </article>
+        <article class="energy-kpi">
+          <span>Renewable share</span
+          ><strong>{{ percent(energy.baselineResult.renewableShare * 100) }}</strong
+          ><em>Illustrative supply mix</em>
+        </article>
+        <article class="energy-kpi">
+          <span>Energy intensity</span
+          ><strong
+            >{{ (energy.baselineResult.totalKwh / energy.baseline.floorAreaM2).toFixed(2) }}
+            <small>kWh/m²/day</small></strong
+          ><em>Daily building intensity</em>
+        </article>
+        <article class="energy-kpi">
+          <span>Net Zero pathway progress</span
+          ><strong>{{ percent(energy.baselineResult.netZeroProgressPercent) }}</strong
+          ><em
+            >Target: {{ energy.baseline.netZeroTargetYear }} · illustrative 90% reduction
+            pathway</em
+          >
+        </article>
+      </div>
+      <section class="energy-card">
+        <div class="energy-card-heading">
+          <div>
+            <span class="energy-kicker">ENERGY BREAKDOWN</span>
+            <h3>Consumption by system</h3>
+          </div>
+          <span class="energy-card-unit">kWh / day</span>
+        </div>
+        @for (system of energy.baseline.systems; track system.id) {
+          <div class="energy-breakdown-row">
+            <div>
+              <span>{{ system.label }}</span
+              ><b>{{ format(system.dailyKwh) }} kWh</b>
+            </div>
+            <div class="energy-track">
+              <i
+                [style.width.%]="(system.dailyKwh / energy.baseline.dailyConsumptionKwh) * 100"
+              ></i>
+            </div>
+          </div>
+        }
+      </section>
+      <section class="energy-card">
+        <div class="energy-card-heading">
+          <div>
+            <span class="energy-kicker">24-HOUR LOAD PROFILE</span>
+            <h3>Illustrative electricity demand</h3>
+          </div>
+          <span class="energy-card-unit">Relative load</span>
+        </div>
+        <div class="energy-hour-chart">
+          @for (value of hourlyProfile; track $index) {
+            <div class="energy-hour-column">
+              <i [style.height.%]="barHeight(value)"></i
+              ><small>{{ $index % 3 === 0 ? ($index < 10 ? '0' + $index : $index) : '' }}</small>
+            </div>
+          }
+        </div>
+        <div class="energy-chart-foot"><span>00:00</span><span>12:00</span><span>23:00</span></div>
+      </section>
+      <div class="energy-note">
+        <b>Data note</b
+        ><span
+          >All baseline values and hourly profiles are synthetic demo assumptions. They do not
+          represent verified TMA meter readings.</span
+        >
+      </div>
+      <button class="energy-primary" type="button" (click)="energy.setPhase('issue')">
+        Analyze energy issues <span>→</span>
+      </button>
+    }
+
+    @if (energy.phase() === 'issue') {
+      <section class="energy-page-title">
+        <span class="energy-kicker">ISSUE DETECTION</span>
+        <h3>What needs attention?</h3>
+        <p>Select an issue to inspect its operational impact and recommended actions.</p>
+      </section>
+      <div class="energy-issue-list">
+        @for (issue of energy.issues; track issue.id) {
+          <button type="button" class="energy-issue" [class.selected]="energy.selectedIssueId() === issue.id" (click)="selectIssue(issue.id)">
+            <span class="energy-issue-symbol">{{ issue.id === 'hvac' ? '❄' : issue.id === 'lighting' ? '☼' : '◈' }}</span>
+            <span class="energy-issue-copy"><b>{{ issue.title }}</b><small>{{ issue.affectedSystem }}</small></span>
+            <span class="energy-severity" [attr.data-level]="issue.severity">{{ issue.severity }}</span>
+          </button>
+        }
+      </div>
+      <button class="energy-primary" type="button" (click)="energy.setPhase('impact')">Analyze selected issue <span>→</span></button>
+    }
+
+    @if (energy.phase() === 'impact') {
+      <section class="energy-page-title">
+        <span class="energy-kicker">IMPACT ANALYSIS</span>
+        <h3>{{ energy.selectedIssue().title }}</h3>
+        <p>{{ energy.selectedIssue().description }}</p>
+      </section>
+      <section class="energy-card energy-impact-card">
+        <div class="energy-impact-row"><span>Potential impact</span><b>{{ energy.selectedIssue().impact }}</b></div>
+        <div class="energy-impact-row"><span>Affected area</span><b>{{ energy.selectedIssue().affectedSystem }}</b></div>
+        <div class="energy-impact-callout">
+          <strong>Why act now?</strong>
+          <span>Leaving this condition unresolved may increase operating costs and avoidable carbon emissions. The impact shown here is a modeled scenario, not a live alarm.</span>
+        </div>
+      </section>
+      <div class="energy-button-row">
+        <button class="energy-secondary" type="button" (click)="energy.setPhase('issue')">Back to issues</button>
+        <button class="energy-primary" type="button" (click)="energy.setPhase('operations')">Plan operations <span>→</span></button>
+      </div>
+    }
+
+    @if (energy.phase() === 'operations') {
+      <section class="energy-page-title">
+        <span class="energy-kicker">OPERATION PLANNER</span>
+        <h3>Choose corrective actions</h3>
+        <p>{{ energy.selectedIssue().title }} · Select one or more operations to simulate.</p>
+      </section>
+      <div class="energy-operation-list">
+        @for (operation of energy.operations; track operation.id) {
+          @if (operation.issueId === energy.selectedIssueId()) {
+            <label class="energy-operation" [class.checked]="isOperationSelected(operation.id)"
+              ><input
+                type="checkbox"
+                [checked]="isOperationSelected(operation.id)"
+                (change)="toggleOperation(operation.id)"
+              /><span class="energy-checkmark"></span
+              ><span class="energy-operation-copy"
+                ><b>{{ operation.title }}</b
+                ><small>{{ operation.description }}</small></span
+              ><span class="energy-operation-impact">{{
+                operation.energySavingRate
+                  ? '-' + percent(operation.energySavingRate * 100)
+                  : operation.renewableShareAfter
+                    ? percent(operation.renewableShareAfter * 100) + ' RE'
+                    : 'EF ↓'
+              }}</span></label
+            >
+          }
+        }
+      </div>
+      <div class="energy-operation-summary">
+        <span>Selected operations</span><strong>{{ energy.selectedOperations().length }}</strong
+        ><button type="button" (click)="energy.selectRecommendedOperations()">
+          Use recommended
+        </button>
+      </div>
+      <div class="energy-note">
+        <b>Simulation behavior</b
+        ><span
+          >Energy-saving actions reduce their relevant end-use load. Renewable share and grid
+          emission-factor actions update the carbon calculation without falsely reducing building
+          electricity demand.</span
+        >
+      </div>
+      <div class="energy-button-row">
+        <button class="energy-secondary" type="button" (click)="energy.setPhase('impact')">
+          Back</button
+        ><button
+          class="energy-primary"
+          type="button"
+          [disabled]="energy.selectedOperations().length === 0"
+          (click)="energy.execute()"
+        >
+          Execute simulation <span>▶</span>
+        </button>
+      </div>
+    }
+
+    @if (energy.phase() === 'results') {
+      <section class="energy-result-heading">
+        <span class="energy-kicker">SIMULATION COMPLETE</span>
+        <h3>Operational impact</h3>
+        <p>Baseline compared with the selected operation scenario.</p>
+        <span class="energy-complete-pill">✓ EXECUTION SIMULATED</span>
+      </section>
+      <div class="energy-result-hero">
+        <span>Electricity saved per day</span
+        ><strong>{{ format(energy.result().energySavedKwh) }} <small>kWh</small></strong
+        ><em>{{ percent(energy.energySavingPercent()) }} reduction from baseline</em>
+      </div>
+      <div class="energy-compare-grid">
+        <article>
+          <span>Electricity after</span
+          ><b>{{ format(energy.result().totalKwh) }} <small>kWh</small></b
+          ><small>Before: {{ format(energy.baselineResult.totalKwh) }} kWh</small>
+        </article>
+        <article>
+          <span>CO₂ after</span><b>{{ format(energy.result().co2Kg) }} <small>kg</small></b
+          ><small>Before: {{ format(energy.baselineResult.co2Kg) }} kg</small>
+        </article>
+        <article>
+          <span>Daily cost after</span
+          ><b>{{ format(energy.result().costVnd / 1000000, 2) }} <small>M VND</small></b
+          ><small>Before: {{ format(energy.baselineResult.costVnd / 1000000, 2) }} M VND</small>
+        </article>
+        <article>
+          <span>Renewable share</span><b>{{ percent(energy.result().renewableShare * 100) }}</b
+          ><small>Before: {{ percent(energy.baselineResult.renewableShare * 100) }}</small>
+        </article>
+      </div>
+      <section class="energy-card">
+        <span class="energy-kicker">MEASURED MODEL OUTCOME</span>
+        <h3>Value delivered</h3>
+        <div class="energy-value-row">
+          <span>CO₂ avoided / day</span
+          ><strong>{{ format(energy.result().co2ReducedKg, 1) }} kg</strong>
+        </div>
+        <div class="energy-value-row">
+          <span>Electricity cost saved / day</span
+          ><strong>{{ format(energy.result().costSavedVnd / 1000000, 2) }} M VND</strong>
+        </div>
+        <div class="energy-value-row">
+          <span>Carbon reduction vs baseline</span
+          ><strong>{{ percent(energy.result().carbonReductionPercent) }}</strong>
+        </div>
+        <div class="energy-value-row">
+          <span>Grid electricity after</span
+          ><strong>{{ format(energy.result().gridKwh) }} kWh</strong>
+        </div>
+        <div class="energy-value-row">
+          <span>Net Zero pathway progress</span
+          ><strong>{{ percent(energy.result().netZeroProgressPercent) }}</strong>
+        </div>
+        <div class="energy-value-row">
+          <span>Target daily emissions</span
+          ><strong>{{ format(energy.result().targetEmissionsKg, 1) }} kgCO₂e</strong>
+        </div>
+      </section>
+      <div class="energy-note">
+        <b>Interpretation</b
+        ><span
+          >Results are calculated from the selected demo operations and configured assumptions. They
+          are modeled savings, not guaranteed real-world performance. Net Zero pathway progress uses
+          an explicitly illustrative 90% reduction target by
+          {{ energy.baseline.netZeroTargetYear }}; a real target requires an approved organizational
+          baseline and reporting boundary.</span
+        >
+      </div>
+      <div class="energy-button-row">
+        <button class="energy-secondary" type="button" (click)="energy.replay()">
+          ↻ Replay / adjust</button
+        ><button class="energy-primary" type="button" (click)="energy.reset()">
+          Reset scenario
+        </button>
+      </div>
+    }
+  </main>
+</section>
